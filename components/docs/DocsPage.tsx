@@ -47,18 +47,33 @@ function PageNavigation({
   );
 }
 
-function Section({ section, version }: { section: DocumentationSection; version: DocumentationVersion }) {
+function SectionLinks({ links }: { links: NonNullable<DocumentationSection["links"]> }) {
+  return links.length > 0 && (
+    <ul className={styles.sectionLinks}>
+      {links.map((link) => (
+        <li key={link.href}><ExternalLink href={link.href}>{link.label}</ExternalLink></li>
+      ))}
+    </ul>
+  );
+}
+
+function Section({ section, version, slug }: { section: DocumentationSection; version: DocumentationVersion; slug: string }) {
+  const selectedPOS = version === "coming-soon" && slug === "point-of-sale";
+  const prerequisiteHref = selectedPOS && section.id === "integrate" ? documentationPath(version, "boundaries") : undefined;
+  const links = section.links ?? [];
   return (
     <section id={section.id} className={styles.section} aria-labelledby={`${section.id}-title`}>
       <h2 id={`${section.id}-title`}>{section.title}</h2>
       {section.paragraphs?.map((paragraph, index) => <p key={index}><InlineCode text={paragraph} /></p>)}
+      <SectionLinks links={links.filter((link) => link.href === prerequisiteHref)} />
       {section.list && (
         <ul className={styles.contentList}>
           {section.list.map((item, index) => <li key={index}><InlineCode text={item} /></li>)}
         </ul>
       )}
       {section.code?.map((block, index) => (
-        <figure key={index} className={styles.codeFigure}>
+        <figure key={index} className={selectedPOS && section.id === "run" && block.language === "bash"
+          ? `${styles.codeFigure} ${styles.shellContinuation}` : styles.codeFigure}>
           <figcaption id={`${section.id}-code-${index}`} className={styles.codeCaption}>
             <span>{block.language}</span>
             {block.caption && <span>{block.caption}</span>}
@@ -84,13 +99,7 @@ function Section({ section, version }: { section: DocumentationSection; version:
           </p>
         </figure>
       )}
-      {section.links && section.links.length > 0 && (
-        <ul className={styles.sectionLinks}>
-          {section.links.map((link) => (
-            <li key={link.href}><ExternalLink href={link.href}>{link.label}</ExternalLink></li>
-          ))}
-        </ul>
-      )}
+      <SectionLinks links={links.filter((link) => link.href !== prerequisiteHref)} />
     </section>
   );
 }
@@ -138,7 +147,7 @@ export default function DocsPage({
               </nav>
             )}
             <div className={styles.sections}>
-              {page.sections.map((section) => <Section key={section.id} section={section} version={version} />)}
+              {page.sections.map((section) => <Section key={section.id} section={section} version={version} slug={page.slug} />)}
             </div>
           </article>
           <nav aria-label="Next steps" className={styles.nextSteps}>

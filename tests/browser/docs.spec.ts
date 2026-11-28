@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import AxeBuilder from "@axe-core/playwright";
 import { test, expect, type Locator, type Page } from "@playwright/test";
+import { marked } from "marked";
 
 type Version = "released" | "coming-soon";
 type PageData = {
@@ -329,3 +330,135 @@ for (const version of versions) {
     await expectNoOverflow(page);
   });
 }
+
+test("Coming soon Point of Sale puts the prerequisites link before the checklist in both formats", async ({ page, request }) => {
+  const route = documentPath("coming-soon", "point-of-sale");
+  const destination = documentPath("coming-soon", "boundaries");
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto(route);
+  const section = page.locator("#integrate");
+  const link = section.locator(`a[href="${destination}"]`);
+  const firstStep = section.locator("ul:not(:has(a)) > li").first();
+  await expect(link).toHaveCount(1);
+  await expect(link).toBeVisible();
+  await expect(firstStep).toBeVisible();
+  const order = await link.evaluate((node) => {
+    const steps = node.closest("section")!.querySelector("ul:not(:has(a)) > li")!;
+    return !!(node.compareDocumentPosition(steps) & Node.DOCUMENT_POSITION_FOLLOWING)
+      && node.getBoundingClientRect().bottom <= steps.getBoundingClientRect().top;
+  });
+  const response = await request.get(`${route}/index.md`);
+  expect(response.ok()).toBe(true);
+  expect(order, "HTML link must precede the first checklist step").toBe(true);
+  const html = marked.parse(await response.text(), { async: false });
+  const firstStepText = await firstStep.textContent();
+  const actual = await page.evaluate(({ html, destination, firstStepText }) => {
+    const doc = new DOMParser().parseFromString(html, "text/html");
+    const anchor = doc.getElementById("integrate-title");
+    const heading = (anchor?.closest("p") ?? anchor)?.nextElementSibling;
+    if (!heading?.matches("h2")) return { linkCount: 0, ordered: false };
+    const blocks: Element[] = [];
+    for (let el = heading.nextElementSibling; el && !el.matches("h1, h2"); el = el.nextElementSibling) {
+      blocks.push(el);
+    }
+    const normalize = (text: string | null) => text?.replace(/\s+/g, " ").trim();
+    const links = blocks.flatMap((el) => Array.from(el.querySelectorAll("a"))).filter((a) => a.getAttribute("href") === destination);
+    const step = blocks.flatMap((el) => Array.from(el.querySelectorAll("li"))).find((li) => normalize(li.textContent) === normalize(firstStepText));
+    return { linkCount: links.length, ordered: !!step && links.length === 1 && !!(links[0].compareDocumentPosition(step) & Node.DOCUMENT_POSITION_FOLLOWING) };
+  }, { html, destination, firstStepText });
+  expect(actual, "rendered Markdown link must precede the first checklist step").toEqual({ linkCount: 1, ordered: true });
+});
+
+test("Coming soon Point of Sale visually indents soft wraps without touching shell command bytes", async ({ page, request }) => {
+  const route = documentPath("coming-soon", "point-of-sale");
+  const docs = await readDocumentation("coming-soon");
+  const section = docs.pages.find((p) => p.slug === "point-of-sale")!.sections.find((s) => s.id === "run")!;
+  const literal = section.code!.find((block) => block.language === "bash")!.code;
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto(route);
+  const code = page.locator("#run pre code");
+  await expect(code).toHaveCount(1);
+  const measure = () => code.evaluate((node) => {
+    const text = node.textContent!;
+    const data = node.firstChild!;
+    const offsets = [0, ...[...text.matchAll(/\n/g)].map((m) => m.index! + 1)];
+    const starts: { sourceLine: number; left: number; top: number }[] = [];
+    const range = document.createRange();
+    offsets.forEach((offset, sourceLine) => {
+      let previousTop: number | undefined;
+      const end = offsets[sourceLine + 1] == null ? text.length : offsets[sourceLine + 1] - 1;
+      for (let i = offset; i < end; i++) {
+        if (text[i] === " ") continue;
+        range.setStart(data, i);
+        range.setEnd(data, i + 1);
+        const { top, left } = range.getBoundingClientRect();
+        if (previousTop !== top) starts.push({ sourceLine, top, left });
+        previousTop = top;
+      }
+    });
+    const pre = node.parentElement!;
+    const style = getComputedStyle(pre);
+    return { text, starts, whiteSpace: style.whiteSpace, indent: style.textIndent,
+      supported: CSS.supports("text-indent", "3ch hanging each-line"), overflows: pre.scrollWidth > pre.clientWidth };
+  });
+  const original = await measure();
+  expect(original.text).toBe(literal);
+  const pre = code.locator("..");
+  // If the authored command becomes shorter, exercise a real wrap/overflow in
+  // the same rendered panel with test-only text, then restore and check it.
+  async function withLongLine(check: () => Promise<void>) {
+    await code.evaluate((node) => { node.textContent = `printf '%s\\n' '${"example ".repeat(16)}'\ncd demo`; });
+    try { await check(); }
+    finally { await code.evaluate((node, text) => { node.textContent = text; }, literal); }
+  }
+  const firstRows = (state: typeof original) => state.starts.filter((line) => line.sourceLine === 0);
+  if (original.supported) {
+    expect(original.whiteSpace).toBe("pre-wrap");
+    expect(original.indent).toMatch(/hanging each-line/);
+    expect(original.overflows, "wrapped commands should fit their panel").toBe(false);
+    async function checkVisualWrap() {
+      const state = await measure();
+      const extract = firstRows(state);
+      expect(extract.length, "observe a real wrapped command, not only its computed style").toBeGreaterThan(1);
+      const nextCommand = state.starts.find((line) => line.sourceLine === 1)!;
+      expect(nextCommand, "the next literal command must still have its own line").toBeDefined();
+      expect(Math.abs(extract[0].left - nextCommand.left)).toBeLessThan(1);
+      for (const continuation of extract.slice(1)) {
+        expect(continuation.left - nextCommand.left).toBeGreaterThan(12);
+        expect(continuation.top).toBeLessThan(nextCommand.top);
+      }
+    }
+    if (firstRows(original).length > 1) await checkVisualWrap();
+    else await withLongLine(checkVisualWrap);
+  } else {
+    expect(original.whiteSpace, "fallback must not show ambiguous wraps").toBe("pre");
+    async function checkKeyboardScroll() {
+      const state = await measure();
+      expect(firstRows(state)).toHaveLength(1);
+      expect(state.overflows, "exercise the actual scrollable fallback").toBe(true);
+      await pre.focus();
+      await expect(pre).toBeFocused();
+      await page.keyboard.press("ArrowRight");
+      await expect.poll(() => pre.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+    }
+    if (original.overflows) await checkKeyboardScroll();
+    else await withLongLine(checkKeyboardScroll);
+  }
+  expect(await code.textContent()).toBe(literal);
+  await expectNoOverflow(page);
+  const response = await request.get(`${route}/index.md`);
+  expect(response.ok()).toBe(true);
+  const html = marked.parse(await response.text(), { async: false });
+  const decoded = await page.evaluate((value) => {
+    const doc = new DOMParser().parseFromString(value, "text/html");
+    const anchor = doc.getElementById("run-title");
+    const heading = (anchor?.closest("p") ?? anchor)?.nextElementSibling;
+    if (!heading?.matches("h2")) return [];
+    const code: (string | null)[] = [];
+    for (let el = heading.nextElementSibling; el && !el.matches("h1, h2"); el = el.nextElementSibling) {
+      code.push(...Array.from(el.querySelectorAll("pre > code"), (block) => block.textContent));
+    }
+    return code;
+  }, html);
+  expect(decoded).toContain(literal);
+});
