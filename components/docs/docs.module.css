@@ -422,6 +422,19 @@
   font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
 }
 
+/* Distinguish visual continuations without adding copied or exported characters.
+   Browsers without hanging indents keep the keyboard-scrollable preformatted line. */
+@media (max-width: 480px) {
+  @supports (text-indent: 3ch hanging each-line) {
+    .codeFigure.shellContinuation pre {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      text-indent: 3ch hanging each-line;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+  }
+}
+
 .diagram {
   margin: 28px 0;
   padding: 20px;

@@ -599,6 +599,18 @@
         "automation/tests/test_newcomer_review.py"
       ],
       "enforcementScope": "Private rendered previews and explicit factual checks inside existing authoring/review. No new external preview, SDK execution, approval substitute or schedule change."
+    },
+    {
+      "id": "paykit-pos-mobile-early-qa",
+      "requirement": "On Coming soon Point of Sale, put the existing version-matched trust and production prerequisites link before the integration checklist in HTML and Markdown. At phone width visibly indent soft-wrapped demo command lines without changing shell text. Verify both in early browser QA on every selected Coming soon build; keep the independent visual gate and all existing review, repair, and schedule limits.",
+      "enforcedBy": [
+        "automation/WEEKLY.md",
+        "automation/skills/writing.md",
+        "components/docs/DocsPage.tsx",
+        "components/docs/docs.module.css",
+        "tests/browser/docs.spec.ts"
+      ],
+      "enforcementScope": "Scoped presentation and QA; no new Paykit facts, source selection, review stage or deployment scope."
     }
   ]
 }
