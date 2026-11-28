@@ -18,13 +18,17 @@ The former transaction/semantic-export/review-framework engineering is stopped. 
 
 `docs-generation.json` selects Released by highest published stable SemVer and Coming soon by newest publication (including release candidates). The weekly gate freezes both identities in `selections`; only versions in `refreshVersions` need authoring, review and generation. For each selected track, use the exact commands in `WEEKLY.md`. Changed demo pins/manifests require verified metadata-only Cargo lock resolution; running demos remains deferred. An automation-only change with no generated output changes requires independent code review and verification that reader-facing bytes were preserved, not a fabricated author or reader verdict.
 
+## Preserve a local preview before review decisions
+
+On a refresh, follow the `WEEKLY.md` rendered preview step for each built candidate and selected track. Retain the exact HTML/Markdown capture and its readback in private persistent run storage before acting on review decisions. A verified preview records what was generated, not what was approved. Do not give a failed draft to readers or publish it; no-change does not render a preview.
+
 ## Dedicated newcomer reading gate
 
 After candidate generation and independent factual review, and before publication, run a distinct fresh PUBLIC NEWCOMER under `automation/skills/newcomer-review.md`. This is actual rendered reading, not SDK execution, a human study or an expanded review panel. The coordinator owns a verified current production build/server from S, rejects a busy port and cleans only its verified owned process tree with closure readback. Never capture an old, unknown or another task's server. Keep the two-concurrent-worker cap by serializing the separate author, factual and newcomer tasks; preserve the original deadline and two shared repair rounds.
 
-From S, with W an absolute task-owned root and a never-used capture directory, capture the current candidate from that server (3000 is the example owned port):
+Use the already-verified preview for the exact candidate. When making a new current-build capture from S, W is the absolute private task-owned preview/evidence root (3000 is the example owned port):
 
-    python -B automation/newcomer_review.py capture --document "content/docs/$VERSION.json" --version "$VERSION" --base-url http://127.0.0.1:3000 --output "$W/reader-$VERSION-01"
+    python -B automation/newcomer_review.py capture --document "content/docs/$VERSION.json" --version "$VERSION" --base-url http://127.0.0.1:3000 --candidate-root "$S" --output "$W/reader-$VERSION-01"
 
 Capture fetches only the entry and actual `document.pages` canonical HTML/`index.md` paths from one explicit loopback origin or an existing approved HTTPS alias, with bounded requests and no redirects, JS or SDK execution. An existing output directory, including a failed partial capture, is never reused. It preserves exact bodies and metadata, writes fixed local filenames and binds them in `index.json`; its result gives the raw index SHA. The historical initial bundle schema remains supported without rewriting it. For candidate acceptance use the owned current-build capture, not the baseline live bundle.
 
