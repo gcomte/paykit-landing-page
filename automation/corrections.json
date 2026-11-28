@@ -586,6 +586,19 @@
         "automation/tests/test_weekly_check.py"
       ],
       "enforcementScope": "Bounded coordinator feedback and candidate repair admission only; no new scheduler, approval bypass, generated-prose edit or SDK execution."
+    },
+    {
+      "id": "paykit-refresh-preview-and-recurring-facts",
+      "requirement": "On a real refresh, retain private, candidate-bound HTML and Markdown before acting on review decisions, including when publication is blocked. Report generated but unpublished separately from failed generation. Prevent recurring factual errors by checking the selected source for all relevant occurrences of supervisor-owned rechecks, per-endpoint removal failures and optional authorized backup restore before publication versus fresh setup. Preserve no-change behavior and all existing review and publication gates.",
+      "enforcedBy": [
+        "automation/WEEKLY.md",
+        "automation/COORDINATOR.md",
+        "automation/skills/writing.md",
+        "automation/skills/evaluation.md",
+        "automation/newcomer_review.py",
+        "automation/tests/test_newcomer_review.py"
+      ],
+      "enforcementScope": "Private rendered previews and explicit factual checks inside existing authoring/review. No new external preview, SDK execution, approval substitute or schedule change."
     }
   ]
 }

@@ -119,6 +119,21 @@ class NewcomerReviewTests(unittest.TestCase):
             self.cli('capture', '--document', document, '--version', 'coming-soon', '--base-url', base,
                      '--candidate-root', root, '--output', output)
             self.assertEqual(json.loads((output / 'index.json').read_bytes())['candidateSha256'], first)
+            index = output / 'index.json'
+            verify = ('verify-capture', '--inputs', index, '--document', document, '--candidate-root', root)
+            checked = self.cli(*verify)
+            self.assertEqual(checked['candidateSha256'], first)
+            self.assertEqual(checked['checkedRoutes'], self.routes)
+            self.assertEqual(checked['inputManifestSha256'], hashlib.sha256(index.read_bytes()).hexdigest())
+            body = output / '00.md'
+            original = body.read_bytes()
+            body.write_bytes(original + b'tampered')
+            self.assertIn('Reader body', self.cli(*verify, ok=False)['detail'])
+            body.write_bytes(original)
+            extra = root / 'unreviewed.txt'
+            extra.write_text('changed candidate, unchanged document')
+            self.assertIn('different candidate', self.cli(*verify, ok=False)['detail'])
+            extra.unlink()
             document.write_text(json.dumps(self.doc, indent=2))
             second = fingerprint()
             self.assertNotEqual(first, second)

@@ -143,12 +143,16 @@ def exact_scope(actual, expected, label):
             'Incomplete or duplicate ' + label)
 
 
-def verified_bundle(args, *, require_document_hash=False):
+def verified_bundle(args, *, require_document_hash=False, expected_candidate=None):
     require(args.inputs.is_file() and not args.inputs.is_symlink(), 'Missing regular input index')
     index_bytes = args.inputs.read_bytes()
     manifest = load_json(index_bytes)
     require(isinstance(manifest, dict) and manifest.get('kind') == 'rendered-public-reader-input',
             'Unknown reader input manifest')
+    if expected_candidate is not None:
+        require(manifest.get('candidateSha256') == expected_candidate, 'Reader capture is bound to a different candidate')
+        require(args.document.resolve() == args.candidate_root.resolve() / f'content/docs/{manifest.get("version")}.json',
+                'Expected document from the exact candidate checkout')
     raw, doc, routes = document_scope(args.document, manifest.get('version'))
     require(manifest.get('versionMetadata') == doc['version']
             and manifest.get('lastUpdated') == doc['lastUpdated'], 'Stale source/version/date metadata')
@@ -179,6 +183,16 @@ def verified_bundle(args, *, require_document_hash=False):
             require(type(binding.get('bytes')) is int and binding['bytes'] == len(body) and bool(body)
                     and binding.get('sha256') == digest(body), 'Reader body length/hash mismatch')
     return digest(index_bytes), expected_routes, urls
+
+
+def verify_capture(args):
+    from review_repair import snapshot
+
+    candidate = snapshot(args.candidate_root)
+    index_hash, routes, _ = verified_bundle(args, require_document_hash=True, expected_candidate=candidate[1])
+    require(snapshot(args.candidate_root) == candidate, 'Checkout changed during preview verification')
+    return {'action': 'pass', 'inputManifestSha256': index_hash, 'candidateSha256': candidate[1],
+            'checkedRoutes': routes, 'limits': 'Rendered capture integrity only; not review or publication approval.'}
 
 
 def validate(args):
@@ -669,6 +683,9 @@ def main(argv=None):
     cap.add_argument('--base-url', required=True)
     cap.add_argument('--output', type=Path, required=True)
     cap.add_argument('--candidate-root', type=Path, help='Bind the reader index to the exact owned candidate checkout')
+    preview = commands.add_parser('verify-capture')
+    for field in ('inputs', 'document', 'candidate-root'):
+        preview.add_argument('--' + field, type=Path, required=True)
     diag = commands.add_parser('capture-diagram-review')
     for field in ('inputs', 'visual-inputs', 'document', 'site-root', 'output'):
         diag.add_argument('--' + field, type=Path, required=True)
@@ -703,7 +720,7 @@ def main(argv=None):
             val.add_argument('--diagram-review-task-id', required=True)
     args = parser.parse_args(argv)
     try:
-        result = {'capture': capture, 'validate': validate, 'validate-editorial': validate_editorial,
+        result = {'capture': capture, 'verify-capture': verify_capture, 'validate': validate, 'validate-editorial': validate_editorial,
                   'validate-security-privacy': validate_security_privacy,
                   'validate-failure-recovery': validate_failure_recovery,
                   'validate-usability-accessibility': validate_usability_accessibility,
