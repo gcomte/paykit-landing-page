@@ -8,6 +8,7 @@ import ts from 'typescript';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { marked } from 'marked';
+import * as fumadocsSource from 'fumadocs-core/source';
 
 const require = createRequire(import.meta.url);
 const root = process.cwd();
@@ -24,6 +25,8 @@ export function sourceLoader(overrides = {}, transform = (_file, source) => sour
     }).outputText;
     new Function('require', 'module', 'exports', code)((name) => {
       if (Object.hasOwn(overrides, name)) return overrides[name];
+      // Match ESM production imports even on Node versions without require(esm).
+      if (name === 'fumadocs-core/source') return fumadocsSource;
       if (name === 'server-only' || name.endsWith('.module.css')) return {};
       if (name === 'next/navigation') return { notFound() { throw new Error('NEXT_HTTP_ERROR_FALLBACK;404'); } };
       if (name.startsWith('.') || name.startsWith('@/')) {
@@ -161,18 +164,22 @@ test('llms.txt GET lists only existing Markdown views with exact published title
 });
 
 test('route and layout injected qualifications are included, not only article children', async () => {
-  const contentPath = path.resolve('components/docs/content.ts');
-  const base = sourceLoader()(contentPath);
   const routePath = path.resolve('app/docs/[version]/[slug]/page.tsx');
-  const actualRoute = sourceLoader()(routePath);
-  const load = sourceLoader({
-    [routePath]: { ...actualRoute, __esModule: true, default: async (props) => React.createElement('div', null,
-      React.createElement('p', null, 'Synthetic route qualification: ~~may~~ &copy; [not a link](x).'),
-      await actualRoute.default(props)) },
-    [path.resolve('app/docs/layout.tsx')]: { __esModule: true, default: ({ children }) => React.createElement('div', null,
-      children, React.createElement('aside', { role: 'note' }, 'Synthetic layout qualification: only after review.',
-        React.createElement('a', { href: 'https://example.invalid/a?q=x&copy;=y#fragment' }, 'Original context'))) },
-    [contentPath]: base,
+  const layoutPath = path.resolve('app/docs/layout.tsx');
+  // Inject both qualifications before loading so the renderer and its Markdown
+  // walk share the same client component identity, as they do in production.
+  const load = sourceLoader({}, (file, source) => {
+    if (file === routePath) {
+      const marker = 'return <DocsPage {...await resolvePage(params)} />;';
+      assert.ok(source.includes(marker));
+      return source.replace(marker, `return <div><p>{'Synthetic route qualification: ~~may~~ &copy; [not a link](x).'}</p><DocsPage {...await resolvePage(params)} /></div>;`);
+    }
+    if (file === layoutPath) {
+      const marker = 'return children;';
+      assert.ok(source.includes(marker));
+      return source.replace(marker, `return <div>{children}<aside role="note">Synthetic layout qualification: only after review.<a href={'https://example.invalid/a?q=x&copy;=y#fragment'}>Original context</a></aside></div>;`);
+    }
+    return source;
   });
   const response = await load('app/docs/[version]/[slug]/markdown/route.ts').GET(new Request('https://example.invalid'), { params: Promise.resolve({ version: 'coming-soon', slug: 'overview' }) });
   const markdown = await response.text();

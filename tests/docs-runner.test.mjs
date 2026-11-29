@@ -5,6 +5,7 @@ import { createRequire } from 'node:module';
 import ts from 'typescript';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
+import * as fumadocsSource from 'fumadocs-core/source';
 const require = createRequire(import.meta.url);
 async function loadTs(file, dependencies) {
   const code = ts.transpileModule(readFileSync(file, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true } }).outputText;
@@ -47,7 +48,12 @@ test('homepage main and exactly three generated featured links follow selected d
 });
 
 test('version chrome identifies selected tag truthfully and retains the separate stable view', async () => {
-  const page = await loadTs('components/docs/DocsPage.tsx', { './content': content, './docs.module.css': {} });
+  const source = await loadTs('components/docs/source.ts', { 'fumadocs-core/source': fumadocsSource });
+  const contract = await loadTs('components/docs/search-contract.ts', {});
+  const search = await loadTs('components/docs/DocsSearch.tsx', { './search-contract': contract, './docs.module.css': {} });
+  const page = await loadTs('components/docs/DocsPage.tsx', {
+    './content': content, './source': source, './DocsSearch': search, './docs.module.css': {},
+  });
   for (const [version, documentation] of [['coming-soon', selectedDoc], ['released', stableDoc]]) {
     const html = renderToStaticMarkup(React.createElement(page.default, { documentation, page: documentation.pages[0], version }));
     const footer = html.match(/<footer\b[^>]*>([\s\S]*?)<\/footer>/)?.[1];

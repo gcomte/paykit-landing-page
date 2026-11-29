@@ -85,8 +85,9 @@ class ReviewRepairTests(unittest.TestCase):
                                    '--inputs', captures['reader']['path'], '--visual-inputs', captures['visual']['path']],
         }
         docs = 'tests/browser/docs.spec.ts'
+        search = 'tests/browser/docs-search.spec.ts'
         specs = [docs] + [f'tests/browser/{name}.spec.ts' for name in (
-            'docs-footer', 'docs-glossary', 'docs-homepage-markdown', 'docs-llms', 'docs-resources', 'landing-docs')]
+            'docs-footer', 'docs-glossary', 'docs-homepage-markdown', 'docs-llms', 'docs-resources', 'docs-search', 'landing-docs')]
         browser_argv = ['node', 'node_modules/@playwright/test/cli.js', 'test', '--output', str(self.w / 'browser'), *specs]
         commands['browser-list'] = [*browser_argv, '--list']
         commands['browser'] = [*browser_argv, '--reporter=list,json']
@@ -96,6 +97,10 @@ class ReviewRepairTests(unittest.TestCase):
         for check in ('fingerprint-after-build', 'final-fingerprint'):
             by_name[check]['candidate'] = candidate
         cases = [f'{spec}:7:5 › Other passing fixture case' for spec in specs]
+        cases += [f'{search}:5:5 › {track} {device} search stays scoped until explicitly changed'
+                  for track in ('released', 'coming-soon') for device in ('desktop', 'phone')]
+        cases += [f'{search}:70:5 › search endpoint rejects bad input and has no GET query interface',
+                  f'{search}:87:5 › handled search failure is generic and recoverable']
         cases += [f'{docs}:305:7 › {track}: reach the Point of Sale example with only the keyboard at phone width'
                   for track in ('released', 'coming-soon')]
         cases += [f'{docs}:334:5 › Coming soon Point of Sale puts the prerequisites link before the checklist in both formats',
@@ -337,6 +342,7 @@ class ReviewRepairTests(unittest.TestCase):
             ('different-build', 'QA listener/build'), ('css-mismatch', 'QA listener/build'),
             ('wrong-browser-origin', 'QA browser command'), ('missing-spec', 'QA browser command'),
             ('wrong-browser-count', 'QA browser inventory'), ('missing-phone-case', 'QA browser case'),
+            ('missing-search-case', 'QA browser search case'),
             ('wrong-cleanup', 'QA cleanup'), ('missing-visual-capture', 'capture chain'),
         ):
             with self.subTest(fault=fault):
@@ -373,6 +379,9 @@ class ReviewRepairTests(unittest.TestCase):
                     raw['browser']['passed'] -= 1
                 elif fault == 'missing-phone-case':
                     raw['browser']['identities'][-1] = 'tests/browser/docs.spec.ts:372:5 › Other phone case'
+                elif fault == 'missing-search-case':
+                    raw['browser']['identities'] = [s.replace('released phone search stays scoped until explicitly changed',
+                                                             'Other search case') for s in raw['browser']['identities']]
                 elif fault == 'wrong-cleanup':
                     raw['cleanup']['portClosed'] = False
                 elif fault == 'missing-visual-capture':

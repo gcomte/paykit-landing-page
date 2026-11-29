@@ -49,6 +49,143 @@
   color: var(--ink);
 }
 
+.searchTrigger,
+.searchDialog button {
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid #596170;
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.searchTrigger:hover,
+.searchDialog button:hover {
+  border-color: #ffad8f;
+  color: #ffad8f;
+}
+
+.searchDialog {
+  box-sizing: border-box;
+  width: min(576px, calc(100% - 32px));
+  max-height: calc(100dvh - 32px);
+  overscroll-behavior: contain;
+  margin: auto;
+  padding: clamp(16px, 4vw, 28px);
+  border: 1px solid #596170;
+  border-radius: 14px;
+  background: var(--paper);
+  color: var(--ink);
+  color-scheme: dark;
+}
+
+.searchDialog::backdrop {
+  background: #080b12c9;
+}
+
+.searchHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.searchHeader h2 {
+  margin: 0;
+  font-size: clamp(18px, 5vw, 24px);
+  line-height: 1.3;
+  letter-spacing: normal;
+}
+
+.searchForm {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: end;
+  gap: 12px;
+}
+
+.searchForm label {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+  color: var(--ink);
+  font-size: 13px;
+}
+
+.searchForm input,
+.searchForm select {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px;
+  border: 1px solid #596170;
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+}
+
+.searchStatus {
+  margin: 16px 0 8px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.searchResults {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.searchResults a {
+  display: grid;
+  gap: 3px;
+  padding: 10px 12px;
+  border-radius: 7px;
+  overflow-wrap: anywhere;
+}
+
+.searchResults a:hover,
+.searchResults a:focus-visible {
+  background: var(--surface);
+  color: #ffad8f;
+}
+
+.searchResults span {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+@media (max-width: 480px) {
+  .header .headerInner {
+    flex-wrap: wrap;
+    column-gap: 10px;
+    row-gap: 2px;
+  }
+
+  .header .docsLabel {
+    padding-left: 10px;
+  }
+
+  .searchTrigger {
+    padding-inline: 8px;
+    font-size: 13px;
+  }
+
+  .searchForm {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .searchForm label:first-child {
+    grid-column: 1 / -1;
+  }
+}
+
 .layout {
   max-width: 1248px;
   display: grid;

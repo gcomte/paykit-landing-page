@@ -29,11 +29,14 @@ QA_PYTHON = {'test_release_source', 'test_check_source', 'test_weekly_check', 't
              'test_prepare_development', 'test_refresh_page', 'test_refresh_development',
              'test_refresh_glossary', 'test_refresh_resources', 'test_footer_generation_date'}
 QA_BROWSER_SPECS = {f'tests/browser/{name}.spec.ts' for name in (
-    'docs', 'docs-footer', 'docs-glossary', 'docs-homepage-markdown', 'docs-llms', 'docs-resources', 'landing-docs')}
+    'docs', 'docs-footer', 'docs-glossary', 'docs-homepage-markdown', 'docs-llms', 'docs-resources', 'docs-search', 'landing-docs')}
 QA_BROWSER_ID = re.compile(r'([^:]+):[1-9][0-9]*:[1-9][0-9]* › (\S.*)')
 QA_KEYBOARD_CASES = tuple(f'{track}: reach the Point of Sale example with only the keyboard at phone width' for track in VERSIONS)
 QA_PHONE_CASES = ('Coming soon Point of Sale puts the prerequisites link before the checklist in both formats',
                   'Coming soon Point of Sale visually indents soft wraps without touching shell command bytes')
+QA_SEARCH_CASES = tuple(f'{track} {device} search stays scoped until explicitly changed'
+                        for track in VERSIONS for device in ('desktop', 'phone')) + (
+    'search endpoint rejects bad input and has no GET query interface', 'handled search failure is generic and recoverable')
 
 
 def check(condition, reason):
@@ -221,6 +224,8 @@ def verify_qa(raw, report, gate, captures, work, root):
     needed = QA_KEYBOARD_CASES + (QA_PHONE_CASES if 'coming-soon' in tracks else ())
     check(all(cases.count(('tests/browser/docs.spec.ts', title)) == 1 for title in needed),
           'QA browser case evidence is missing or ambiguous')
+    check(all(cases.count(('tests/browser/docs-search.spec.ts', title)) == 1 for title in QA_SEARCH_CASES),
+          'QA browser search case evidence is missing or ambiguous')
     for name, binding, ending in (('browser-list', 'rawList', '--list'), ('browser', 'rawRun', '--reporter=list,json')):
         argv = commands[name]
         check(argv[:4] == ['node', 'node_modules/@playwright/test/cli.js', 'test', '--output']

@@ -1,0 +1,103 @@
+import { test, expect } from '@playwright/test';
+
+for (const track of ['released', 'coming-soon'] as const) {
+  for (const [device, viewport] of Object.entries({ desktop: { width: 1440, height: 900 }, phone: { width: 375, height: 812 } })) {
+    test(`${track} ${device} search stays scoped until explicitly changed`, async ({ page, context, baseURL }) => {
+      const entry = track === 'released' ? '/docs/released/overview' : '/docs';
+      const other = track === 'released' ? 'coming-soon' : 'released';
+      const label = track === 'released' ? 'Released' : 'Coming soon';
+      const offOrigin: string[] = [];
+      await context.route('**/*', async (route) => {
+        if (new URL(route.request().url()).origin === new URL(baseURL!).origin) await route.continue();
+        else { offOrigin.push(route.request().url()); await route.abort(); }
+      });
+      await page.setViewportSize(viewport);
+      await page.goto(entry);
+      await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
+      const nav = page.getByRole('navigation', { name: 'Documentation pages', exact: true });
+      await expect(nav).toHaveCount(1);
+      await expect(nav.getByRole('link', { name: 'Point of Sale', exact: false })).toHaveAttribute('href', `/docs/${track}/point-of-sale`);
+      const trigger = page.getByRole('button', { name: 'Search docs' });
+      await expect(trigger).toBeVisible();
+      await trigger.focus();
+      await page.keyboard.press('Enter');
+      const dialog = page.getByRole('dialog', { name: 'Search documentation' });
+      const input = dialog.getByRole('searchbox', { name: 'Search terms' });
+      const scope = dialog.getByLabel('Track scope');
+      await expect(input).toBeFocused();
+      await expect(scope).toHaveValue(track);
+      await input.pressSequentially('point of sale');
+      await input.press('Enter');
+      const local = dialog.locator(`a[href="/docs/${track}/point-of-sale"]`);
+      await expect(local).toContainText(label);
+      await expect(dialog.locator(`a[href^="/docs/${other}/"]`)).toHaveCount(0);
+      await page.keyboard.press('Tab');
+      await expect(scope).toBeFocused();
+      await page.keyboard.press('End');
+      await expect(scope).toHaveValue('all');
+      await expect(dialog.locator(`a[href="/docs/${other}/point-of-sale"]`)).toContainText(other === 'released' ? 'Released' : 'Coming soon');
+      await expect(local).toContainText(label);
+      await input.fill('zzqnonexistentzzq');
+      await input.press('Enter');
+      await expect(dialog.getByText('No matching pages.')).toBeVisible();
+      await expect(dialog.getByRole('link')).toHaveCount(0);
+      await page.keyboard.press('Escape');
+      await expect(dialog).not.toBeVisible();
+      await expect(trigger).toBeFocused();
+      await page.keyboard.press('Enter');
+      await expect(scope).toHaveValue(track);
+      // Also exercise the native dialog cancel path (no focused search input),
+      // then immediately reopen without allowing a deferred close to win.
+      await dialog.getByRole('button', { name: 'Close' }).focus();
+      await page.keyboard.press('Escape');
+      await expect(dialog).not.toBeVisible();
+      await expect(trigger).toBeFocused();
+      await page.keyboard.press('Enter');
+      await expect(scope).toHaveValue(track);
+      await input.fill('point of sale');
+      await input.press('Enter');
+      await expect(local).toBeVisible();
+      for (let i = 0; i < 8 && !(await local.evaluate((el) => el === document.activeElement)); i++) await page.keyboard.press('Tab');
+      await expect(local).toBeFocused();
+      await page.keyboard.press('Enter');
+      await expect(page).toHaveURL(`/docs/${track}/point-of-sale`);
+      await expect(page.getByRole('main')).toHaveAttribute('data-doc-version', track);
+      expect(offOrigin).toEqual([]);
+    });
+  }
+}
+
+test('search endpoint rejects bad input and has no GET query interface', async ({ request }) => {
+  for (const data of [{ query: 'paykit', scope: 'unknown' }, { query: 42, scope: 'all' }, { query: 'x'.repeat(201), scope: 'released' }]) {
+    const response = await request.post('/docs/search', { data });
+    expect(response.status()).toBe(400);
+    expect(await response.json()).toEqual({ error: 'Invalid search request.' });
+  }
+  expect((await request.get('/docs/search')).status()).toBe(405);
+  for (const scope of ['released', 'coming-soon']) {
+    const response = await request.post('/docs/search', { data: { query: 'Encrypted Link', scope } });
+    expect(response.status()).toBe(200);
+    expect(response.headers()['cache-control']).toBe('no-store');
+    const results = await response.json();
+    expect(results.length).toBeGreaterThan(0);
+    expect(results.every((hit: { track: string; url: string }) => hit.track === scope && hit.url.startsWith(`/docs/${scope}/`))).toBe(true);
+  }
+});
+
+test('handled search failure is generic and recoverable', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('console', (msg) => { if (msg.type() === 'error' || msg.type() === 'warning') errors.push(msg.text()); });
+  await page.goto('/docs');
+  const trigger = page.getByRole('button', { name: 'Search docs' });
+  await trigger.click();
+  const dialog = page.getByRole('dialog');
+  await page.route('**/docs/search', (route) => route.fulfill({ status: 200, body: 'not JSON: do not expose raw error details' }));
+  const input = dialog.getByRole('searchbox');
+  await input.fill('point of sale');
+  await input.press('Enter');
+  await expect(dialog.getByRole('status')).toHaveText('Search is unavailable. Try again.');
+  expect(errors.join('\n')).not.toMatch(/point of sale|raw error details/);
+  await page.unroute('**/docs/search');
+  await input.press('Enter');
+  await expect(dialog.locator('a[href="/docs/coming-soon/point-of-sale"]')).toBeVisible();
+});
