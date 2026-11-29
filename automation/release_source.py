@@ -93,17 +93,44 @@ def source_matches(version, frozen):
 
 
 def source_metadata_issues(version, frozen):
-    """Fields required by the renderer for a published snapshot of this source."""
-    # A catalog policy establishes the published-snapshot contract even if its
-    # document lost every modern field. Explicit-source callers can still use
-    # the historical commit/tag-only format, but not partial renderer metadata.
-    snapshot_fields = {'ref', 'kind', 'qualifiedRef', 'object', 'release', 'label', 'sourceUrl'}
-    if 'sourcePolicy' not in frozen and snapshot_fields.isdisjoint(version):
-        return []
+    """Check every published identity copy, not just the primary ref used for selection."""
     selection = frozen['sourceSelection']
-    repository, commit = selection['repository'], frozen['sourceCommit']
-    expected = {'label': selection['ref'], 'sourceUrl': f'https://github.com/{repository}/tree/{commit}'}
-    return [key for key, value in expected.items() if version.get(key) != value]
+    repository, kind, ref = (selection[key] for key in ('repository', 'kind', 'ref'))
+    commit = frozen['sourceCommit']
+    release = frozen.get('release')
+    deep_fields = {'qualifiedRef', 'object', 'release'}
+    ref_fields = {'ref', 'kind'}
+    display_fields = deep_fields | ref_fields | {'label', 'sourceUrl'}
+    # An explicit commit-only lookup and a bare legacy snapshot have no frozen
+    # ref-object proof. Preserve that historical skip, not a partial modern one.
+    if ('sourcePolicy' not in frozen and 'sourceObject' not in frozen
+            and (display_fields | {'branch', 'releaseUrl'}).isdisjoint(version)):
+        return []
+    # Retained tag/commit snapshots may carry labels/URLs without the modern bundle.
+    modern = (not deep_fields.isdisjoint(version)
+              or ('sourceObject' in frozen and not ref_fields.isdisjoint(version)))
+    expected = {}
+    if 'sourcePolicy' in frozen or not display_fields.isdisjoint(version):
+        expected.update(label=ref, sourceUrl=f'https://github.com/{repository}/tree/{commit}')
+    for key, value in (('kind', kind), ('ref', ref), (kind, ref)):
+        if modern or key in version:
+            expected[key] = value
+    if modern:
+        expected.update(qualifiedRef=frozen.get('qualifiedRef'), object=frozen.get('sourceObject'))
+    if 'releaseUrl' in version or (modern and frozen.get('sourcePolicy') == STABLE_POLICY):
+        expected['releaseUrl'] = (release['html_url'] if release else
+                                  f'https://github.com/{repository}/releases/tag/' + urllib.parse.quote(ref, safe='/')
+                                  if kind == 'tag' else None)
+    issues = [key for key, value in expected.items() if value is None or version.get(key) != value]
+    opposite = 'branch' if kind == 'tag' else 'tag'
+    if opposite in version:
+        issues.append(opposite)
+    if 'release' in version or (modern and release is not None):
+        record = version.get('release')
+        if (release is None or not isinstance(record, dict) or set(record) != set(release)
+                or any(type(record[key]) is not type(value) or record[key] != value for key, value in release.items())):
+            issues.append('release')
+    return issues
 
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):

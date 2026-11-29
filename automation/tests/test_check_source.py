@@ -72,6 +72,41 @@ class CheckSourceTests(unittest.TestCase):
                 self.assertEqual(gate.get('sourceMetadataIssues'), [absent] if absent else None)
                 self.assertEqual((path.read_bytes(), path.stat().st_mtime_ns), before)
 
+    def test_modern_catalog_snapshot_requires_consistent_ref_object_and_release(self):
+        from test_release_source import POLICY, release
+        root, module = self.fixture()
+        (root / 'docs-generation.json').write_text(json.dumps({'source': POLICY}))
+        row = release()
+        release_record = {key: row[key] for key in ('id', 'tag_name', 'published_at', 'prerelease', 'html_url')}
+        ref = release_record['tag_name']
+        identity = {'qualifiedRef': 'refs/tags/' + ref, 'sourceCommit': OLD, 'sourceObject': 'd' * 40}
+        path = root / 'content/docs/coming-soon.json'
+        original = json.loads(path.read_bytes())
+        modern = {'commit': OLD, 'ref': ref, 'tag': ref, 'kind': 'tag', 'label': ref,
+                  'sourceUrl': f'https://github.com/pubky/paykit-rs/tree/{OLD}',
+                  'qualifiedRef': identity['qualifiedRef'], 'object': identity['sourceObject'],
+                  'release': release_record}
+        for field, invalid in ((None, None), ('tag', 'v-other'), ('tag', None), ('ref', None),
+                               ('kind', None), ('branch', ref), ('qualifiedRef', 'refs/heads/' + ref),
+                               ('qualifiedRef', None), ('object', None), ('object', 'e' * 40),
+                               ('release', None), ('release', {**release_record, 'id': release_record['id'] + 1}),
+                               ('release', {**release_record, 'prerelease': int(release_record['prerelease'])}),
+                               ('releaseUrl', 'https://github.com/pubky/paykit-rs/releases/tag/v-other')):
+            with self.subTest(field=field, invalid=invalid):
+                snapshot = dict(modern)
+                if field and invalid is None:
+                    del snapshot[field]
+                elif field:
+                    snapshot[field] = invalid
+                path.write_text(json.dumps({**original, 'version': snapshot}))
+                before = path.read_bytes(), path.stat().st_mtime_ns
+                result = module.check_source(root, 'coming-soon', 'overview', resolver=lambda *args: identity,
+                                             fetcher=lambda _: ([row], ''))
+                self.assertEqual(result['action'], 'refresh_needed' if field else 'skip')
+                if field and (field != 'object' or invalid is None):
+                    self.assertEqual(result.get('sourceMetadataIssues'), [field])
+                self.assertEqual((path.read_bytes(), path.stat().st_mtime_ns), before)
+
     def test_selected_branch_change_requests_a_refresh(self):
         root, module = self.fixture()
         config = json.loads((root / 'docs-generation.json').read_text())
