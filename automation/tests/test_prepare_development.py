@@ -644,5 +644,66 @@ class PrepareDevelopmentTests(unittest.TestCase):
                 self.assertFalse(output.exists())
 
 
+    def test_real_weekly_gate_missing_selections_cannot_fall_back_to_flat_selection(self):
+        from test_weekly_check import COMMIT, WeeklyCheckTests
+        weekly = WeeklyCheckTests()
+        self.addCleanup(weekly.doCleanups)
+        root, producer, deployed, upcoming, stable = weekly.dual_fixture()
+        preparation_root, output, preparation = self.fixture()
+        (root / 'automation/blueprints').mkdir()
+        (root / 'automation/blueprints/coming-soon.json').write_text('{"evidence":[]}')
+        weekly.git(root, 'add', 'automation/blueprints/coming-soon.json')
+        weekly.git(root, 'commit', '-m', 'prepare producer fixture blueprint')
+        document = root / 'content/docs/coming-soon.json'
+        original = document.read_bytes()
+        selection = preparation_root.parent / 'weekly-gate.json'
+
+        def resolve(repo, kind, ref):
+            return {'sourceCommit': COMMIT if ref == upcoming['tag_name'] else 'd' * 40,
+                    'sourceObject': OBJECT, 'qualifiedRef': 'refs/tags/' + ref}
+
+        gate = producer.check_weekly(root, deployed, force=True, resolver=resolve,
+                                     fetcher=lambda _: ([upcoming, stable], ''))
+        self.assertIn('coming-soon', gate['refreshVersions'])
+        self.assertEqual(gate['selections']['coming-soon']['documentationContentHash'],
+                         hashlib.sha256(original).hexdigest())
+        self.assertNotIn('documentationContentHash', gate)
+        selection.write_text(json.dumps(gate))
+        # Confirm the authentic, intact record can reach the first lookup; no real HTTP.
+        with patch.object(preparation, 'read_public', side_effect=RuntimeError('first approved lookup')) as http:
+            with self.assertRaisesRegex(RuntimeError, 'first approved lookup'):
+                preparation.prepare_development(root, output, COMMIT, selection=selection)
+            http.assert_called_once()
+        self.assertFalse(output.exists())
+
+        document.write_bytes(original + b'\n')  # Same Paykit commit, different baseline bytes.
+        without_map = {key: value for key, value in gate.items() if key != 'selections'}
+        selection.write_text(json.dumps(without_map))
+        with patch.object(preparation, 'read_public', side_effect=AssertionError('Incomplete weekly gate reached HTTP')) as http:
+            with self.assertRaisesRegex(ValueError, 'Weekly gate.*selections'):
+                preparation.prepare_development(root, output, COMMIT, selection=selection)
+            http.assert_not_called()
+        self.assertFalse(output.exists())
+        self.assertEqual(document.read_bytes(), original + b'\n')
+
+    def test_versioned_preparation_requires_each_original_baseline_field_before_http(self):
+        for version, fixture in (('released', self.stable_fixture), ('coming-soon', self.policy_fixture)):
+            for absent in ('documentationCommit', 'documentationContentHash'):
+                with self.subTest(version=version, absent=absent):
+                    root, output, module, gate, frozen = fixture()
+                    document = (root / f'content/docs/{version}.json').read_bytes()
+                    frozen.update(documentationCommit=json.loads(document)['version']['commit'],
+                                  documentationContentHash=hashlib.sha256(document).hexdigest(),
+                                  sourceObject=OBJECT, qualifiedRef=self.qualified)
+                    del frozen[absent]
+                    gate.write_text(json.dumps({'action': 'refresh_needed', 'refreshVersions': [version],
+                                               'selections': {version: frozen}}))
+                    with patch.object(module, 'read_public', side_effect=AssertionError('Incomplete baseline reached HTTP')) as http:
+                        with self.assertRaisesRegex(ValueError, 'baseline'):
+                            module.prepare_development(root, output, NEW, selection=gate, version=version)
+                    http.assert_not_called()
+                    self.assertFalse(output.exists())
+
+
 if __name__ == '__main__':
     unittest.main()

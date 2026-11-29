@@ -279,6 +279,54 @@ class WeeklyCheckTests(unittest.TestCase):
                 manifest['contentHashes'][version] = hashlib.sha256(original).hexdigest()
                 self.git(root, 'add', '.'); self.git(root, 'commit', '-m', 'restore valid display metadata')
 
+    def test_matching_deployed_manifest_cannot_hide_a_different_rendered_tag(self):
+        root, module, manifest, rc, stable = self.dual_fixture()
+        track = 'coming-soon'
+        path = root / f'content/docs/{track}.json'
+        doc = json.loads(path.read_bytes())
+        ref = rc['tag_name']
+        identity = {'kind': 'tag', 'ref': ref, 'qualifiedRef': 'refs/tags/' + ref, 'object': 'b' * 40,
+                    'release': {key: rc[key] for key in ('id', 'tag_name', 'published_at', 'prerelease', 'html_url')}}
+        doc['version'].update(identity)
+        manifest['sources'][track].update(kind='tag', ref=ref)
+
+        def gate(tag):
+            doc['version']['tag'] = manifest['sources'][track]['tag'] = tag
+            path.write_text(json.dumps(doc))
+            manifest['contentHashes'][track] = hashlib.sha256(path.read_bytes()).hexdigest()
+            self.git(root, 'add', '.'); self.git(root, 'commit', '-m', 'matching deployed identity fixture')
+            return module.check_weekly(root, manifest, fetcher=lambda _: ([rc, stable], ''),
+                                       resolver=lambda repo, kind, name: {
+                                           'sourceCommit': COMMIT if name == ref else 'd' * 40,
+                                           'sourceObject': 'b' * 40, 'qualifiedRef': 'refs/tags/' + name})
+
+        self.assertEqual(gate(ref)['action'], 'skip')
+        result = gate('v2.0.0-rc.2')
+        self.assertEqual(result['action'], 'refresh_needed')
+        self.assertEqual(result['refreshVersions'], [track])
+        self.assertEqual(result['reasons'], ['source_metadata_invalid'])
+        self.assertEqual(result['sourceMetadataIssues'], {track: ['tag']})
+        self.assertEqual(self.git(root, 'status', '--porcelain'), '')
+
+    def test_weekly_preview_commands_pin_explicit_loopback_and_reuse_only_verified_origin(self):
+        import re
+        import shlex
+        root = SCRIPT.parent.parent
+        config = (root / 'playwright.config.ts').read_text()
+        fallback = re.search(r'command:\s*"([^"]+)"', config)[1]
+        self.assertEqual(shlex.split(fallback), ['node', 'node_modules/next/dist/bin/next', 'start',
+                                                '--hostname', '127.0.0.1', '--port', '3000'])
+        self.assertRegex(config, r'webServer:\s*process\.env\.PLAYWRIGHT_BASE_URL\s*\?\s*undefined')
+        self.assertRegex(config, r'reuseExistingServer:\s*false')
+        self.assertIn('baseURL: process.env.PLAYWRIGHT_BASE_URL || "http://127.0.0.1:3000"', config)
+        weekly = (root / 'automation/WEEKLY.md').read_text()
+        launch = 'node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port "$PORT"'
+        scoped = 'PLAYWRIGHT_BASE_URL="$ORIGIN" node node_modules/@playwright/test/cli.js test'
+        self.assertIn(launch, weekly)
+        self.assertIn('ORIGIN="http://127.0.0.1:$PORT"', weekly)
+        self.assertEqual(weekly.count(scoped), 2, 'Both browser inventory and execution must use the verified origin')
+        self.assertIn('--base-url "$ORIGIN"', weekly)
+
     def test_released_baseline_commit_and_hash_are_required_before_catalog_reads(self):
         root, module, manifest, _, _ = self.dual_fixture()
         for group in ('sources', 'contentHashes'):

@@ -61,11 +61,64 @@ class ReviewRepairTests(unittest.TestCase):
     def fingerprint(self):
         return self.cli('--fingerprint')['candidate']
 
+    def qa_result(self, candidate, version, verdict, captures):
+        # Protocol fixture only: no browser, listener or production QA is run here.
+        result = {'kind': 'paykit-weekly-qa-v1', 'candidate': candidate, 'track': [version],
+                  'status': 'pass' if verdict == 'pass' else 'fail', 'issue': None}
+        if verdict != 'pass':
+            return {**result, 'rows': [{'check': 'npm-test', 'argv': ['npm', 'test'], 'exit': 1}]}
+        base = 'http://127.0.0.1:34567'
+        commands = {
+            'python': ['python', '-B', '-m', 'unittest', '-v', 'test_release_source', 'test_check_source',
+                       'test_weekly_check', 'test_newcomer_review', 'test_prepare_development', 'test_refresh_page',
+                       'test_refresh_development', 'test_refresh_glossary', 'test_refresh_resources',
+                       'test_footer_generation_date'],
+            'npm-test': ['npm', 'test'], 'typecheck': ['npm', 'run', 'typecheck'], 'build': ['npm', 'run', 'build'],
+            'fingerprint-after-build': ['python', '-B', 'automation/review_repair.py', '--root', str(self.site), '--fingerprint'],
+            'capture-' + version: ['python', '-B', 'automation/newcomer_review.py', 'capture', '--version', version,
+                                   '--base-url', base],
+            'verify-capture-' + version: ['python', '-B', 'automation/newcomer_review.py', 'verify-capture',
+                                          '--inputs', captures['reader']['path']],
+            'visual-' + version: ['node', 'automation/capture-visual-review.mjs', captures['reader']['path'],
+                                   str(self.w / 'visual'), '--with-diagram-observations'],
+            'diagram-' + version: ['python', '-B', 'automation/newcomer_review.py', 'capture-diagram-review',
+                                   '--inputs', captures['reader']['path'], '--visual-inputs', captures['visual']['path']],
+        }
+        docs = 'tests/browser/docs.spec.ts'
+        specs = [docs] + [f'tests/browser/{name}.spec.ts' for name in (
+            'docs-footer', 'docs-glossary', 'docs-homepage-markdown', 'docs-llms', 'docs-resources', 'landing-docs')]
+        browser_argv = ['node', 'node_modules/@playwright/test/cli.js', 'test', '--output', str(self.w / 'browser'), *specs]
+        commands['browser-list'] = [*browser_argv, '--list']
+        commands['browser'] = [*browser_argv, '--reporter=list,json']
+        commands['final-fingerprint'] = commands['fingerprint-after-build']
+        rows = [{'check': check, 'argv': argv, 'exit': 0} for check, argv in commands.items()]
+        by_name = {row['check']: row for row in rows}
+        for check in ('fingerprint-after-build', 'final-fingerprint'):
+            by_name[check]['candidate'] = candidate
+        cases = [f'{spec}:7:5 › Other passing fixture case' for spec in specs]
+        cases += [f'{docs}:305:7 › {track}: reach the Point of Sale example with only the keyboard at phone width'
+                  for track in ('released', 'coming-soon')]
+        cases += [f'{docs}:334:5 › Coming soon Point of Sale puts the prerequisites link before the checklist in both formats',
+                  f'{docs}:372:5 › Coming soon Point of Sale visually indents soft wraps without touching shell command bytes']
+        browser = {'candidate': candidate, 'planned': len(cases), 'passed': len(cases), 'identities': cases}
+        for check, key in (('browser-list', 'rawList'), ('browser', 'rawRun')):
+            browser[key] = self.binding(f'{check}-{self.serial}.json', {'fixtureInventory': cases})
+            by_name[check].update(baseUrl=base, stdout=browser[key]['path'])
+        server = {'group': 123, 'port': 34567, 'buildID': 'fixture-build', 'finalBuildID': 'fixture-build',
+                  'launcherStartTicks': '500', 'listener': {'host': '127.0.0.1', 'pid': 123, 'startTicks': '500',
+                                                            'socketInode': '12345', 'cwd': str(self.site)},
+                  'manifestSha256': 'c' * 64, 'servedManifestSha256': 'c' * 64,
+                  'css': '/_next/static/chunks/fixture.css', 'cssSha256': 'd' * 64, 'servedCssSha256': 'd' * 64}
+        return {**result, 'rows': rows, 'checks': {'server': server}, 'browser': browser,
+                'preview': {version: captures}, 'cleanup': {'group': 123, 'port': 34567,
+                                                            'groupReaped': True, 'portClosed': True}}
+
     def reports(self, phase, overrides=None, *, drop=(), version='coming-soon', auto_admit=True):
         candidate = self.fingerprint()
         self.serial += 1
         capture = self.binding(f'capture-{self.serial}.json', {'kind': 'rendered-public-reader-input', 'version': version,
-                               'versionMetadata': {'commit': 'b' * 40}, 'candidateSha256': candidate})
+                               'versionMetadata': {'commit': 'b' * 40}, 'candidateSha256': candidate,
+                                'entryUrl': 'http://127.0.0.1:34567/docs'})
         visual = self.binding(f'visual-{self.serial}.json', {'kind': 'rendered-public-visual-input',
                               'inputManifestSha256': capture['sha256']})
         diagram = self.binding(f'diagram-{self.serial}.json', {'kind': 'rendered-public-diagram-input',
@@ -84,7 +137,9 @@ class ReviewRepairTests(unittest.TestCase):
                         'execution': 'reading-only',
                         'visualManifestSha256': visual['sha256'], 'diagramManifestSha256': diagram['sha256']}
             if role in EARLY:
-                raw = self.binding(f'raw-{role}-{self.serial}.json', {'synthetic': verdict})
+                data = (self.qa_result(candidate, version, verdict, {'reader': capture, 'visual': visual, 'diagram': diagram})
+                        if role == 'qa' else {'synthetic': verdict})
+                raw = self.binding(f'raw-{role}-{self.serial}.json', data)
                 original = {'kind': 'paykit-early-evidence-v1', 'candidate': candidate, 'track': version,
                             'role': role, 'status': verdict, 'evidence': raw, 'findings': notes}
             receipt = self.binding(f'{role}-{self.serial}.json', original)
@@ -266,6 +321,69 @@ class ReviewRepairTests(unittest.TestCase):
         row['receipt'] = self.binding('failed-qa-report.json', {**real, 'status': 'feedback'})
         self.assertIn('early evidence verdict is not bound', self.run_plan(early, admit=True, ok=False)['reason'])
         self.assertEqual(self.reserved(), 0)
+
+    def test_early_admission_accepts_a_complete_passing_typed_qa_receipt(self):
+        packet = self.reports('early')
+        result = self.run_plan(packet, admit=True)
+        self.assertEqual((result['action'], result['admitted']), ('continue', True))
+        self.assertEqual(result['candidate'], packet['candidate'])
+        self.assertEqual(self.reserved(), 0)
+
+    def test_early_admission_refuses_bad_raw_qa_even_under_correct_hashes(self):
+        for fault, reason in (
+            ('untyped', 'QA receipt'), ('stale', 'QA receipt'), ('wrong-track', 'QA receipt'),
+            ('incomplete', 'QA exit records'), ('nonzero', 'QA exit records'), ('boolean-exit', 'QA exit records'),
+            ('stale-build-fingerprint', 'QA candidate fingerprint'), ('wrong-listener', 'QA listener/build'),
+            ('different-build', 'QA listener/build'), ('css-mismatch', 'QA listener/build'),
+            ('wrong-browser-origin', 'QA browser command'), ('missing-spec', 'QA browser command'),
+            ('wrong-browser-count', 'QA browser inventory'), ('missing-phone-case', 'QA browser case'),
+            ('wrong-cleanup', 'QA cleanup'), ('missing-visual-capture', 'capture chain'),
+        ):
+            with self.subTest(fault=fault):
+                self.doc.write_text(f'Independent QA fixture: {fault}\n')
+                packet = self.reports('early')
+                row = next(row for row in packet['reports'] if row['role'] == 'qa')
+                wrapper = json.loads(Path(row['receipt']['path']).read_bytes())
+                raw = json.loads(Path(wrapper['evidence']['path']).read_bytes())
+                checks = {row['check']: row for row in raw['rows']}
+                server = raw['checks']['server']
+                if fault == 'untyped':
+                    del raw['kind']
+                elif fault == 'stale':
+                    raw['candidate'] = 'e' * 64
+                elif fault == 'wrong-track':
+                    raw['track'] = ['released']
+                elif fault == 'incomplete':
+                    raw['rows'].remove(checks['build'])
+                elif fault in ('nonzero', 'boolean-exit'):
+                    checks['build']['exit'] = 1 if fault == 'nonzero' else False
+                elif fault == 'stale-build-fingerprint':
+                    checks['fingerprint-after-build']['candidate'] = 'e' * 64
+                elif fault == 'wrong-listener':
+                    server['listener']['host'] = '0.0.0.0'
+                elif fault == 'different-build':
+                    server['finalBuildID'] = 'other-build'
+                elif fault == 'css-mismatch':
+                    server['servedCssSha256'] = 'e' * 64
+                elif fault == 'wrong-browser-origin':
+                    checks['browser']['baseUrl'] = 'http://127.0.0.1:34568'
+                elif fault == 'missing-spec':
+                    checks['browser']['argv'].remove('tests/browser/docs-footer.spec.ts')
+                elif fault == 'wrong-browser-count':
+                    raw['browser']['passed'] -= 1
+                elif fault == 'missing-phone-case':
+                    raw['browser']['identities'][-1] = 'tests/browser/docs.spec.ts:372:5 › Other phone case'
+                elif fault == 'wrong-cleanup':
+                    raw['cleanup']['portClosed'] = False
+                elif fault == 'missing-visual-capture':
+                    del raw['preview']['coming-soon']['visual']
+                wrapper['evidence'] = self.binding(f'fault-{fault}-raw.json', raw)
+                row['receipt'] = self.binding(f'fault-{fault}-wrapper.json', wrapper)
+                result = self.run_plan(packet, admit=True, ok=False)
+                self.assertEqual(result['action'], 'error')
+                self.assertIn(reason, result['reason'])
+                self.assertFalse((self.w / f"early-admission-{packet['candidate']}.json").exists())
+                self.assertEqual(self.reserved(), 0)
 
     def test_old_capture_cannot_be_relabeled_after_edit(self):
         prior = self.reports('readers')

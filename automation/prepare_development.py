@@ -52,14 +52,23 @@ def prepare_development(root, output, commit, selection=None, *, version='coming
         frozen = select_source(policy, lambda *args: commit)
     else:
         gate = json.loads(Path(selection).read_bytes())
-        tracks = gate.get('selections', {version: gate}) if isinstance(gate, dict) else None
-        frozen = tracks.get(version) if isinstance(tracks, dict) else None
+        # The weekly producer also emits flat Coming soon shorthand. It is not
+        # a legacy selection when the per-track map was lost from that record.
+        weekly_fields = {'selections', 'refreshVersions', 'processFilesChanged', 'documentationRevision',
+                         'head', 'startedEpoch', 'deadlineEpoch', 'budgetSeconds', 'reasons'}
+        versioned = isinstance(gate, dict) and not weekly_fields.isdisjoint(gate)
+        if versioned:
+            tracks = gate.get('selections')
+            if not isinstance(tracks, dict):
+                raise ValueError('Weekly gate requires a per-track selections map')
+            frozen = tracks.get(version)
+        else:
+            frozen = gate  # Legacy flat selection; it did not always record a baseline.
         if not isinstance(frozen, dict) or frozen.get('version', version) != version:
             raise ValueError('Frozen selection belongs to a different documentation version')
-        if (frozen.get('documentationCommit', previous) != previous
-                or ('documentationContentHash' in frozen and
-                    frozen['documentationContentHash'] != hashlib.sha256(document).hexdigest())):
-            raise ValueError('Documentation baseline changed since the frozen selection')
+        baseline = {'documentationCommit': previous, 'documentationContentHash': hashlib.sha256(document).hexdigest()}
+        if any(frozen.get(key) != value for key, value in baseline.items() if versioned or key in frozen):
+            raise ValueError('Documentation baseline missing or changed since the frozen selection')
     validate_frozen(policy, frozen, commit, require_object=stable or (selection is not None and 'released' in policies))
     source = frozen['sourceSelection']
     kind, ref = source['kind'], source['ref']

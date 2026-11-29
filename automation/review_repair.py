@@ -22,6 +22,18 @@ MAX_REPAIRS = 2
 FINAL_RESERVE_SECONDS = 1800
 SHA = re.compile(r'[0-9a-f]{64}')
 KEY = re.compile(r'[a-z0-9][a-z0-9.-]{0,95}')
+QA_KIND = 'paykit-weekly-qa-v1'
+QA_BASE_CHECKS = ('python', 'npm-test', 'typecheck', 'build', 'fingerprint-after-build',
+                  'browser-list', 'browser', 'final-fingerprint')
+QA_PYTHON = {'test_release_source', 'test_check_source', 'test_weekly_check', 'test_newcomer_review',
+             'test_prepare_development', 'test_refresh_page', 'test_refresh_development',
+             'test_refresh_glossary', 'test_refresh_resources', 'test_footer_generation_date'}
+QA_BROWSER_SPECS = {f'tests/browser/{name}.spec.ts' for name in (
+    'docs', 'docs-footer', 'docs-glossary', 'docs-homepage-markdown', 'docs-llms', 'docs-resources', 'landing-docs')}
+QA_BROWSER_ID = re.compile(r'([^:]+):[1-9][0-9]*:[1-9][0-9]* › (\S.*)')
+QA_KEYBOARD_CASES = tuple(f'{track}: reach the Point of Sale example with only the keyboard at phone width' for track in VERSIONS)
+QA_PHONE_CASES = ('Coming soon Point of Sale puts the prerequisites link before the checklist in both formats',
+                  'Coming soon Point of Sale visually indents soft wraps without touching shell command bytes')
 
 
 def check(condition, reason):
@@ -95,7 +107,7 @@ def read_evidence(binding, work, label):
     return raw
 
 
-def bound_captures(gate, packet, work, phase):
+def bound_captures(gate, packet, work, phase, *, origin=None):
     if phase == 'early':
         return {}
     captures = packet.get('captures')
@@ -107,8 +119,11 @@ def bound_captures(gate, packet, work, phase):
         reader = parse(read_evidence(binding['reader'], work, 'reader capture'))
         check(isinstance(reader, dict) and reader.get('kind') == 'rendered-public-reader-input'
               and reader.get('candidateSha256') == packet['candidate']
-              and reader.get('version') == track and reader.get('versionMetadata', {}).get('commit') == gate['selections'][track]['sourceCommit'],
+              and reader.get('version') == track and isinstance(reader.get('versionMetadata'), dict)
+              and reader['versionMetadata'].get('commit') == gate['selections'][track]['sourceCommit'],
               'capture is not for the exact candidate, selected track and source')
+        if origin is not None:
+            check(reader.get('entryUrl') == origin + '/docs', 'QA capture is not from the verified loopback origin')
         visual = parse(read_evidence(binding['visual'], work, 'visual capture'))
         diagram = parse(read_evidence(binding['diagram'], work, 'diagram capture'))
         check(isinstance(visual, dict) and visual.get('kind') == 'rendered-public-visual-input'
@@ -121,7 +136,111 @@ def bound_captures(gate, packet, work, phase):
     return result
 
 
-def verify_report(report, pair, items, captures, work):
+def verify_qa(raw, report, gate, captures, work, root):
+    """Validate the coordinator's actual QA readback before allowing reader admission."""
+    candidate, tracks = report['candidate'], gate['refreshVersions']
+    passing = report['status'] == 'pass'
+    check(isinstance(raw, dict) and raw.get('kind') == QA_KIND and raw.get('candidate') == candidate
+          and raw.get('track') == tracks and raw.get('status') == ('pass' if passing else 'fail'),
+          'QA receipt is not bound to the exact candidate, refresh tracks and verdict')
+    rows = raw.get('rows')
+    check(isinstance(rows, list) and all(isinstance(row, dict) and isinstance(row.get('check'), str)
+          and KEY.fullmatch(row['check']) and isinstance(row.get('argv'), list) and row['argv']
+          and all(isinstance(arg, str) and arg.strip() for arg in row['argv']) and type(row.get('exit')) is int
+          for row in rows), 'QA exit records must have named commands and integer exits')
+    by_name = {row['check']: row for row in rows}
+    check(len(by_name) == len(rows), 'duplicate QA exit records')
+    if not passing:
+        issue = raw.get('issue')
+        check(any(row['exit'] != 0 for row in rows) or (isinstance(issue, str) and issue.strip()),
+              'failed QA receipt needs an observed nonzero exit or verification issue')
+        return
+
+    required = set(QA_BASE_CHECKS) | {f'{name}-{track}' for track in tracks
+                                     for name in ('capture', 'verify-capture', 'visual', 'diagram')}
+    check(required <= by_name.keys() and all(row['exit'] == 0 for row in rows) and raw.get('issue') is None,
+          'missing or nonzero mandatory QA exit records')
+    commands = {name: row['argv'] for name, row in by_name.items()}
+    python = commands['python']
+    check(python[:5] == ['python', '-B', '-m', 'unittest', '-v'] and QA_PYTHON <= set(python[5:])
+          and all(re.fullmatch(r'test_[a-z_]+', module) for module in python[5:])
+          and commands['npm-test'] == ['npm', 'test'] and commands['typecheck'] == ['npm', 'run', 'typecheck']
+          and commands['build'] == ['npm', 'run', 'build'], 'QA exit records do not run the canonical checks')
+    for name in ('fingerprint-after-build', 'final-fingerprint'):
+        check(commands[name] == ['python', '-B', 'automation/review_repair.py', '--root', str(root), '--fingerprint']
+              and by_name[name].get('candidate') == candidate, 'QA candidate fingerprint readback does not match')
+
+    checks = raw.get('checks')
+    server = checks.get('server') if isinstance(checks, dict) else None
+    check(isinstance(server, dict) and isinstance(server.get('listener'), dict), 'missing QA listener/build evidence')
+    listener, port, group, build = server['listener'], server.get('port'), server.get('group'), server.get('buildID')
+    positive = lambda value: type(value) is int and value > 0
+    ticks = (server.get('launcherStartTicks'), listener.get('startTicks'), listener.get('socketInode'))
+    css = server.get('css')
+    check(positive(port) and port <= 65535 and positive(group) and positive(listener.get('pid'))
+          and all(isinstance(x, str) and re.fullmatch(r'[1-9][0-9]*', x) for x in ticks)
+          and listener.get('host') == '127.0.0.1' and listener.get('cwd') == str(root)
+          and isinstance(build, str) and re.fullmatch(r'[A-Za-z0-9_-]+', build) and server.get('finalBuildID') == build
+          and isinstance(css, str) and re.fullmatch(r'/_next/static/[A-Za-z0-9_/-]+\.css', css)
+          and all(is_sha(server.get(local)) and server.get(served) == server[local] for local, served in (
+              ('manifestSha256', 'servedManifestSha256'), ('cssSha256', 'servedCssSha256'))),
+          'QA listener/build readbacks do not establish one owned loopback build')
+    base = f'http://127.0.0.1:{port}'
+    cleanup = raw.get('cleanup')
+    check(isinstance(cleanup, dict) and positive(cleanup.get('group')) and cleanup['group'] == group
+          and positive(cleanup.get('port')) and cleanup['port'] == port
+          and cleanup.get('groupReaped') is True and cleanup.get('portClosed') is True,
+          'QA cleanup lacks owned group reaping or port closure')
+
+    preview = raw.get('preview')
+    proved = bound_captures(gate, {'candidate': candidate, 'captures': preview}, work, 'readers', origin=base)
+    check(not captures or captures == proved, 'reader reports must use the QA-proven capture chain')
+    for track in tracks:
+        reader, visual = (preview[track][key]['path'] for key in ('reader', 'visual'))
+        capture_cmd = commands[f'capture-{track}']
+        command = lambda action: ['python', '-B', 'automation/newcomer_review.py', action]
+        check(capture_cmd[:4] == command('capture') and option(capture_cmd, '--version') == track
+              and option(capture_cmd, '--base-url') == base
+              and commands[f'verify-capture-{track}'][:4] == command('verify-capture')
+              and option(commands[f'verify-capture-{track}'], '--inputs') == reader
+              and commands[f'visual-{track}'][:3] == ['node', 'automation/capture-visual-review.mjs', reader]
+              and '--with-diagram-observations' in commands[f'visual-{track}']
+              and commands[f'diagram-{track}'][:4] == command('capture-diagram-review')
+              and option(commands[f'diagram-{track}'], '--inputs') == reader
+              and option(commands[f'diagram-{track}'], '--visual-inputs') == visual,
+              f'QA exit records do not match the {track} capture commands')
+
+    browser = raw.get('browser')
+    check(isinstance(browser, dict) and browser.get('candidate') == candidate, 'QA browser inventory is stale or missing')
+    ids = browser.get('identities')
+    check(isinstance(ids, list) and ids and all(isinstance(item, str) and QA_BROWSER_ID.fullmatch(item) for item in ids)
+          and type(browser.get('planned')) is int and type(browser.get('passed')) is int
+          and browser['planned'] == browser['passed'] == len(ids) == len(set(ids)), 'QA browser inventory was not fully passed')
+    cases = [QA_BROWSER_ID.fullmatch(item).groups() for item in ids]
+    check({spec for spec, _ in cases} == QA_BROWSER_SPECS, 'QA browser inventory is missing canonical spec cases')
+    needed = QA_KEYBOARD_CASES + (QA_PHONE_CASES if 'coming-soon' in tracks else ())
+    check(all(cases.count(('tests/browser/docs.spec.ts', title)) == 1 for title in needed),
+          'QA browser case evidence is missing or ambiguous')
+    for name, binding, ending in (('browser-list', 'rawList', '--list'), ('browser', 'rawRun', '--reporter=list,json')):
+        argv = commands[name]
+        check(argv[:4] == ['node', 'node_modules/@playwright/test/cli.js', 'test', '--output']
+              and argv[-1] == ending and len(argv[5:-1]) == len(QA_BROWSER_SPECS) and set(argv[5:-1]) == QA_BROWSER_SPECS
+              and argv[4] == commands['browser-list'][4] and by_name[name].get('baseUrl') == base,
+              'QA browser command did not run the full suite on the verified origin')
+        log = browser.get(binding)
+        read_evidence(log, work, f'QA {name} stdout')
+        check(by_name[name].get('stdout') == log['path'], f'QA {name} stdout binding disagrees with the exit record')
+
+
+def option(argv, key):
+    if argv.count(key) == 1:
+        i = argv.index(key) + 1
+        if i < len(argv):
+            return argv[i]
+    return None
+
+
+def verify_report(report, pair, items, captures, work, gate, root):
     state = report['status']
     if state == 'unavailable':
         check(not items, 'unavailable evidence cannot supply findings')
@@ -149,7 +268,9 @@ def verify_report(report, pair, items, captures, work):
         check(original.get('kind') == 'paykit-early-evidence-v1' and original.get('candidate') == report['candidate']
               and original.get('track') == track and original.get('role') == role and original.get('status') == state,
               'early evidence verdict is not bound to this candidate and role')
-        read_evidence(original.get('evidence'), work, 'underlying early evidence')
+        evidence = read_evidence(original.get('evidence'), work, 'underlying early evidence')
+        if role == 'qa':
+            verify_qa(parse(evidence), report, gate, captures, work, root)
     found = original.get('findings')
     if not isinstance(found, list) or not all(isinstance(x, dict) and type(x.get('blocking')) is bool
             and isinstance(x.get('location'), str) and isinstance(x.get('recommendation'), str) for x in found):
@@ -165,7 +286,7 @@ def early_receipt(packet, gate_hash):
             'evidenceSha256': sha256(json.dumps(rows, sort_keys=True, separators=(',', ':')).encode())}
 
 
-def decide(gate, packet, history, head, candidate, gate_hash, now, work, policy_edit):
+def decide(gate, packet, history, head, candidate, gate_hash, now, work, policy_edit, root):
     check(isinstance(gate, dict) and isinstance(packet, dict), 'expected gate and feedback objects')
     check(gate.get('head') == head and gate.get('action') == 'refresh_needed', 'gate does not authorize this refresh')
     tracks = gate.get('refreshVersions')
@@ -242,7 +363,7 @@ def decide(gate, packet, history, head, candidate, gate_hash, now, work, policy_
             issues[key]['material' if item['blocking'] else 'minor'].append(
                 {'role': pair[1], 'location': item['location'], 'recommendation': item['recommendation']})
         check((state == 'feedback') == has_blocker, 'material feedback must agree with report outcome')
-        identity = verify_report(report, pair, items, captures, work)
+        identity = verify_report(report, pair, items, captures, work, gate, root)
         if identity is not None:
             reviewer, receipt_sha = identity
             check(reviewer not in reader_ids and receipt_sha not in reader_receipts,
@@ -362,10 +483,10 @@ def main():
                         slot = work / f'review-repair-reservation-{i+1}.json'
                         check(not slot.is_symlink() and (slot.is_file() and parse(slot.read_bytes()) == history[i]
                               if i < len(history) else not slot.exists()), 'repair journal and immutable reservation receipts disagree')
-                    out = decide(gate, packet, history, head, candidate, gate_hash, time.time(), work, policy_edit)
+                    out = decide(gate, packet, history, head, candidate, gate_hash, time.time(), work, policy_edit, a.root.resolve())
                     if a.reserve and out['action'] == 'repair':
                         check(snapshot(a.root) == (head, candidate, policy_edit), 'candidate changed before reserving its repair')
-                        out = decide(gate, packet, history, head, candidate, gate_hash, time.time(), work, policy_edit)
+                        out = decide(gate, packet, history, head, candidate, gate_hash, time.time(), work, policy_edit, a.root.resolve())
                         if out['action'] == 'repair':
                             entry = {'gate': gate_hash, 'phase': out['phase'], 'candidate': candidate,
                                      'issues': [issue['key'] for issue in out['material']]}
@@ -383,7 +504,7 @@ def main():
                             out = {**out, 'reserved': True, 'repairsUsed': len(history) + 1}
                     if a.admit_early and out['action'] == 'continue' and out['phase'] == 'early':
                         check(snapshot(a.root) == (head, candidate, policy_edit), 'candidate changed before early admission')
-                        out = decide(gate, packet, history, head, candidate, gate_hash, time.time(), work, policy_edit)
+                        out = decide(gate, packet, history, head, candidate, gate_hash, time.time(), work, policy_edit, a.root.resolve())
                         if out['action'] == 'continue':
                             marker = work / f'early-admission-{candidate}.json'
                             receipt = early_receipt(packet, gate_hash)
