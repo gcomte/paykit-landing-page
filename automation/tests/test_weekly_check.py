@@ -104,6 +104,29 @@ class WeeklyCheckTests(unittest.TestCase):
                 self.assertEqual(document.read_bytes(), before)
                 self.assertEqual(self.git(root, 'status', '--porcelain'), '')
 
+    def test_fumadocs_display_and_search_inputs_are_watched(self):
+        root, module, manifest = self.fixture()
+        changed = [
+            'app/docs/search/route.ts', 'components/docs/DocsSearch.tsx', 'components/docs/source.ts',
+            'components/docs/search-contract.ts', 'components/docs/search-index.ts',
+            'components/docs/DocsPage.tsx', 'components/docs/docs.module.css', 'components/docs/markdown.ts',
+            'tests/browser/docs-search.spec.ts', 'tests/docs-search.test.mjs', 'package.json', 'package-lock.json',
+        ]
+        document = root / 'content/docs/coming-soon.json'
+        before = document.read_bytes()
+        for name in [*changed, 'notes/unrelated.txt']:
+            file = root / name
+            file.parent.mkdir(parents=True, exist_ok=True)
+            file.write_text('synthetic process change\n')
+        self.git(root, 'add', '.')
+        self.git(root, 'commit', '-m', 'Fumadocs dependencies plus one unrelated file')
+        result = module.check_weekly(root, manifest, resolver=lambda *args: COMMIT)
+        self.assertEqual(result['reasons'], ['generation_process_changed'])
+        self.assertEqual(result['refreshVersions'], ['coming-soon'])
+        self.assertEqual(result['processFilesChanged'], sorted(changed))
+        self.assertEqual(document.read_bytes(), before)
+        self.assertEqual(self.git(root, 'status', '--porcelain'), '')
+
     def test_dirty_checkout_refuses_before_upstream_lookup(self):
         root, module, manifest = self.fixture()
         file = root / 'automation/COORDINATOR.md'; file.write_text('Uncommitted instructions')

@@ -26,6 +26,7 @@ PROCESS_INPUTS = [
     'automation/release_source.py', 'automation/refresh_glossary.py', 'automation/refresh_resources.py',
     'automation/demo_locks.py', 'automation/tests/test_demo_locks.py', 'automation/verify_stable_package.py',
     'automation/blueprints/coming-soon.json', 'automation/skills',
+    # Includes the Fumadocs source adapter, navigation, local search and tests below.
     'components/docs', 'app/docs', 'app/index.md', 'app/layout.tsx', 'app/globals.css', 'app/llms.txt', 'package.json', 'package-lock.json',
     # Homepage exports consume the actual request entry and these shared producers.
     'app/page.tsx', 'app/markdown', 'components/homepage', 'components/Landing.tsx',

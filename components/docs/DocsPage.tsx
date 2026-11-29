@@ -6,6 +6,8 @@ import {
   type DocumentationSection,
   type DocumentationVersion,
 } from "./content";
+import { documentationSource } from "./source";
+import DocsSearch from "./DocsSearch";
 import styles from "./docs.module.css";
 
 function InlineCode({ text }: { text: string }) {
@@ -24,19 +26,19 @@ function ExternalLink({ href, children }: { href: string; children: ReactNode })
   return <a href={href}>{children} <Arrow external /></a>;
 }
 
-function PageNavigation({
-  pages, version, current,
-}: { pages: DocumentationPage[]; version: DocumentationVersion; current: string }) {
+function PageNavigation({ tree, current }: {
+  tree: ReturnType<typeof documentationSource>["pageTree"]; current: string;
+}) {
   return (
     <nav aria-label="Documentation pages" className={styles.pageNavigation}>
-      {(["Understand Paykit", "Integrate Paykit", "Reference"] as const).filter((group) => pages.some((page) => page.group === group)).map((group) => (
-        <div key={group} className={styles.navigationGroup}>
-          <h2>{group}</h2>
+      {tree.children.filter((node) => node.type === "folder").map((group) => (
+        <div key={group.$id} className={styles.navigationGroup}>
+          <h2>{group.name}</h2>
           <ul>
-            {pages.filter((page) => page.group === group).map((page) => (
-              <li key={page.slug}>
-                <a href={documentationPath(version, page.slug)} aria-current={current === page.slug ? "page" : undefined}>
-                  {page.title}
+            {group.children.filter((node) => node.type === "page").map((entry) => (
+              <li key={entry.url}>
+                <a href={entry.url} aria-current={current === entry.url ? "page" : undefined}>
+                  {entry.name}
                 </a>
               </li>
             ))}
@@ -107,6 +109,7 @@ function Section({ section, version, slug }: { section: DocumentationSection; ve
 export default function DocsPage({
   documentation, page, version, markdownHref,
 }: { documentation: Documentation; page: DocumentationPage; version: DocumentationVersion; markdownHref?: string }) {
+  const { pageTree } = documentationSource(documentation, version);
   const pageIndex = documentation.pages.findIndex((entry) => entry.slug === page.slug);
   const previous = documentation.pages[pageIndex - 1];
   const next = documentation.pages[pageIndex + 1];
@@ -122,13 +125,14 @@ export default function DocsPage({
           <a href="/" className={styles.brand} aria-label="Paykit home"><span className="wordmark">Paykit</span></a>
           <a href="/docs" className={styles.docsLabel}>Docs</a>
           <a href="/" className={styles.backHome}>Back to Paykit <Arrow /></a>
+          <DocsSearch version={version} />
         </div>
       </header>
       <div className={styles.layout}>
         <aside className={styles.sidebar}>
           <div className={styles.sidebarInner}>
             <p className={styles.navigationLabel}>DOCUMENTATION</p>
-            <PageNavigation pages={documentation.pages} version={version} current={page.slug} />
+            <PageNavigation tree={pageTree} current={documentationPath(version, page.slug)} />
           </div>
         </aside>
         <main id="docs-content" tabIndex={-1} className={styles.main} data-doc-version={version}>
