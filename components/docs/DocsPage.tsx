@@ -1,8 +1,10 @@
 import { DocsLayout } from "fumadocs-ui/layouts/docs";
 import { DocsPage as FumadocsPage } from "fumadocs-ui/layouts/docs/page";
+import Link from "next/link";
 import { DocumentEnd, DocumentHeading, DocumentSections, documentOutline, type DocumentArticleProps } from "./DocumentArticle";
 import { DocsProvider } from "./DocsSearch";
 import { documentationSource } from "./source";
+import styles from "./docs.module.css";
 
 export default function DocsPage(props: DocumentArticleProps) {
   const { documentation, page, version, markdownHref } = props;
@@ -13,7 +15,12 @@ export default function DocsPage(props: DocumentArticleProps) {
     <DocsProvider key={version}>
       <DocsLayout tree={pageTree} tabs={false} themeSwitch={{ enabled: false }}
         nav={{ url: "/", title: <><span className="wordmark">Paykit</span><span>Docs</span></> }}
-        sidebar={{ collapsible: false, defaultOpenLevel: 1, prefetch: false, "aria-label": "Documentation pages" }}
+        sidebar={{
+          collapsible: false, defaultOpenLevel: 1, prefetch: false, "aria-label": "Documentation pages",
+          banner: <Link className={styles.overviewLink} href="/" prefetch={false}>
+            <span aria-hidden="true">←</span> overview page
+          </Link>,
+        }}
         searchToggle={{ full: { "aria-label": "Search docs", "aria-haspopup": "dialog" } }}>
         <FumadocsPage toc={toc} id="nd-page" tabIndex={-1} aria-labelledby="docs-title"
           breadcrumb={{ enabled: false }} footer={{ enabled: false }}

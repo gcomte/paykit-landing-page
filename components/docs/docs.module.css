@@ -48,6 +48,36 @@
   letter-spacing: normal;
 }
 
+.overviewLink {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  width: 100%;
+  min-height: 44px;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--color-fd-border);
+  border-radius: 0.5rem;
+  background: var(--color-fd-muted);
+  color: var(--color-fd-foreground);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.overviewLink span {
+  color: var(--color-fd-primary);
+}
+
+.overviewLink:hover {
+  background: var(--color-fd-accent);
+  border-color: var(--color-fd-primary);
+}
+
+.overviewLink:focus-visible {
+  outline: 2px solid var(--color-fd-primary);
+  outline-offset: 2px;
+}
+
 .searchForm {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
