@@ -179,8 +179,6 @@ class ReviewRepairTests(unittest.TestCase):
         old = self.run_plan(self.reports('early'), reserve=True)
         self.assertEqual(old['reason'], 'unchanged_or_previously_repaired_candidate')
         self.doc.write_text('Draft with verified factual repair.\n')
-        stop = self.run_plan(self.reports('early', {'qa': [self.note('test-result')]}), reserve=True)
-        self.assertEqual(stop['reason'], 'last_repair_reserved_for_reader_feedback')
         self.assertEqual(self.run_plan(self.reports('early'))['reason'], 'ready_for_reader_feedback')
         findings = {'editorial': [self.note('storage-scope'), self.note('minor-style', False)],
                     'failure-recovery': [self.note('request-id')], 'diagram-review': [self.note('storage-scope', False)]}
@@ -198,6 +196,42 @@ class ReviewRepairTests(unittest.TestCase):
         self.assertEqual((fixed['action'], fixed['reason']), ('continue', 'run_all_final_publication_gates'))
         self.assertNotIn('reserved', fixed)
         self.assertEqual(self.reserved(), 2)
+
+    def test_improving_factual_draft_can_get_one_more_repair_and_keep_reader_slot(self):
+        wallet = self.note('wallet-uses-shared-storage-requires-key')
+        pos = self.note('pos-needs-payment-requests')
+        one = self.run_plan(self.reports('early', {'factual': [wallet, pos, self.note('publish-order')]}), reserve=True)
+        self.assertEqual((one['action'], one['repairsUsed'], one['reserved']), ('repair', 1, True))
+        self.doc.write_text('First draft corrects publication order.\n')
+        two = self.run_plan(self.reports('early', {'factual': [wallet, pos]}), reserve=True)
+        self.assertEqual((two['action'], two['repairsUsed'], two['reserved']), ('repair', 2, True))
+        self.doc.write_text('Second draft corrects both SDK prerequisites.\n')
+        stop = self.run_plan(self.reports('early', {'factual': [self.note('still-missing-fact')]}), reserve=True)
+        self.assertEqual(stop['reason'], 'last_repair_reserved_for_reader_feedback')
+        self.assertEqual(self.reserved(), 2)
+        self.assertEqual(self.run_plan(self.reports('early'))['reason'], 'ready_for_reader_feedback')
+        third = self.run_plan(self.reports('readers', {'editorial': [self.note('reader-clarity')]}), reserve=True)
+        self.assertEqual((third['action'], third['repairsUsed'], third['reserved']), ('repair', 3, True))
+        self.doc.write_text('Final draft corrects the reader finding.\n')
+        self.assertEqual(self.run_plan(self.reports('readers', {'editorial': [self.note('new-issue')]}), reserve=True)['reason'],
+                         'repair_limit_reached')
+        self.assertEqual(self.run_plan(self.reports('readers'))['reason'], 'run_all_final_publication_gates')
+        self.assertEqual(self.reserved(), 3)
+
+    def test_unchanged_factual_blocker_cannot_use_an_extra_early_round(self):
+        finding = {'factual': [self.note('wallet-needs-key')]}
+        self.assertTrue(self.run_plan(self.reports('early', finding), reserve=True)['reserved'])
+        self.doc.write_text('Different draft with the same missing prerequisite.\n')
+        result = self.run_plan(self.reports('early', finding), reserve=True)
+        self.assertEqual(result['reason'], 'no_previously_addressed_material_issue_cleared')
+        self.assertEqual(self.reserved(), 1)
+
+    def test_reader_feedback_cannot_unlock_extra_early_round(self):
+        self.assertTrue(self.run_plan(self.reports('readers', {'editorial': [self.note('scope')]}), reserve=True)['reserved'])
+        self.doc.write_text('Reader correction reveals an early issue.\n')
+        result = self.run_plan(self.reports('early', {'factual': [self.note('new-fact')]}), reserve=True)
+        self.assertEqual(result['reason'], 'early_repair_after_reader_feedback_not_allowed')
+        self.assertEqual(self.reserved(), 1)
 
     def test_every_reader_can_contribute_material_feedback(self):
         changes = {role: [self.note('material-' + role)] for role in READERS}

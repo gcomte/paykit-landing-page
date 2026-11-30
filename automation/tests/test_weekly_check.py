@@ -741,7 +741,11 @@ class WeeklyCheckTests(unittest.TestCase):
         doc = (SCRIPT.parents[1] / 'automation/WEEKLY.md').read_text()
         loop = doc.split('### Shared feedback and repair loop', 1)[1].split('### Dedicated newcomer', 1)[0]
         self.assertIn('`reserved=true`', loop)
-        self.assertIn('at most one', loop)
+        self.assertIn('standard run permits two shared rounds', loop)
+        self.assertIn('second early round is available only on changed bytes', loop)
+        self.assertIn('at least one prior material issue cleared, blockers remain, and there is time', loop)
+        self.assertIn('one reader repair remains available (three rounds total)', loop)
+        self.assertIn('repair the current blueprint/mapping and the reusable input', loop)
         self.assertIn('collecting useful feedback', loop)
         self.assertIn('Do not treat a failing review as a passing predecessor', loop)
         final = doc.split('## 4. Allowed publication and live readback', 1)[1]

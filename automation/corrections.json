@@ -629,6 +629,21 @@
         "tests/browser/docs.spec.ts"
       ],
       "enforcementScope": "Scoped presentation and QA; no new Paykit facts, source selection, review stage or deployment scope."
+    },
+    {
+      "id": "paykit-improving-early-repair-and-durable-fixes",
+      "supersedes": "paykit-shared-review-feedback-loop",
+      "supersedesScope": "Only the weekly two-round ceiling in the improving early case. Retain all other feedback admission, approval, time, and publication rules.",
+      "requirement": "When fresh review of changed bytes shows progress but grounded material issues remain, continue repairing while the original deadline and bounded allowance permit it. Keep two shared rounds normally; a second improving early repair leaves one reader repair available, three total only in that case. For every material generated-doc defect, correct the current generation inputs and address recurrence in a reusable skill, exact-version checklist, source mapping logic, example recipe, renderer or regression. Have independent process review confirm the reusable input will be consumed by a fresh run. Preserve the previous good publication if any material acceptance condition remains unmet.",
+      "enforcedBy": [
+        "automation/WEEKLY.md",
+        "automation/review_repair.py",
+        "automation/skills/writing.md",
+        "automation/skills/evaluation.md",
+        "automation/tests/test_review_repair.py",
+        "automation/tests/test_weekly_check.py"
+      ],
+      "enforcementScope": "Prospective weekly repair admission and durable generation inputs only; no schedule, review bypass, SDK execution, upstream change or direct generated-prose edit."
     }
   ]
 }
