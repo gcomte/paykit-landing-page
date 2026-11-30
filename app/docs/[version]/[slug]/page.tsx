@@ -1,12 +1,9 @@
-import { notFound } from "next/navigation";
+import { resolvePage } from "@/components/docs/document";
 import DocsPage from "@/components/docs/DocsPage";
 import {
   documentationPath,
   documentationSlugs,
   documentationVersions,
-  getDocumentation,
-  isDocumentationSlug,
-  isDocumentationVersion,
 } from "@/components/docs/content";
 import { documentationMetadata } from "@/components/docs/metadata";
 
@@ -18,15 +15,6 @@ export function generateStaticParams() {
   return documentationVersions.flatMap((version) =>
     documentationSlugs.map((slug) => ({ version, slug })),
   );
-}
-
-async function resolvePage(params: Props["params"]) {
-  const { version, slug } = await params;
-  if (!isDocumentationVersion(version) || !isDocumentationSlug(slug)) notFound();
-  const documentation = await getDocumentation(version);
-  const page = documentation.pages.find((entry) => entry.slug === slug);
-  if (!page) notFound();
-  return { documentation, page, version };
 }
 
 export async function generateMetadata({ params }: Props) {

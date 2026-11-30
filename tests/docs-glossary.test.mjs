@@ -23,6 +23,7 @@ function sourceLoader(overrides = {}) {
     }).outputText;
     new Function('require', 'module', 'exports', code)((name) => {
       if (name === 'server-only' || name.endsWith('.module.css')) return {};
+      if (name === 'fumadocs-ui/provider/next') return { RootProvider: ({ children }) => children };
       if (name === 'next/navigation') return { notFound() { throw new Error('404'); } };
       if (name.startsWith('.') || name.startsWith('@/')) {
         const p = name.startsWith('@/') ? path.resolve(name.slice(2)) : path.resolve(path.dirname(file), name);
@@ -78,7 +79,7 @@ test('generated glossary uses the Reference navigation and page kind through the
   const { load, documents } = glossaryFixture();
   for (const version of ['released', 'coming-soon']) {
     const params = Promise.resolve({ version, slug: 'glossary' });
-    const tree = load('app/docs/layout.tsx').default({ children: await load('app/docs/[version]/[slug]/page.tsx').default({ params }) });
+    const tree = load('components/docs/DocumentationExport.tsx').default(await load('components/docs/document.ts').resolvePage(params));
     const html = renderToStaticMarkup(tree);
     assert.match(html, /<h2>Reference<\/h2>[\s\S]*?aria-current="page">Synthetic glossary<\/a>/);
     assert.match(html, /data-testid="docs-page-kind">Reference<\/p>/);
@@ -116,9 +117,9 @@ test('newest-release selector is accepted as policy without becoming a displayed
   const content = load('components/docs/content.ts');
   assert.equal(content.defaultDocumentationVersion, 'coming-soon');
   const document = await content.getDocumentation('coming-soon');
-  const html = renderToStaticMarkup(await load('app/docs/[version]/[slug]/page.tsx').default({
-    params: Promise.resolve({ version: 'coming-soon', slug: 'overview' }),
-  }));
+  const html = renderToStaticMarkup(load('components/docs/DocumentationExport.tsx').default(
+    await load('components/docs/document.ts').resolvePage(Promise.resolve({ version: 'coming-soon', slug: 'overview' })),
+  ));
   assert.ok(html.includes(document.version.commit));
   assert.ok(html.includes(`Covers Paykit <a href="https://github.com/pubky/paykit-rs/releases">${document.version.tag ?? document.version.ref ?? document.version.label}</a>`));
   assert.ok(!html.includes('newest-release'));

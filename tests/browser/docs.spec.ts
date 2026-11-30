@@ -34,6 +34,10 @@ const readDocumentation = async (version: Version): Promise<Documentation> =>
   JSON.parse(await readFile(path.join(process.cwd(), "content", "docs", `${version}.json`), "utf8"));
 const plainText = (text: string) => text.replace(/`([^`]+)`/g, "$1");
 
+function sidebar(page: Page) {
+  return page.locator("#nd-sidebar, #nd-sidebar-mobile").filter({ visible: true });
+}
+
 async function expectNoOverflow(page: Page) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
     `document must fit ${page.viewportSize()?.width}px`).toBe(true);
@@ -50,6 +54,17 @@ async function expectNoOverflow(page: Page) {
     await expect(code).toHaveAccessibleName(/code/i);
   }
 }
+
+test("docs uses one native Fumadocs layout and one reading landmark", async ({ page }) => {
+  await page.goto("/docs");
+  await expect(page.locator("#nd-docs-layout")).toHaveCount(1, { timeout: 2500 });
+  await expect(page.getByRole("main")).toHaveCount(1);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+  await expect(page.locator("#nd-sidebar")).toBeVisible();
+  await expect(page.locator("#nd-toc")).toBeVisible();
+  await expect(page.getByRole("link", { name: "View as Markdown" })).toHaveAttribute("href", "/docs/markdown");
+  await expect(sidebar(page).locator('a[aria-current="page"]')).toHaveAttribute("href", "/docs");
+});
 
 test("docs entry serves the selected-source overview", async ({ request }) => {
   const response = await request.get("/docs");
@@ -93,14 +108,14 @@ for (const version of versions) {
       await page.setViewportSize({ width: 1440, height: 1000 });
       const response = await page.goto(route);
       expect(response?.status()).toBe(200);
-      await expect(page.getByRole("main")).toHaveAttribute("data-doc-version", version);
+      await expect(page.getByRole("article")).toHaveAttribute("data-doc-version", version);
       await expect(page.getByRole("heading", { level: 1 })).toHaveText(entry.title);
       await expect(page.getByTestId("docs-description")).toHaveText(plainText(entry.description));
       await expect(page.getByTestId("docs-page-kind")).toHaveText(entry.kind === "tutorial" ? "Integration tutorial" : entry.kind === "reference" ? "Reference" : "Explanation");
       if (["wallets", "point-of-sale"].includes(slug)) expect(entry.kind).toBe("tutorial");
-      const navigation = page.getByRole("navigation", { name: "Documentation pages", exact: true });
+      const navigation = sidebar(page);
       for (const group of ["Understand Paykit", "Integrate Paykit", "Reference"]) {
-        await expect(navigation.getByRole("heading", { name: group, exact: true })).toBeVisible();
+        await expect(navigation.getByRole("button", { name: group, exact: true })).toBeVisible();
       }
       await expect(navigation.getByRole("link", { name: entry.title, exact: true })).toHaveAttribute("aria-current", "page");
       await expect(page.getByTestId("docs-version-marker")).toHaveCount(0);
@@ -169,11 +184,16 @@ for (const version of versions) {
       for (const width of [1440, 375]) {
         await page.setViewportSize({ width, height: 1000 });
         await expectNoOverflow(page);
+        if (width === 375) await page.getByRole("button", { name: "Open Sidebar" }).click();
         await expect(navigation).toBeVisible();
         for (const item of documentation.pages) {
           await expect(navigation.getByRole("link", { name: item.title, exact: true })).toBeVisible();
         }
         await expect(page.getByRole("navigation", { name: "Documentation version", exact: true })).toHaveCount(0);
+        if (width === 375) {
+          await page.keyboard.press("Escape");
+          await expect(navigation).toBeHidden();
+        }
         const accessibility = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
         expect(accessibility.violations, `${route} at ${width}px: ${JSON.stringify(accessibility.violations)}`).toEqual([]);
       }
@@ -189,7 +209,7 @@ for (const slug of slugs) {
       const entry = documentation.pages.find((item) => item.slug === slug)!;
       expect((await page.goto(documentPath(version, slug)))?.status()).toBe(200);
       await expect(page).toHaveURL(new RegExp(`${documentPath(version, slug)}$`));
-      await expect(page.getByRole("main")).toHaveAttribute("data-doc-version", version);
+      await expect(page.getByRole("article")).toHaveAttribute("data-doc-version", version);
       await expect(page.getByRole("heading", { level: 1 })).toHaveText(entry.title);
       await expect(page.getByTestId("docs-version-marker")).toHaveCount(0);
       await expect(page.locator('aside[aria-label="Documentation source"]')).toHaveCount(0);
@@ -206,7 +226,7 @@ for (const slug of slugs) {
       for (const source of entry.sourceLinks) {
         await expect(sources.getByRole("link", { name: source.label, exact: true })).toHaveAttribute("href", source.href);
       }
-      const active = page.getByRole("navigation", { name: "Documentation pages", exact: true }).getByRole("link", { name: entry.title, exact: true });
+      const active = sidebar(page).getByRole("link", { name: entry.title, exact: true });
       await expect(active).toHaveAttribute("href", documentPath(version, slug));
       await expect(active).toHaveAttribute("aria-current", "page");
       await expect(page.getByRole("navigation", { name: "Documentation version", exact: true })).toHaveCount(0);
@@ -264,11 +284,12 @@ test("docs skip link, page navigation, next steps and code scrolling work with a
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto("/docs");
   await page.keyboard.press("Tab");
-  const skip = page.getByRole("link", { name: "Skip to documentation", exact: true });
+  const skip = page.getByRole("link", { name: "Skip to Content", exact: true });
   await expect(skip).toBeFocused();
   await page.keyboard.press("Enter");
-  await expect(page.getByRole("main")).toBeFocused();
-  const navigation = page.getByRole("navigation", { name: "Documentation pages", exact: true });
+  await expect(page.getByRole("article")).toBeFocused();
+  await page.getByRole("button", { name: "Open Sidebar" }).press("Enter");
+  const navigation = sidebar(page);
   const wallets = navigation.locator('a[href="/docs/coming-soon/wallets"]');
   await wallets.focus();
   await page.keyboard.press("Enter");
@@ -310,14 +331,19 @@ for (const version of versions) {
     await page.setViewportSize({ width: 375, height: 812 });
     // The shared entry intentionally starts on Coming soon; Released has its own direct Overview.
     await page.goto(version === "released" ? documentPath(version, "overview") : "/docs");
-    await expect(page.getByRole("main")).toHaveAttribute("data-doc-version", version);
-    const nav = page.getByRole("navigation", { name: "Documentation pages", exact: true });
+    await expect(page.getByRole("article")).toHaveAttribute("data-doc-version", version);
+    const trigger = page.getByRole("button", { name: "Open Sidebar", exact: true });
+    await tabTo(page, trigger);
+    await page.keyboard.press("Enter");
+    const nav = sidebar(page);
+    await expect(nav).toBeVisible();
     const link = nav.getByRole("link", { name: pos!.title, exact: true });
     await expect(link).toHaveAttribute("href", route);
     await tabTo(page, link);
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL((url) => url.pathname === route);
     await expect(page.getByRole("heading", { level: 1, name: pos!.title, exact: true })).toBeVisible();
+    await expect(nav).toBeHidden();
 
     const example = page.getByRole("article").locator("pre").first();
     await expect(example).toHaveRole("region");
@@ -461,4 +487,99 @@ test("Coming soon Point of Sale visually indents soft wraps without touching she
     return code;
   }, html);
   expect(decoded).toContain(literal);
+});
+
+
+for (const version of versions) {
+  test(`${version}: phone output wraps without changing copied or exported stdout`, async ({ page, context, request }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await page.setViewportSize({ width: 375, height: 812 });
+    const snapshot = await readDocumentation(version);
+    for (const slug of ["wallets", "point-of-sale"]) {
+      const route = documentPath(version, slug);
+      const text = snapshot.pages.find((entry) => entry.slug === slug)!.sections.find(({ id }) => id === "expected")!
+        .code!.find((block) => block.language === "text")!.code;
+      await page.goto(route);
+      const pre = page.locator("#expected pre");
+      const code = pre.locator("code");
+      expect(await code.textContent()).toBe(text);
+      expect(await pre.evaluate((node) => ({ whiteSpace: getComputedStyle(node).whiteSpace, fits: node.scrollWidth === node.clientWidth })))
+        .toEqual({ whiteSpace: "pre-wrap", fits: true });
+      await code.scrollIntoViewIfNeeded();
+      await code.evaluate((node) => {
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        const selection = window.getSelection()!;
+        selection.removeAllRanges();
+        selection.addRange(range);
+      });
+      await page.keyboard.press("Control+c");
+      await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(text);
+      const markdown = await request.get(`${route}/index.md`);
+      expect(markdown.ok()).toBe(true);
+      const html = marked.parse(await markdown.text(), { async: false });
+      expect(await page.evaluate((body) => Array.from(new DOMParser().parseFromString(body, "text/html")
+        .querySelectorAll("pre code"), (el) => el.textContent), html)).toContain(text);
+    }
+  });
+}
+
+test("phone table of contents follows an existing section anchor", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/docs");
+  const entry = (await readDocumentation("coming-soon")).pages[0];
+  const section = entry.sections[1];
+  const toggle = page.getByRole("button", { name: "On this page" });
+  await expect(toggle).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "On this page" })).toBeHidden();
+  await toggle.press("Enter");
+  const link = page.locator('[data-toc-popover]').getByRole("link", { name: section.title, exact: true });
+  await expect(link).toHaveAttribute("href", `#${section.id}`);
+  await link.press("Enter");
+  await expect(page).toHaveURL((url) => url.hash === `#${section.id}`);
+  await expect(page.locator(`[id="${section.id}-title"]`)).toBeInViewport();
+  await expect(link).toBeHidden();
+});
+
+
+test("delivered Markdown preserves the native article's headings, anchors, links, diagrams and exact code", async ({ page, request }) => {
+  const routes = ["/docs", ...versions.flatMap((version) => slugs.map((slug) => documentPath(version, slug)))];
+  for (const route of routes) {
+    await page.goto(route);
+    const response = await request.get(`${route}/index.md`);
+    expect(response.status()).toBe(200);
+    const markdown = marked.parse(await response.text(), { async: false });
+    const { web, plain } = await page.evaluate((body) => {
+      const docs = document.querySelector("main article")!.cloneNode(true) as HTMLElement;
+      docs.querySelectorAll('[aria-hidden="true"]').forEach((node) => node.remove());
+      const parsed = new DOMParser().parseFromString(body, "text/html");
+      const start = parsed.getElementById("docs-content")!;
+      // Markdown keeps its established flat navigation and outline; the web
+      // layout now owns its separate native (responsive) navigation and TOC.
+      const articleStart = docs.querySelector("h1")!;
+      const plainStart = parsed.querySelector("h1")!;
+      const inventory = (root: ParentNode, first: Element, idBoundary?: Element) => {
+        const nodes = (selector: string, boundary?: Element) => [...root.querySelectorAll(selector)].filter((node) =>
+          !boundary || node === boundary || !!(boundary.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING));
+        const text = (node: Element) => node.textContent!.replace(/\s+/g, " ").trim();
+        return {
+          headings: nodes("h1,h2,h3,h4,h5,h6", first).map((el) => [el.tagName, text(el)]),
+          ids: nodes("[id]", idBoundary).map((el) => el.id).sort(),
+          links: nodes("a[href]", first).map((el) => [el.getAttribute("href"), text(el)]),
+          code: nodes("code", first).map((el) => el.textContent),
+          images: nodes("img", first).map((el) => [el.getAttribute("src"), el.getAttribute("alt")]),
+        };
+      };
+      // Remove only the Markdown-only TOC list between the header action and
+      // the first real section anchor. Retain all article links/fragments.
+      const action = [...parsed.querySelectorAll("a")].find((a) => a.textContent === "View as Markdown")!;
+      const firstSection = parsed.getElementById(docs.querySelector("section")!.id)!;
+      for (const link of [...parsed.querySelectorAll("a[href^='#']")]) {
+        if ((action.compareDocumentPosition(link) & Node.DOCUMENT_POSITION_FOLLOWING)
+          && (link.compareDocumentPosition(firstSection) & Node.DOCUMENT_POSITION_FOLLOWING)) link.remove();
+      }
+      return { web: inventory(docs, articleStart), plain: inventory(parsed, plainStart, start) };
+    }, markdown);
+    expect(web, route).toEqual(plain);
+  }
 });

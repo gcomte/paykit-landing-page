@@ -19,8 +19,9 @@ const stableDoc = { ...selectedDoc, pages: selectedDoc.pages.map((page) => ({ ..
 const content = { defaultDocumentationVersion: 'coming-soon', getDocumentation: async (version) => version === 'coming-soon' ? selectedDoc : stableDoc, documentationPath: (version, slug) => `/docs/${version}/${slug}` };
 
 test('default Docs entry and metadata use the selected source, not the older stable snapshot', async () => {
+  const document = await loadTs('components/docs/document.ts', { './content': content, 'next/navigation': {} });
   const entry = await loadTs('app/docs/page.tsx', {
-    '@/components/docs/content': content,
+    '@/components/docs/document': document,
     '@/components/docs/metadata': { documentationMetadata: (page, route) => ({ title: page.title, description: page.description, route }) },
     '@/components/docs/DocsPage': ({ documentation, version, page }) => React.createElement('main', { 'data-doc-version': version }, page.title, documentation.version.label),
   });
@@ -49,10 +50,9 @@ test('homepage main and exactly three generated featured links follow selected d
 
 test('version chrome identifies selected tag truthfully and retains the separate stable view', async () => {
   const source = await loadTs('components/docs/source.ts', { 'fumadocs-core/source': fumadocsSource });
-  const contract = await loadTs('components/docs/search-contract.ts', {});
-  const search = await loadTs('components/docs/DocsSearch.tsx', { './search-contract': contract, './docs.module.css': {} });
-  const page = await loadTs('components/docs/DocsPage.tsx', {
-    './content': content, './source': source, './DocsSearch': search, './docs.module.css': {},
+  const article = await loadTs('components/docs/DocumentArticle.tsx', { './content': content, './docs.module.css': {} });
+  const page = await loadTs('components/docs/DocumentationExport.tsx', {
+    './content': content, './source': source, './DocumentArticle': article,
   });
   for (const [version, documentation] of [['coming-soon', selectedDoc], ['released', stableDoc]]) {
     const html = renderToStaticMarkup(React.createElement(page.default, { documentation, page: documentation.pages[0], version }));
@@ -94,7 +94,7 @@ test('all sixteen static docs routes plus the entry retain the Resources version
   const entry = await loadTs('app/docs/[version]/[slug]/page.tsx', {
     'next/navigation': { notFound() { throw new Error('404'); } },
     '@/components/docs/content': actual,
-    '@/components/docs/metadata': {}, '@/components/docs/DocsPage': () => null,
+    '@/components/docs/metadata': {}, '@/components/docs/DocsPage': () => null, '@/components/docs/document': {},
   });
   const routes = entry.generateStaticParams().map(({ version, slug }) => `/docs/${version}/${slug}`);
   assert.equal(entry.dynamicParams, false);

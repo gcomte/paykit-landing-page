@@ -14,10 +14,18 @@ for (const track of ['released', 'coming-soon'] as const) {
       await page.setViewportSize(viewport);
       await page.goto(entry);
       await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
-      const nav = page.getByRole('navigation', { name: 'Documentation pages', exact: true });
+      if (device === 'phone') await page.getByRole('button', { name: 'Open Sidebar' }).click();
+      const nav = page.locator('#nd-sidebar, #nd-sidebar-mobile').filter({ visible: true });
       await expect(nav).toHaveCount(1);
       await expect(nav.getByRole('link', { name: 'Point of Sale', exact: false })).toHaveAttribute('href', `/docs/${track}/point-of-sale`);
-      const trigger = page.getByRole('button', { name: 'Search docs' });
+      expect(await nav.locator(`a[href^="/docs/${other}/"]`).count()).toBe(0);
+      if (device === 'phone') {
+        await page.keyboard.press('Escape');
+        await expect(nav).toBeHidden();
+      }
+      const trigger = device === 'phone'
+        ? page.locator('#nd-subnav').getByRole('button', { name: 'Open Search', exact: true })
+        : nav.getByRole('button', { name: 'Search docs', exact: true });
       await expect(trigger).toBeVisible();
       await trigger.focus();
       await page.keyboard.press('Enter');
@@ -61,7 +69,7 @@ for (const track of ['released', 'coming-soon'] as const) {
       await expect(local).toBeFocused();
       await page.keyboard.press('Enter');
       await expect(page).toHaveURL(`/docs/${track}/point-of-sale`);
-      await expect(page.getByRole('main')).toHaveAttribute('data-doc-version', track);
+      await expect(page.getByRole('article')).toHaveAttribute('data-doc-version', track);
       expect(offOrigin).toEqual([]);
     });
   }
@@ -96,6 +104,7 @@ test('handled search failure is generic and recoverable', async ({ page }) => {
   await input.fill('point of sale');
   await input.press('Enter');
   await expect(dialog.getByRole('status')).toHaveText('Search is unavailable. Try again.');
+  expect(errors).toContain('[docs-search] request unavailable response');
   expect(errors.join('\n')).not.toMatch(/point of sale|raw error details/);
   await page.unroute('**/docs/search');
   await input.press('Enter');
