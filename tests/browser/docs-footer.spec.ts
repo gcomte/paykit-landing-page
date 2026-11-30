@@ -35,6 +35,25 @@ for (const [device, width, sidebar] of [["desktop", 1440, "#nd-sidebar"], ["phon
       await expect(article.getByRole("navigation", { name: "Page sources" })).toBeVisible();
       await expect(article.getByRole("link", { name: "Back to top" })).toHaveAttribute("href", "#docs-content");
       await expect(article.getByRole("link", { name: "llms.txt", exact: true })).toHaveAttribute("href", "/llms.txt");
+      const gap = await article.getByRole("link", { name: "Back to top" }).evaluate((back) => {
+        const label = [...back.childNodes].find((node) => node.nodeType === Node.TEXT_NODE && node.textContent?.includes("Back to top"));
+        const arrow = back.querySelector('[aria-hidden="true"]');
+        const next = back.nextElementSibling;
+        if (!label || !arrow || next?.getAttribute("href") !== "/llms.txt") throw new Error("Missing adjacent footer actions");
+        const text = document.createRange();
+        text.selectNodeContents(label);
+        const words = text.getBoundingClientRect();
+        const icon = arrow.getBoundingClientRect();
+        const llms = next.getBoundingClientRect();
+        return {
+          sameRow: llms.top <= icon.top && llms.bottom >= icon.bottom,
+          wordsToArrow: icon.left - words.right,
+          arrowToLlms: llms.left - icon.right,
+        };
+      });
+      expect(gap.sameRow, `${route}: both footer links fit on the same row at ${width}px`).toBe(true);
+      expect(gap.arrowToLlms).toBeGreaterThanOrEqual(24);
+      expect(gap.wordsToArrow).toBeLessThan(gap.arrowToLlms);
       const footerId = "docs-sidebar-footer";
       if (device === "phone") {
         await expect(page.locator("#nd-sidebar")).toBeHidden();
