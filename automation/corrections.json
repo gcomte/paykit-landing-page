@@ -34,6 +34,20 @@
   },
   "requirements": [
     {
+      "id": "docs-sidebar-footer-placement",
+      "instructionSource": "Explicit user presentation follow-up using the Pubky App Specs sidebar as the reference.",
+      "reference": "https://pubky.org/pubky-app-specs/",
+      "requirement": "On HTML docs pages only, use the native sidebar footer (desktop and mobile drawer) for one Covers Paykit version and persisted Last updated date from the page’s generated snapshot, including the default docs entry. Keep the tag/ref/label fallback and the GitHub Releases link; put powered by pubky.org immediately below, with pubky.org linking to https://pubky.org/ without prefetch. Keep article Source references and Back to top; no credit or relocated metadata on the landing page. Supersedes only the previous visible-in-article-footer placement; do not restore duplicate provenance panels or version switchers. Preserve legacy Markdown and llms/index bytes, generation and provenance.",
+      "implementationStatus": "implemented-pending-independent-review",
+      "enforcedBy": [
+        "components/docs/DocsPage.tsx",
+        "tests/docs-footer.test.mjs",
+        "tests/browser/docs-footer.spec.ts",
+        "tests/docs-presentation-policy.test.mjs",
+        "automation/review_repair.py"
+      ]
+    },
+    {
       "id": "docs-live-action-inputs-and-signals",
       "userText": "that's good, let's go ahead with that.",
       "instructionSource": "Explicit approval of the follow-up for the first live wallet lookup and POS link readiness, 2026-11-23.",
@@ -72,6 +86,8 @@
     },
     {
       "id": "docs-footer-only-version-presentation",
+      "supersededBy": "docs-sidebar-footer-placement",
+      "supersededPresentationScope": "Only visible-in-article-footer placement on HTML docs pages; preserve the original coverage, date, source and export contract.",
       "userText": "It's not helpful. The comment \"Covers Paykit v0.1.1-rc9\" in the footer is enough.",
       "instructionSource": "Explicit follow-up user presentation instruction, 2026-11-22.",
       "requirement": "Global presentation only: remove the shared Documentation source/provenance header box entirely from HTML and matching Markdown, including its duplicate Source commit/View exact source chrome; do not hide it or relocate its commit/tree link into another visible box or footer. Show actual version labels (tag/ref/label) only in the existing Covers Paykit version/date footers. Keep the persisted generation date unchanged, both retained URL sets, the decided default, page navigation, Next steps, Markdown action, llms.txt link, article sections/code/diagrams and technical Source references. Preserve source mappings, source/commit identity validation, public-source/privacy/review boundaries and internal readiness metadata. Keep the compact llms/index version/source/commit/date catalogue and its technical titles/descriptions; components/docs/llms.ts remains unchanged. No generated content/evidence/locks/manifests/blueprints/assets/date edits or corpus refresh for this deletion. Future actual regeneration still derives all representations from the same generated snapshot/build, with no manual generated edits; newest published release selection, normal no-op/shared-input controls and the older snapshot remain unchanged. This scoped display correction supersedes only earlier expectations for a visible provenance panel, not technical source or metadata obligations.",
@@ -212,6 +228,8 @@
     },
     {
       "id": "docs-version-update-footer",
+      "supersededBy": "docs-sidebar-footer-placement",
+      "supersededPresentationScope": "Only visible-in-article-footer placement on HTML docs pages; preserve the original coverage, date, source and export contract.",
       "requirement": "Show the covered Paykit release/source version and documentation last-updated date in the footer of every documentation page, including the Docs entry, but not on the landing page. Use the version actually covered by that page, preserving the separate released/development snapshots. Automatically stamp and persist a UTC day-granularity date for that documented version on each actual docs generation run, including explicit/forced generation; do not use the site build/request time or merely the upstream release date. Unchanged-source checks that skip generation leave the date unchanged. Preserve this metadata through future generation and matching Markdown exports. Use pubky/pubky-knowledge-base-v2 as the public UX reference, while keeping both requested fields in the Paykit docs footer.",
       "implementationStatus": "shipped-live-verified",
       "reference": "https://github.com/pubky/pubky-knowledge-base-v2/",

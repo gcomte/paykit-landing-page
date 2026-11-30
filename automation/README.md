@@ -20,7 +20,7 @@ Run the focused check with `python -m unittest discover -s automation/tests -p t
 
 ### Documentation footer metadata
 
-Every docs footer shows the covered tag/ref and that version's UTC documentation generation day. Both active generators stamp root `lastUpdated` automatically on each actual generation, including forced/process-only runs. Repeated same-day generation remains a no-op; a later-day generation refreshes the date. Site builds, requests and unchanged source checks do not stamp it. The landing page has no docs metadata footer. HTML and Markdown render the same persisted fields; do not hand-edit generated dates or derive them from a build clock.
+The native docs sidebar footer (desktop and mobile drawer) shows the covered version (tag/ref/label, linked to GitHub Releases) and that version's UTC documentation generation day. Immediately below is the HTML-only `powered by pubky.org` credit. The landing page has neither. Markdown retains the same persisted fields in its existing footer and its original bytes. Both active generators stamp root `lastUpdated` automatically on each actual generation, including forced/process-only runs. Repeated same-day generation remains a no-op; a later-day generation refreshes the date. Site builds, requests and unchanged source checks do not stamp it; do not hand-edit generated dates or derive them from a build clock.
 
 ### Complete development-source refresh
 
@@ -32,7 +32,7 @@ The snapshot contains its `index.json` selection and version metadata, the refer
 
 ## Fumadocs presentation and search
 
-The docs routes use the pinned Fumadocs UI `DocsLayout`, sidebar and mobile drawer, page layout and responsive table of contents. Fumadocs Core still projects the two generated `content/docs/*.json` snapshots into track-local trees. There is no MDX tree or alternate content database. HTML and the intentionally plain Markdown export share the article, code, links and footer; Markdown retains its established navigation and bytes. The native sidebar treats `/docs` as the active overview when opened there; versioned pages use their own track URLs.
+The docs routes use the pinned Fumadocs UI `DocsLayout`, sidebar and mobile drawer, page layout and responsive table of contents. Fumadocs Core still projects the two generated `content/docs/*.json` snapshots into track-local trees. There is no MDX tree or alternate content database. HTML and the intentionally plain Markdown export share the article, code, links, source references and coverage renderer. The HTML coverage goes in the native sidebar; Markdown retains its established footer placement, navigation and bytes. The native sidebar treats `/docs` as the active overview when opened there; versioned pages use their own track URLs.
 
 The Fumadocs provider is docs-only. Its document-wide theme toggle is disabled: the docs use a fixed Paykit palette. `app/docs/theme.css` expands Tailwind and the Fumadocs preset; its PostCSS pass confines the generated selectors (including resets) to the docs subtree. This does not depend on Next unloading a stylesheet after navigation. The landing remains on its own existing styles.
 

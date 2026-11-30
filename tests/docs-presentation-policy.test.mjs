@@ -56,3 +56,28 @@ test('imports preserve the footer-only version presentation follow-up without de
       /public-source\/privacy\/review boundaries/i]) assert.match(policy, expression, file);
   }
 });
+
+
+test('the sidebar follow-up supersedes only HTML placement, preserving historical provenance and export obligations', () => {
+  const register = JSON.parse(readFileSync('automation/corrections.json', 'utf8'));
+  const current = register.requirements.find(({ id }) => id === 'docs-sidebar-footer-placement');
+  assert.ok(current);
+  assert.equal(current.reference, 'https://pubky.org/pubky-app-specs/');
+  for (const expression of [/HTML docs pages only/i, /native sidebar footer \(desktop and mobile drawer\)/i,
+    /generated snapshot.*default docs entry/i, /tag\/ref\/label fallback/i, /GitHub Releases link/i,
+    /powered by pubky\.org immediately below/i, /https:\/\/pubky\.org\/ without prefetch/i,
+    /article Source references and Back to top/i, /landing page/i, /only the previous visible-in-article-footer placement/i,
+    /do not restore duplicate provenance panels or version switchers/i, /Preserve legacy Markdown and llms\/index bytes/i]) {
+    assert.match(current.requirement, expression);
+  }
+  for (const id of ['docs-version-update-footer', 'docs-footer-only-version-presentation']) {
+    const historical = register.requirements.find((entry) => entry.id === id);
+    assert.equal(historical.supersededBy, current.id);
+    assert.match(historical.supersededPresentationScope, /^Only visible-in-article-footer placement on HTML docs pages/);
+    assert.match(historical.requirement, /Markdown/);
+  }
+  for (const file of ['automation/COORDINATOR.md', 'automation/WEEKLY.md', 'automation/skills/writing.md', 'automation/skills/evaluation.md']) {
+    const policy = readFileSync(file, 'utf8');
+    assert.match(policy, /`docs-sidebar-footer-placement`:[^\n]+native sidebar footer[^\n]+mobile drawer[^\n]+exact Markdown\/llms export bytes/, file);
+  }
+});

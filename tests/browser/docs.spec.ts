@@ -84,7 +84,7 @@ test("docs entry renders the selected-source overview rather than a version choo
   const covered = documentation.version.tag ?? documentation.version.ref ?? documentation.version.label;
   const date = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" })
     .format(new Date(`${documentation.lastUpdated}T00:00:00Z`));
-  const footer = page.getByTestId("docs-footer-metadata");
+  const footer = sidebar(page).getByTestId("docs-footer-metadata");
   await expect(footer).toHaveText(`Covers Paykit ${covered} · Last updated: ${date}`);
   await expect(footer.locator("time")).toHaveAttribute("datetime", documentation.lastUpdated);
   const sources = page.getByRole("navigation", { name: "Page sources", exact: true });
@@ -125,7 +125,7 @@ for (const version of versions) {
       const covered = documentation.version.tag ?? documentation.version.ref ?? documentation.version.label;
       const date = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" })
         .format(new Date(`${documentation.lastUpdated}T00:00:00Z`));
-      const footer = page.getByTestId("docs-footer-metadata");
+      const footer = sidebar(page).getByTestId("docs-footer-metadata");
       await expect(footer).toHaveText(`Covers Paykit ${covered} · Last updated: ${date}`);
       await expect(footer.locator("time")).toHaveAttribute("datetime", documentation.lastUpdated);
       expect(documentation.version.commit).toMatch(/^[a-f0-9]{40}$/);
@@ -218,7 +218,7 @@ for (const slug of slugs) {
       const covered = documentation.version.tag ?? documentation.version.ref ?? documentation.version.label;
       const date = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" })
         .format(new Date(`${documentation.lastUpdated}T00:00:00Z`));
-      const footer = page.getByTestId("docs-footer-metadata");
+      const footer = sidebar(page).getByTestId("docs-footer-metadata");
       await expect(footer).toHaveText(`Covers Paykit ${covered} · Last updated: ${date}`);
       await expect(footer.locator("time")).toHaveAttribute("datetime", documentation.lastUpdated);
       const sources = page.getByRole("navigation", { name: "Page sources", exact: true });
@@ -566,14 +566,14 @@ test("phone table of contents follows an existing section anchor", async ({ page
 });
 
 
-test("delivered Markdown preserves the native article's headings, anchors, links, diagrams and exact code", async ({ page, request }) => {
+test("delivered Markdown preserves the native article's headings, anchors, technical links, diagrams and exact code", async ({ page, request }) => {
   const routes = ["/docs", ...versions.flatMap((version) => slugs.map((slug) => documentPath(version, slug)))];
   for (const route of routes) {
     await page.goto(route);
     const response = await request.get(`${route}/index.md`);
     expect(response.status()).toBe(200);
     const markdown = marked.parse(await response.text(), { async: false });
-    const { web, plain } = await page.evaluate((body) => {
+    const { web, plain, webCoverage, exportCoverage } = await page.evaluate((body) => {
       const docs = document.querySelector("main article")!.cloneNode(true) as HTMLElement;
       docs.querySelectorAll('[aria-hidden="true"]').forEach((node) => node.remove());
       const parsed = new DOMParser().parseFromString(body, "text/html");
@@ -594,16 +594,26 @@ test("delivered Markdown preserves the native article's headings, anchors, links
           images: nodes("img", first).map((el) => [el.getAttribute("src"), el.getAttribute("alt")]),
         };
       };
-      // Remove only the Markdown-only TOC list between the header action and
-      // the first real section anchor. Retain all article links/fragments.
+      // The docs article has no coverage paragraph. The established Markdown
+      // footer still has one; match and remove only that paragraph for parity.
+      const coverage = (root: ParentNode) => [...root.querySelectorAll("p")].filter((p) =>
+        p.textContent?.startsWith("Covers Paykit ") && p.querySelector('a[href="https://github.com/pubky/paykit-rs/releases"]'));
+      const webCoverage = coverage(docs).length;
+      const exportCoverage = coverage(parsed);
+      const legacyCount = exportCoverage.length;
+      exportCoverage.forEach((p) => p.remove());
+      // Also remove the Markdown-only TOC list between the header action and
+      // first real section anchor. Retain all other article links/fragments.
       const action = [...parsed.querySelectorAll("a")].find((a) => a.textContent === "View as Markdown")!;
       const firstSection = parsed.getElementById(docs.querySelector("section")!.id)!;
       for (const link of [...parsed.querySelectorAll("a[href^='#']")]) {
         if ((action.compareDocumentPosition(link) & Node.DOCUMENT_POSITION_FOLLOWING)
           && (link.compareDocumentPosition(firstSection) & Node.DOCUMENT_POSITION_FOLLOWING)) link.remove();
       }
-      return { web: inventory(docs, articleStart), plain: inventory(parsed, plainStart, start) };
+      return { web: inventory(docs, articleStart), plain: inventory(parsed, plainStart, start), webCoverage, exportCoverage: legacyCount };
     }, markdown);
+    expect(webCoverage, route).toBe(0);
+    expect(exportCoverage, route).toBe(1);
     expect(web, route).toEqual(plain);
   }
 });
