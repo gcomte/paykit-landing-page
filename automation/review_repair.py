@@ -34,7 +34,7 @@ QA_BROWSER_ID = re.compile(r'([^:]+):[1-9][0-9]*:[1-9][0-9]* › (\S.*)')
 QA_KEYBOARD_CASES = tuple(f'{track}: reach the Point of Sale example with only the keyboard at phone width' for track in VERSIONS)
 QA_PHONE_CASES = ('Coming soon Point of Sale puts the prerequisites link before the checklist in both formats',
                   'Coming soon Point of Sale visually indents soft wraps without touching shell command bytes')
-QA_SEARCH_CASES = tuple(f'{track} {device} search stays scoped until explicitly changed'
+QA_SEARCH_CASES = tuple(f'{track} {device} search covers both tracks by default'
                         for track in VERSIONS for device in ('desktop', 'phone')) + (
     'search endpoint rejects bad input and has no GET query interface', 'handled search failure is generic and recoverable')
 

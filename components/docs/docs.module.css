@@ -50,7 +50,7 @@
 
 .searchForm {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: end;
   gap: 12px;
 }
@@ -63,8 +63,7 @@
   font-size: 13px;
 }
 
-.searchForm input,
-.searchForm select {
+.searchForm input {
   width: 100%;
   min-width: 0;
   min-height: 44px;
@@ -108,15 +107,7 @@
   font-size: 13px;
 }
 
-@media (max-width: 480px) {
-  .searchForm {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
 
-  .searchForm label:first-child {
-    grid-column: 1 / -1;
-  }
-}
 
 .eyebrow {
   color: #ffad8f;
