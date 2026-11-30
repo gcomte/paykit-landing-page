@@ -408,14 +408,31 @@
             "coming-soon-receipt-delivery-test",
             "coming-soon-glossary-proposal-dedup-code",
             "coming-soon-request-proposal-local-result",
-            "coming-soon-backup-restore-link-trust"
+            "coming-soon-backup-restore-link-trust",
+            "coming-soon-receipt-access-invalid-prepared-send",
+            "coming-soon-receipt-access-same-peer-link-recovery",
+            "coming-soon-receipt-access-requeue-existing",
+            "coming-soon-receipt-access-normal-outbound-queue",
+            "coming-soon-receipt-access-read-same-issuance",
+            "coming-soon-redacted-error-context",
+            "coming-soon-followup-authorized-read-outbound-by-peer",
+            "coming-soon-followup-advance-stored-handshake-on-poll"
           ],
           "list": [
             "Accepted means acceptance is recorded locally, not that funds moved.",
             "ProofSubmitted means a Payment Proof is recorded locally for a one-time request. Validate method-specific evidence and the actual rail result before marking an order paid.",
             "A queued proposal is local intent, not confirmed delivery. Before the first propose_payment_request_with_id call, persist the caller-supplied Payment Request ID with the counterparty and exact original terms. Retry the same logical request with those values as the same creating app and identity. The proposal’s returned Event ID and outbound message ID are separate identifiers, not retry inputs.",
             "Proposal idempotency depends on retained shared Event Message history, not a permanent independent ID registry. Deleting state or restoring a backup from before creation loses that protection; reconcile external order and execution records before recreating a request or executing payment.",
-            "AccessSent means Receipt Access was published, not that the peer read it. AccessFailed means delivery stopped without automatic retry because the outbound message is invalid or the link needs recovery. A retryable delivery error may leave AccessQueued with last_error set. None of these statuses verifies settlement."
+            "A retryable delivery error may leave the issuance AccessQueued with last_error set. Failed instead means the last storage or queueing attempt failed. AccessSent means the SDK observed publication of Receipt Access, not that the peer read it or that the payment settled.",
+            "AccessFailed means Receipt Access delivery stopped without automatic retry. The issuance view combines an invalid outbound message and one requiring link recovery. Neither last_error nor the peer state alone distinguishes them. An authorized Rust operator with read-only access to the same backing can check the outbound record matching the issuance’s outbound message ID, counterparty and Receipt Access kind: RecoveryRequired identifies the link-recovery case; Invalid means stop and hand off. If you cannot verify the match and status, keep the stop-and-handoff path below.",
+            "If you confirm that this Receipt Access needs link recovery, follow the reference below for the same peer. While the peer is Linking, wait for the next bounded polling attempt and advance the same peer’s stored handshake; rereading receipt status does not advance it. A completed link can requeue the existing recovery-required Receipt Access if the issuing app is still registered and not retired. Continue with the normal outbound queue and reread the same issuance; requeueing is not a delivery guarantee.",
+            "If the message is invalid, the cause is unclear, the peer is blocked or recovery is refused, stop and hand off to the app operator. Share only a sanitized failure category, SDK version and status, not raw identifiers or errors. Do not reissue the receipt or retry the payment to recover Receipt Access."
+          ],
+          "links": [
+            {
+              "label": "Rust SDK: start or advance Encrypted Link recovery for the same peer",
+              "href": "https://github.com/pubky/paykit-rs/blob/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be/paykit-sdk/src/runtime/encrypted_links.rs#L669-L688"
+            }
           ]
         },
         {
@@ -551,12 +568,21 @@
             "coming-soon-sdk-publish-and-sync-setup",
             "coming-soon-sdk-sync",
             "coming-soon-backup-restore-session-contract",
-            "coming-soon-backup-restore-session-gates"
+            "coming-soon-backup-restore-session-gates",
+            "coming-soon-backup-shared-recovery-retry-contract",
+            "coming-soon-backup-shared-recovery-commit-order",
+            "coming-soon-backup-shared-recovery-preserve-replacement",
+            "coming-soon-redacted-error-context",
+            "coming-soon-followup-recovery-retry-key-sources",
+            "coming-soon-followup-recovery-storage-original-key"
           ],
           "paragraphs": [
             "If you deploy PubkySharedStateStorage, verify that every serving homeserver uses the GCS (Google Cloud Storage) object-storage backend, not filesystem storage. Homeserver 0.16.2 is the minimum; use a newer version only if it preserves the same storage guarantees. Paykit does not check the server version or storage backend for you. A newer Rust dependency or WebDAV-lock support does not establish compatibility. This homeserver/GCS requirement is specific to this adapter, not every SDK storage adapter.",
             "Drain pre-upgrade writes before rollout. Do not serve traffic from mixed homeserver versions. All participating writers must use lock tokens. Separate device-local blobs do not satisfy the shared-identity contract. Failed or unconfirmed state publication can leave recovery pending; never replace a failed load with empty state just to proceed.",
-            "Fresh setup without a backup needs no restore. To restore an authorized backup, initialize an eligible backing that is empty apart from permitted identity setup, then restore before publishing the app or syncing its public endpoints. Normal restore refuses unexpired peer-link or Paykit App operation leases. An identity-scoped backup needs an active Pubky session for the same identity with PAYKIT_SESSION_CAPABILITIES. If the backup contains private state, that session must also be PrivateLinkCapable. A refusal is not permission to erase state. Do not attempt ordinary restore over an already published identity using PubkySharedStateStorage; its separate shared-state recovery is for missing or corrupt state. Use RequireRecovery for an old or uncertain backup, and reconcile payments made since export before paying again."
+            "Fresh setup without a backup needs no restore. To restore an authorized backup, initialize an eligible backing that is empty apart from permitted identity setup, then restore before publishing the app or syncing its public endpoints. Normal restore refuses unexpired peer-link or Paykit App operation leases. An identity-scoped backup needs an active Pubky session for the same identity with PAYKIT_SESSION_CAPABILITIES. If the backup contains private state, that session must also be PrivateLinkCapable. A refusal is not permission to erase state. Do not attempt ordinary restore over an already published identity using PubkySharedStateStorage. Use RequireRecovery for an old or uncertain backup, and reconcile payments made since export before paying again.",
+            "For supported missing or corrupt Pubky shared state, only an authorized operator should use recover_shared_state_from_backup. This is not ordinary restore. The linked recovery prerequisites include a matching trusted backup, an authorizer session, the Pubky identity secret and existing protected signed authorization. Relink and reconcile payments before resuming execution.",
+            "Recovery commits replacement state, then updates the App Registry, then publishes replacement signed authorization. A failure does not roll back earlier commits. If either publication fails or is unconfirmed after replacement, retry recovery with the exact original backup and both original Paykit keys: the current key from the first attempt and its derived successor, securely persisted before recovery. Pass the original backup and original successor as arguments. Both the SDK runtime’s session provider and shared storage’s live session must still supply the original current Paykit key. Do not switch either to the successor while publication is incomplete. Keeping the inputs identical is the caller’s responsibility. The retry preserves valid replacement state, including later app progress; do not reset state as a substitute.",
+            "If the original inputs or eligibility cannot be established, or the SDK refuses recovery, pause private work and hand off to the authorized operator. Outside that workflow, share only the failed phase, a redacted failure category and the SDK version."
           ],
           "links": [
             {
@@ -564,8 +590,8 @@
               "href": "https://github.com/pubky/paykit-rs/blob/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be/paykit-sdk/README.md#L637-L649"
             },
             {
-              "label": "SDK backup eligibility, link policy and recovery",
-              "href": "https://github.com/pubky/paykit-rs/blob/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be/paykit-sdk/README.md#L751-L803"
+              "label": "Rust SDK: privileged shared-state recovery prerequisites and same-input retry",
+              "href": "https://github.com/pubky/paykit-rs/blob/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be/specs/paykit-sdk.md#L1911-L1933"
             },
             {
               "label": "Rust SDK: restore_backup_state session and capability requirements",
@@ -837,20 +863,25 @@
             "coming-soon-private-resolution-wait-fields",
             "coming-soon-private-resolution-direct-receive",
             "coming-soon-payment-resolution-status-contract",
-            "coming-soon-shared-state-backend-repair"
+            "coming-soon-shared-state-backend-repair",
+            "coming-soon-wallet-endpoint-payload-diagnostics",
+            "coming-soon-wallet-private-list-consumption",
+            "coming-soon-wallet-private-bound-resolution-branch",
+            "coming-soon-followup-list-consumption-all-and-bound-guard"
           ],
           "list": [
-            "Direct read-only lookup with paykit-lib: call get_payment_list with the PublicStorage handle from your Pubky client (public_storage()), the payee’s Pubky public key, and the App ID of the app that published the receiving details. The public key identifies the payee’s Pubky identity; the App ID selects one app’s list under that key. Keep client timeouts and fetch budgets explicit.",
+            "Direct read-only lookup with paykit-lib: call get_payment_list with the PublicStorage handle from your Pubky client (public_storage()), the payee’s Pubky public key, and the App ID of the app that published the receiving details. The public key identifies the payee’s Pubky identity; the App ID selects one app’s list under that key. Keep client timeouts and fetch budgets explicit. For diagnostics, use endpoint counts or redacted summaries. Do not print raw receiving payloads or send them to logs or telemetry.",
             "If you only have the payee’s Pubky public key, call `get_paykit_app_registry` with `PublicStorage` and that key to see registered App IDs before your app chooses which App ID to pass to `get_payment_list`. The registry may be absent or list several apps; a registration or default doesn’t guarantee a usable endpoint. A registry default is a preference, not a way to identify the intended checkout.",
-            "For standalone contact lookup with paykit-sdk, use resolve_public_contact_payment for public endpoints or resolve_private_contact_payment for private lists. Pass the payee’s Pubky public key (PubkyPublicKey) and optional amount context. For a first private-list lookup with no consumed version, pass None for after_private_payment_list_version; for a recheck, use the saved token in the same scope. Follow the linked guidance to check both the private result’s status and recovery state and avoid mixing intake modes.",
-            "For an actionable received Payment Request, pass the payee’s Pubky public key (PubkyPublicKey) and the received Payment Request ID (&PaymentRequestId) to a request-aware resolver. If the request has no bound endpoints, explicitly choose a mode: resolve_public_payment_request for public endpoints or resolve_private_payment_request for private lists. For the private-list path, pass None for after_private_payment_list_version if you have no consumed version, or the saved version when rechecking the same request. Both resolvers apply the request’s accepted endpoint identifiers and any required payee App ID before adapter selection. If the request has bound endpoints, use resolve_private_payment_request with None for the list token: only the specified endpoints are eligible, and they have no list version. Do not substitute another endpoint, switch automatically to public discovery after a private failure, or treat resolution as payment execution.",
+            "For standalone contact lookup with paykit-sdk, use resolve_public_contact_payment for public endpoints or resolve_private_contact_payment for private lists. Pass the payee’s Pubky public key (PubkyPublicKey) and optional amount context. For a first private-list lookup with no consumed version, pass None for after_private_payment_list_version.",
+            "For an actionable received Payment Request, pass the payee’s Pubky public key (PubkyPublicKey) and the received Payment Request ID (&PaymentRequestId) to a request-aware resolver. If the request has no bound endpoints, explicitly choose a mode: resolve_public_payment_request for public endpoints or resolve_private_payment_request for private lists. For the private-list path, pass None for after_private_payment_list_version if you have no consumed version. Both resolvers apply the request’s accepted endpoint identifiers and any required payee App ID before adapter selection. If the request has bound endpoints, use resolve_private_payment_request with None for the list token: only the specified endpoints are eligible. Keep the app’s per-request payment execution guards even though the list-version guard does not apply. Do not substitute another endpoint, switch automatically to public discovery after a private failure, or treat resolution as payment execution.",
+            "For either SDK private-list lookup, using any one endpoint consumes every endpoint returned with that list version. Serialize the handoff from resolution to durable consumption per peer: save the payable result’s private_payment_list_version as consumed before submission, and keep it consumed while execution is pending or uncertain. To recheck, pass the saved version as after_private_payment_list_version to the same resolver with the same SDK state and peer, and, for a request, the same Payment Request ID and any required App ID and endpoint constraints. See the linked Flows guidance for waiting, link recovery and intake modes.",
             "To publish your own endpoints, construct paykit-sdk with suitable storage, a live-session provider and your payment adapter. With a fresh setup and no backup, skip restore. If you are restoring an authorized backup, check session and backing eligibility in Boundaries, then restore before publishing the app or syncing its endpoints; do not erase state because restore is refused. With a live Pubky session, enroll with publish_paykit_app using the app’s PaykitApp record. Call sync_public_endpoints after your adapter can supply this App ID’s complete desired public set in the applicable management scope. Omitted managed identifiers (all of them for an intentionally empty set) are candidates for removal. Check EndpointSyncReport.removed and .failed before treating the old endpoints as withdrawn; Ok(report) alone is not enough.",
             "Replace the demo payload and lookup policy with rail-specific target validation, user authorization, durable execution intent and settlement checks. Apps sharing an identity need one logical durable backing. If you choose PubkySharedStateStorage, check its homeserver, storage-backend and rollout requirements in Boundaries before deployment."
           ],
           "links": [
             {
-              "label": "Public payment lookup: get_payment_list example and inputs",
-              "href": "https://github.com/pubky/paykit-rs/blob/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be/paykit-lib/src/payment_endpoint.rs#L254-L298"
+              "label": "Public payment lookup: get_payment_list signature and implementation",
+              "href": "https://github.com/pubky/paykit-rs/blob/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be/paykit-lib/src/payment_endpoint.rs#L284-L298"
             },
             {
               "label": "Public App Registry lookup: get_paykit_app_registry",
@@ -4409,6 +4440,210 @@
       "sourceHash": "4f0bac774bd0b41782a50084ce831a03f67011be3145344bd8a1379d5aca168e",
       "kind": "implemented",
       "claim": "The sync reports queue failures separately, attempts outbound processing, records delivery failures and can leave a list queued while its Encrypted Link Handshake is pending."
+    },
+    {
+      "id": "coming-soon-wallet-endpoint-payload-diagnostics",
+      "version": "coming-soon",
+      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "path": "skills/paykit/SKILL.md",
+      "startLine": 84,
+      "endLine": 84,
+      "excerpt": "Do not log keys, backup/state exports, endpoint payloads, or private messages.",
+      "sourceHash": "6af359d2743ee177960dc44bbf886891f9af2dae12758e68dc2457dd822b50cb",
+      "kind": "application-responsibility",
+      "claim": "The upstream skill advises callers not to log endpoint payloads. Counts or redacted summaries are application diagnostics, not behavior attributed to get_payment_list."
+    },
+    {
+      "id": "coming-soon-wallet-private-list-consumption",
+      "version": "coming-soon",
+      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "path": "skills/paykit/SKILL.md",
+      "startLine": 65,
+      "endLine": 73,
+      "excerpt": "- Public and private resolution are separate choices. A missing/recovering\n  private link never authorizes an automatic public fallback.\n- `PaymentAdapter` supplies receiving details, candidate selection, and payment\n  targets. It does not execute or validate settlement for the wallet.\n- Persist Private Payment List consumption before wallet submission. Keep it\n  consumed through pending or uncertain execution; a retried SDK operation must\n  not produce a second financial execution.\n- Inspect per-target reports as well as exceptions. `failedToQueue` is not a\n  rollback guarantee. Resume durable intent with stable IDs after uncertainty.",
+      "sourceHash": "6af359d2743ee177960dc44bbf886891f9af2dae12758e68dc2457dd822b50cb",
+      "kind": "application-responsibility",
+      "claim": "Persist Private Payment List consumption before wallet submission and keep it consumed through pending or uncertain execution without executing a second payment on an SDK retry."
+    },
+    {
+      "id": "coming-soon-wallet-private-bound-resolution-branch",
+      "version": "coming-soon",
+      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "path": "paykit-sdk/src/runtime/payment_resolution.rs",
+      "startLine": 558,
+      "endLine": 598,
+      "excerpt": "        if let Some((terms, endpoints)) = payment_request_terms.as_ref().and_then(|terms| {\n            terms\n                .payment_endpoints\n                .as_ref()\n                .map(|endpoints| (terms, endpoints))\n        }) {\n            let app_id =\n                terms\n                    .required_app_id\n                    .as_ref()\n                    .ok_or_else(|| PaykitSdkError::Protocol {\n                        context: \"request-bound Payment Endpoints require a payee App\".into(),\n                        source: None,\n                    })?;\n            if !private_allowed\n                || !authorized_private_apps\n                    .as_ref()\n                    .is_some_and(|apps| apps.contains(app_id))\n            {\n                return Ok(unresolved_private_resolution(false, state, None));\n            }\n            let mut candidates = endpoints\n                .iter()\n                .map(|(identifier, payload)| PrivatePaymentEndpointCandidate {\n                    counterparty: counterparty.clone(),\n                    app_id: app_id.clone(),\n                    identifier: identifier.clone(),\n                    payload: payload.clone(),\n                })\n                .collect::<Vec<_>>();\n            candidates.sort_by(|left, right| left.identifier.cmp(&right.identifier));\n            return self\n                .resolve_private_candidate_batch(\n                    counterparty,\n                    amount,\n                    candidates,\n                    PrivatePaymentResolutionState::Available,\n                    None,\n                )\n                .await;\n        }",
+      "sourceHash": "4e522f061f254f833a010fe3e6ebf5f14ee14d51868456ff46ab9ce7b2824ed7",
+      "kind": "implemented",
+      "claim": "The private request resolver branches to authorized request-bound endpoints before list batching and passes no list version in that path."
+    },
+    {
+      "id": "coming-soon-backup-shared-recovery-retry-contract",
+      "version": "coming-soon",
+      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "path": "specs/paykit-sdk.md",
+      "startLine": 1911,
+      "endLine": 1933,
+      "excerpt": "`recover_shared_state_from_backup` requires a matching trusted backup, an active\n`PAYKIT_AUTHORIZER_SESSION_CAPABILITIES` session, the Pubky identity secret,\nthe current Paykit key, its next-generation successor derived from that secret,\nand an existing protected signed authorization.\n\nBefore replacement, recovery verifies the record's signature, owner, routing/static\nkeys, and generation against the current key or the exact replacement on retry.\nMissing, malformed, or conflicting authorization fails before state replacement.\nIt cannot bootstrap missing authority; normal publication requires readable SDK state.\n\nUnder the shared-state lock, recovery checks App Registry key/generation\nconsistency, not key authority, and rejects healthy current state or unknown\ngenerations. It commits restored state encrypted with the replacement key, then\nupdates the App Registry, then publishes replacement signed authorization.\nErrors do not roll back commits. Retry with the exact same keys and backup;\nvalid replacement state, including later app progress, survives publication retries.\nOnly absent state or corrupt state with a readable current-generation header can\nbe replaced, while the registry still identifies the current key. Unreadable headers\nand corrupt replacement-generation state are rejected to prevent Noise state reuse.\nRecovery discards Noise checkpoints and prepared sends, preserves backup history,\nand requires relinking and wallet reconciliation before execution. State newer\nthan the backup cannot be reconstructed. Callers must securely persist the\nreplacement key before recovery and distribute it to authorized apps afterward.",
+      "sourceHash": "a8c5ad63d1a32b2ca9340ad642fe3bc82e7e04813285d36187cbcc3e465028ae",
+      "kind": "application-responsibility",
+      "claim": "The authorized operator needs a trusted matching backup, authorizer session, Pubky identity secret, current and pre-persisted derived successor Paykit keys, and existing signed authority. Keep the exact original backup and keys for publication retry, preserve progressed replacement state, and relink and reconcile before execution."
+    },
+    {
+      "id": "coming-soon-backup-shared-recovery-commit-order",
+      "version": "coming-soon",
+      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "path": "paykit-sdk/src/runtime/backup.rs",
+      "startLine": 100,
+      "endLine": 169,
+      "excerpt": "    pub async fn recover_shared_state_from_backup(\n        &self,\n        backup: SdkBackupState,\n        replacement_key: crate::PaykitIdentitySecretKey,\n    ) -> Result<paykit_lib::PaykitAppRegistry> {\n        let _identity_guard = self.claim_identity_operation(\"recover shared state\")?;\n        let _session_guard = Arc::clone(&self.session_operation_gate).write_owned().await;\n        let access = self.validate_backup_restore_session(&backup).await?;\n        let current_key =\n            access\n                .paykit_identity_secret_key()\n                .ok_or_else(|| PaykitSdkError::Identity {\n                    context: \"shared-state recovery requires current Paykit key material\".into(),\n                    source: None,\n                })?;\n        current_key.validate_successor(&replacement_key)?;\n        replacement_key.validate_pubky_derivation(access.local_secret_key.as_ref())?;\n        let authorization = noise_key_authorization::validate_rotation_authorization(\n            &access,\n            &current_key,\n            &replacement_key,\n        )\n        .await?;\n        let identity = self.restore_validation_identity(&access)?;\n        let owner = access.public_key()?;\n        let replacement_noise = crate::storage::paykit_noise_public_key(&replacement_key);\n        let (state, _) = backup.into_storage_state(\n            Some(&identity),\n            Some(replacement_noise),\n            0,\n            0,\n            RestoredLinkPolicy::RequireRecovery,\n        )?;\n        let mut state = state.into_storage_state();\n        for message in &mut state.outbound_private_messages {\n            message.prepared_send = None;\n        }\n        let now = self.clock.now();\n        let (state, _) = crate::storage::run_storage_state_transaction(\n            state,\n            Box::new(|tx| {\n                key_rotation::rotate_private_state(tx, &owner, now)?;\n                Ok(Box::new(()) as Box<dyn std::any::Any + Send>)\n            }),\n        )?;\n        self.storage\n            .recover_shared_state_from_backup(\n                current_key.clone(),\n                replacement_key.clone(),\n                crate::storage::ValidatedStorageState::new(state),\n            )\n            .await?;\n\n        let current_noise =\n            crate::storage::paykit_noise_public_key(&current_key).to_public_key()?;\n        let replacement_noise =\n            crate::storage::paykit_noise_public_key(&replacement_key).to_public_key()?;\n        let registry = self\n            .update_paykit_app_registry_for_key_rotation(&access, |registry| {\n                key_rotation::apply_registry_key_rotation(\n                    registry,\n                    &current_key,\n                    &replacement_key,\n                    &current_noise,\n                    &replacement_noise,\n                )\n            })\n            .await?;\n        paykit_lib::publish_paykit_noise_key_authorization(&access.session, &authorization).await?;\n        Ok(registry)",
+      "sourceHash": "876cf620752b77a9fd5d96837868edc143f362da96070aafe0c2d6f570dd4f21",
+      "kind": "implemented",
+      "claim": "Recovery validates identity, successor derivation and signed authorization; commits replacement shared state before the App Registry update, then publishes signed authorization. Later failure returns without rolling back those earlier operations."
+    },
+    {
+      "id": "coming-soon-backup-shared-recovery-preserve-replacement",
+      "version": "coming-soon",
+      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "path": "paykit-sdk/src/storage/pubky_shared.rs",
+      "startLine": 474,
+      "endLine": 511,
+      "excerpt": "        with_shared_state_lock(\n            &session,\n            |lock| async move {\n                let registry = paykit_lib::get_paykit_app_registry(\n                    &access.outbox_client.public_storage(),\n                    &owner.to_public_key()?,\n                )\n                .await?\n                .ok_or_else(|| PaykitSdkError::NotFound {\n                    context: \"shared-state recovery requires the Paykit App Registry\".into(),\n                    source: None,\n                })?;\n                let registry_replaced = registry.key_generation() == replacement_key.key_generation();\n                let registry_key = if registry_replaced { &replacement_key } else { &current_key };\n                if registry.key_generation() != registry_key.key_generation()\n                    || registry.noise_public_key()\n                        != Some(&super::paykit_noise_public_key(registry_key).to_public_key()?)\n                {\n                    return Err(PaykitSdkError::Identity {\n                        context: \"shared-state recovery keys do not match the App Registry\".into(),\n                        source: None,\n                    });\n                }\n                let encrypted = self.load_stable_encrypted_blob(&access, &lock).await?;\n                if let Some(blob) = &encrypted {\n                    if recovery_already_committed(&current_key, &replacement_key, &owner, &blob.bytes)? {\n                        self.record_revision(Some(blob.revision.clone()))?;\n                        return Ok(());\n                    }\n                }\n                if registry_replaced {\n                    return Err(PaykitSdkError::Identity {\n                        context: \"replacement shared state is missing or corrupt; use its current key and a new successor\".into(),\n                        source: None,\n                    });\n                }\n                let encrypted = encrypt_state_with_key(&replacement_key, &owner, &state)?;\n                self.commit_encrypted_state(&access, &lock, encrypted).await",
+      "sourceHash": "9ff256f3c2be0fb5660783912cefdfe12812151f49bdf66bacd96413f3a1d218",
+      "kind": "implemented",
+      "claim": "Under the shared-state lock, recovery checks registry key/generation consistency and returns without rewriting valid already-replaced state, rejecting missing or corrupt replacement state rather than resetting it during publication retry."
+    },
+    {
+      "id": "coming-soon-redacted-error-context",
+      "version": "coming-soon",
+      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "path": "specs/paykit-sdk.md",
+      "startLine": 2026,
+      "endLine": 2027,
+      "excerpt": "Errors should include machine-readable codes and short redacted context. UI copy\nbelongs to the app.",
+      "sourceHash": "a8c5ad63d1a32b2ca9340ad642fe3bc82e7e04813285d36187cbcc3e465028ae",
+      "kind": "application-responsibility",
+      "claim": "The SDK specification calls for machine-readable error codes and short redacted context, with presentation owned by the application. Minimal redacted handoffs are application guidance."
+    },
+    {
+      "id": "coming-soon-receipt-access-invalid-prepared-send",
+      "version": "coming-soon",
+      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "path": "paykit-sdk/src/runtime/outbound_private.rs",
+      "startLine": 1053,
+      "endLine": 1067,
+      "excerpt": "    fn invalidate_outbound_in_transaction(\n        &self,\n        tx: &mut dyn StorageTransaction,\n        sending: OutboundPrivateMessageRecord,\n        error: String,\n    ) -> Result<OutboundPrivateMessageRecord> {\n        let now = self.clock.now();\n        let requires_recovery = sending.prepared_send.is_some();\n        let failed = mark_outbound_invalid(sending, error, now);\n        if requires_recovery {\n            // The allocated Noise slot cannot be skipped on this link.\n            mark_recovery_required_in_transaction(tx, &failed.counterparty, now)?;\n        }\n        tx.save_outbound_private_message(failed.clone())?;\n        Ok(failed)",
+      "sourceHash": "682b26049f464f61e1a6f53b2cf500a07efd30e5a51466bc31e262743e7332b4",
+      "kind": "implemented",
+      "claim": "Invalidating a prepared send marks the message invalid and can also mark its peer recovery-required; peer recovery state does not classify the receipt access message."
+    },
+    {
+      "id": "coming-soon-receipt-access-same-peer-link-recovery",
+      "version": "coming-soon",
+      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "path": "paykit-sdk/src/runtime/encrypted_links.rs",
+      "startLine": 669,
+      "endLine": 688,
+      "excerpt": "    /// Ensure an Encrypted Link is started or advanced for one counterparty.\n    ///\n    /// The SDK deterministically chooses the local handshake role from the two\n    /// public keys. Recovery markers are checked before reusing a link or\n    /// advancing a handshake. Existing active links are returned as linked. Existing\n    /// pending handshakes are advanced. `max_advance_steps` bounds how many\n    /// stored handshake advances this call attempts after starting or finding a\n    /// pending handshake. Idle handshakes use the same read-only probe as\n    /// [`advance_link_handshake`](Self::advance_link_handshake).\n    /// Invalid recovery/key metadata returns [`PaykitSdkError::LinkObservation`];\n    /// callers do not need a separate recovery-marker observation before this call.\n    pub async fn ensure_link_with_peer(\n        &self,\n        counterparty: PubkyPublicKey,\n        max_advance_steps: u32,\n    ) -> Result<LinkedPeerHandshakeReport> {\n        let (access, probe) = self.probe_link_handshake(&counterparty).await?;\n        self.ensure_link_with_peer_from_probe(counterparty, max_advance_steps, access, probe)\n            .await\n    }",
+      "sourceHash": "9265e8ee38ecf47ef700f259df15a25321de110baee6d568a9dc8618ce067c41",
+      "kind": "implemented",
+      "claim": "ensure_link_with_peer starts or advances the same counterparty’s link with bounded advances, pending-handshake handling and marker/key checks. Starting or advancing is not proof of link completion."
+    },
+    {
+      "id": "coming-soon-receipt-access-requeue-existing",
+      "version": "coming-soon",
+      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "path": "paykit-sdk/src/domain/linked_peers/mod.rs",
+      "startLine": 630,
+      "endLine": 694,
+      "excerpt": "    state.checkpointed_at = now;\n    let mut peer = expected_peer.clone();\n    match update {\n        HandshakeCheckpointUpdate::Pending(snapshot) => {\n            state.handshake_snapshot = Some(snapshot.serialize())\n        }\n        HandshakeCheckpointUpdate::Complete(snapshot) => {\n            state.link_snapshot = Some(snapshot.serialize());\n            state.handshake_snapshot = None;\n            state.handshake_role = None;\n            peer.state = LinkedPeerState::Linked;\n            requeue_recovery_required_outbound_messages(tx, counterparty, now)?;\n        }\n    }\n    peer.failure_count = 0;\n    peer.last_sync_at = Some(now);\n    let report = LinkedPeerHandshakeReport {\n        counterparty: counterparty.clone(),\n        state: peer.state.clone(),\n        generation: state.generation,\n        handshake_role: state.handshake_role,\n    };\n    tx.rebase_buffered_private_intake_generation(\n        counterparty,\n        expected_state.generation,\n        state.generation,\n    )?;\n    tx.save_encrypted_link_state(state);\n    tx.save_linked_peer(peer);\n    Ok(HandshakeCheckpointSave::Applied(report))\n}\n\npub(crate) fn requeue_recovery_required_outbound_messages(\n    tx: &mut dyn StorageTransaction,\n    counterparty: &PubkyPublicKey,\n    now: DateTime<Utc>,\n) -> Result<()> {\n    for mut message in tx.outbound_private_messages(counterparty) {\n        if message.status != OutboundPrivateMessageStatus::RecoveryRequired {\n            continue;\n        }\n        if message.confirmed_at.is_some() {\n            tx.save_outbound_private_message(crate::domain::outbound_private::mark_outbound_sent(\n                message, now,\n            ))?;\n            continue;\n        }\n        if !message.is_delivery_confirmation()\n            && (!tx.paykit_app_is_registered(&message.app_id)\n                || tx.paykit_app_is_retired(&message.app_id))\n        {\n            continue;\n        }\n        message.status = OutboundPrivateMessageStatus::Pending;\n        message.updated_at = message.updated_at.max(now);\n        // Recovery cannot prove that a previous publication missed the peer.\n        // Keep attempt evidence for both Event Messages and Private Payment Lists.\n        if !message.is_unconfirmed_event() {\n            message.sent_at = None;\n        }\n        message.last_error = None;\n        message.prepared_send = None;\n        tx.save_outbound_private_message(message)?;\n    }\n    crate::domain::payment_requests::release_resolved_payment_execution_claims(tx, now)",
+      "sourceHash": "0f4b5ef8fb42535fcfdec33b7146cc47beb9c7dc4c407fc6247f7088377e7913",
+      "kind": "implemented",
+      "claim": "On completed link the SDK may requeue the existing recovery-required outbound message for the same peer. For Receipt Access the issuing app must still be registered and not retired; requeueing only makes it pending and is not delivery."
+    },
+    {
+      "id": "coming-soon-receipt-access-normal-outbound-queue",
+      "version": "coming-soon",
+      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "path": "paykit-sdk/src/runtime/outbound_private.rs",
+      "startLine": 199,
+      "endLine": 209,
+      "excerpt": "    /// Send queued outbound private messages for one counterparty in order.\n    pub async fn process_outbound_private_messages(\n        &self,\n        counterparty: PubkyPublicKey,\n    ) -> Result<OutboundPrivateSendReport> {\n        self.process_outbound_private_messages_with_readiness(\n            counterparty,\n            PrivateSendReadiness::Queued,\n        )\n        .await\n    }",
+      "sourceHash": "682b26049f464f61e1a6f53b2cf500a07efd30e5a51466bc31e262743e7332b4",
+      "kind": "implemented",
+      "claim": "The normal outbound private queue processor sends queued messages in order for one counterparty; requeue and processing are separate."
+    },
+    {
+      "id": "coming-soon-receipt-access-read-same-issuance",
+      "version": "coming-soon",
+      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "path": "paykit-sdk/src/runtime/receipts/issuance.rs",
+      "startLine": 215,
+      "endLine": 251,
+      "excerpt": "    /// List local receipt issuance records for one counterparty.\n    ///\n    /// Each status includes Receipt Access delivery (`AccessSent` or\n    /// `AccessFailed`) from whichever call drained the outbound queue.\n    /// Returns `Policy` while the counterparty is `Blocked`.\n    pub async fn receipt_issuance_records(\n        &self,\n        counterparty: &PubkyPublicKey,\n    ) -> Result<Vec<ReceiptIssuanceView>> {\n        let (_, identity) = self.load_session_access_and_refresh_identity().await?;\n        if identity.public_key.is_none() {\n            return Ok(Vec::new());\n        }\n        self.ensure_peer_not_blocked(counterparty).await?;\n        let counterparty = counterparty.clone();\n        let mut records = self\n            .storage\n            .transaction(move |tx| {\n                let outbound = tx.outbound_private_messages(&counterparty);\n                let outbound = outbound\n                    .iter()\n                    .map(|message| (message.outbound_message_id, message))\n                    .collect::<HashMap<_, _>>();\n                Ok(tx\n                    .receipt_issuance_records(&counterparty)\n                    .iter()\n                    .map(|record| {\n                        let access = record\n                            .outbound_message_id\n                            .and_then(|id| outbound.get(&id).copied());\n                        ReceiptIssuanceView::with_access_delivery(record, access)\n                    })\n                    .collect::<Vec<_>>())\n            })\n            .await?;\n        records.sort_by_key(|record| Reverse(record.created_at));\n        Ok(records)",
+      "sourceHash": "5140b16965ffba3bac2f5352b9c114793cc47c39a028a403685a9934903697dd",
+      "kind": "implemented",
+      "claim": "The per-peer local issuance read joins matching Receipt Access delivery from the outbound queue and refuses blocked peers; a caller can reread the same issuance after queue processing."
+    },
+    {
+      "id": "coming-soon-followup-list-consumption-all-and-bound-guard",
+      "version": "coming-soon",
+      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "path": "specs/paykit-sdk.md",
+      "startLine": 1634,
+      "endLine": 1658,
+      "excerpt": "The application owns consumption. Submitting, pending, or uncertain payment\nexecution should persist the returned version as consumed before another\npayment is resolved for that peer. Applications should serialize this handoff\nper counterparty. Using one endpoint consumes every endpoint returned with\nthat version. A later resolution includes candidates only from application\nlists updated after the consumed version; another application's unchanged\nlist does not become fresh merely because one application published an update.\n\n`prepare_and_resolve_private_contact_payment` may first advance the Encrypted\nLink and drain currently available private send/receive work, then invokes the\nsame private-only resolution with the optional consumed version. It never\nfalls back to public Payment Endpoints.\n\nPayment Request-aware public and private resolution load the request amount\nfrom durable derived state and filter candidates before adapter selection.\nOnly accepted Payment Endpoint Identifiers are eligible, and a non-null\n`required_app_id` limits candidates to that payee App.\n\nWhen request terms include `payment_endpoints`, private resolution uses those\nimmutable destinations instead of a Private Payment List. The result has no\nlist version, and a consumed-list version does not suppress it. Public\nresolution returns no candidates for such requests. Apps must use the\nrequest-aware resolver and retain their per-request payment execution guards;\nthey must not substitute a generic contact resolution when no specified endpoint\nis payable.",
+      "sourceHash": "a8c5ad63d1a32b2ca9340ad642fe3bc82e7e04813285d36187cbcc3e465028ae",
+      "kind": "application-responsibility",
+      "claim": "Using one list endpoint consumes the list version. Serialize the handoff per peer. Request-bound endpoints have no list version but still require per-request execution guards."
+    },
+    {
+      "id": "coming-soon-followup-recovery-retry-key-sources",
+      "version": "coming-soon",
+      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "path": "paykit-sdk/src/runtime/backup.rs",
+      "startLine": 100,
+      "endLine": 122,
+      "excerpt": "    pub async fn recover_shared_state_from_backup(\n        &self,\n        backup: SdkBackupState,\n        replacement_key: crate::PaykitIdentitySecretKey,\n    ) -> Result<paykit_lib::PaykitAppRegistry> {\n        let _identity_guard = self.claim_identity_operation(\"recover shared state\")?;\n        let _session_guard = Arc::clone(&self.session_operation_gate).write_owned().await;\n        let access = self.validate_backup_restore_session(&backup).await?;\n        let current_key =\n            access\n                .paykit_identity_secret_key()\n                .ok_or_else(|| PaykitSdkError::Identity {\n                    context: \"shared-state recovery requires current Paykit key material\".into(),\n                    source: None,\n                })?;\n        current_key.validate_successor(&replacement_key)?;\n        replacement_key.validate_pubky_derivation(access.local_secret_key.as_ref())?;\n        let authorization = noise_key_authorization::validate_rotation_authorization(\n            &access,\n            &current_key,\n            &replacement_key,\n        )\n        .await?;",
+      "sourceHash": "876cf620752b77a9fd5d96837868edc143f362da96070aafe0c2d6f570dd4f21",
+      "kind": "implemented",
+      "claim": "Recovery takes the backup and successor as arguments and reads the current key from the runtime session."
+    },
+    {
+      "id": "coming-soon-followup-recovery-storage-original-key",
+      "version": "coming-soon",
+      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "path": "paykit-sdk/src/storage/pubky_shared.rs",
+      "startLine": 437,
+      "endLine": 470,
+      "excerpt": "    async fn recover_shared_state_from_backup(\n        &self,\n        current_key: PaykitIdentitySecretKey,\n        replacement_key: PaykitIdentitySecretKey,\n        state: super::ValidatedStorageState,\n    ) -> Result<()> {\n        self.record_backup_revision(None);\n        if shared_state_operation_active() {\n            return Err(PaykitSdkError::Policy {\n                context: \"shared-state recovery requires a separate storage operation\".into(),\n                source: None,\n            });\n        }\n        current_key.validate_successor(&replacement_key)?;\n        let state = state.into_storage_state();\n        let _guard = self.transaction_lock.lock().await;\n        self.record_backup_revision(None);\n        let access = self.load_access().await?;\n        let owner = access.public_key()?;\n        replacement_key.validate_pubky_derivation(access.local_secret_key.as_ref())?;\n        if state\n            .identity_state\n            .as_ref()\n            .and_then(|identity| identity.public_key.as_ref())\n            != Some(&owner)\n            || state.paykit_noise_public_key.as_ref()\n                != Some(&super::paykit_noise_public_key(&replacement_key))\n            || access.paykit_identity_secret_key().as_ref() != Some(&current_key)\n        {\n            return Err(PaykitSdkError::Identity {\n                context: \"shared-state recovery identity or keys do not match the live session\"\n                    .into(),\n                source: None,\n            });",
+      "sourceHash": "9ff256f3c2be0fb5660783912cefdfe12812151f49bdf66bacd96413f3a1d218",
+      "kind": "implemented",
+      "claim": "Recovery rejects storage whose live session does not hold the supplied current key."
+    },
+    {
+      "id": "coming-soon-followup-authorized-read-outbound-by-peer",
+      "version": "coming-soon",
+      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "path": "paykit-sdk/src/storage/mod.rs",
+      "startLine": 686,
+      "endLine": 690,
+      "excerpt": "    /// List all outbound private messages for one counterparty.\n    fn outbound_private_messages(\n        &self,\n        counterparty: &PubkyPublicKey,\n    ) -> Vec<OutboundPrivateMessageRecord>;",
+      "sourceHash": "a5ff6c1d806777d4b62d5729d9721bc986aabf4961b9dd16a024c6bbdd89f519",
+      "kind": "implemented",
+      "claim": "The Rust storage read interface exposes outbound message records for a counterparty for local verification."
+    },
+    {
+      "id": "coming-soon-followup-advance-stored-handshake-on-poll",
+      "version": "coming-soon",
+      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "path": "specs/paykit-sdk.md",
+      "startLine": 1272,
+      "endLine": 1292,
+      "excerpt": "### Establish Encrypted Link\n\n1. Require matching live session access and local routing/static keys and\n   generation matching the identity's current signed authorization.\n2. Fetch and verify peer authorization, check its owner and generation pin,\n   persist it, and use its signed routing key, never the App Registry key.\n3. Start an initiator or responder Encrypted Link Handshake through\n   `paykit-lib`.\n4. Persist the handshake snapshot, role, and `linking` peer state.\n5. Advance the stored handshake on retry/poll cycles, checking the peer's\n   authenticated X25519 static key against the signed record whenever available.\n6. When the handshake is pending, replace the stored handshake snapshot.\n7. Completion requires a matching static key before persisting the active link\n   snapshot, clearing the handshake snapshot/role, and marking the peer `linked`.\n8. On restore, repeat local authorization and peer fetch/verify/pin checks.\n   Require the snapshot's routing key and any authenticated peer static key to\n   match; completed links require the static key before send or receive.\n   Snapshot validity alone is not identity authorization.\n9. Failed snapshot restore or protocol/key mismatch requires peer recovery and\n   stops private automation. Transient advancement failures may remain `linking`\n   for retry.",
+      "sourceHash": "a8c5ad63d1a32b2ca9340ad642fe3bc82e7e04813285d36187cbcc3e465028ae",
+      "kind": "application-responsibility",
+      "claim": "Advance the stored handshake on bounded retry/poll cycles; pending is not a completed link."
     }
   ],
   "diagrams": [
