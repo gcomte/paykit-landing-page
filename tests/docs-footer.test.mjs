@@ -114,7 +114,7 @@ test('HTML routes put coverage in the sidebar footer slot, not in their article 
     const article = html.match(/<article>([\s\S]*?)<\/article>/)?.[1];
     assert.ok(aside, route);
     assert.ok(article, route);
-    assert.ok(aside.includes(`Covers Paykit <a href="https://github.com/pubky/paykit-rs/releases">${tag}</a> · Last updated: <time dateTime="${lastUpdated}">${humanDates[version]}</time></p><p>powered by <a href="https://pubky.org/">pubky.org</a></p>`), route);
+    assert.ok(aside.includes(`Covers Paykit <a href="https://github.com/pubky/paykit-rs/releases">${tag}</a><br/>Last updated: <time dateTime="${lastUpdated}">${humanDates[version]}</time></p><p>powered by <a href="https://pubky.org/">pubky.org</a></p>`), route);
     assert.equal(html.match(/data-testid="docs-footer-metadata"/g)?.length, 1, route);
     assert.equal(html.match(/powered by /g)?.length, 1, route);
     assert.doesNotMatch(article, /Covers Paykit|Last updated:|powered by /, route);

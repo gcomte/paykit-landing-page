@@ -22,7 +22,7 @@ export default function DocsPage(props: DocumentArticleProps) {
           </Link>,
           // Fumadocs places the same footer after the page tree in both sidebar modes.
           footer: <div className={styles.sidebarFooter} data-testid="docs-sidebar-footer">
-            <DocumentCoverage documentation={documentation} />
+            <DocumentCoverage documentation={documentation} separateDate />
             <p>powered by <a href="https://pubky.org/">pubky.org</a></p>
           </div>,
         }}

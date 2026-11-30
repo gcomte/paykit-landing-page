@@ -85,7 +85,7 @@ test("docs entry renders the selected-source overview rather than a version choo
   const date = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" })
     .format(new Date(`${documentation.lastUpdated}T00:00:00Z`));
   const footer = sidebar(page).getByTestId("docs-footer-metadata");
-  await expect(footer).toHaveText(`Covers Paykit ${covered} · Last updated: ${date}`);
+  await expect(footer).toHaveText(`Covers Paykit ${covered} Last updated: ${date}`, { useInnerText: true });
   await expect(footer.locator("time")).toHaveAttribute("datetime", documentation.lastUpdated);
   const sources = page.getByRole("navigation", { name: "Page sources", exact: true });
   expect(overview.sourceLinks.length).toBeGreaterThan(0);
@@ -126,7 +126,7 @@ for (const version of versions) {
       const date = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" })
         .format(new Date(`${documentation.lastUpdated}T00:00:00Z`));
       const footer = sidebar(page).getByTestId("docs-footer-metadata");
-      await expect(footer).toHaveText(`Covers Paykit ${covered} · Last updated: ${date}`);
+      await expect(footer).toHaveText(`Covers Paykit ${covered} Last updated: ${date}`, { useInnerText: true });
       await expect(footer.locator("time")).toHaveAttribute("datetime", documentation.lastUpdated);
       expect(documentation.version.commit).toMatch(/^[a-f0-9]{40}$/);
       if (version === "released") expect(documentation.version.tag, "released docs identify the exact release tag").toBeTruthy();
@@ -219,7 +219,7 @@ for (const slug of slugs) {
       const date = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" })
         .format(new Date(`${documentation.lastUpdated}T00:00:00Z`));
       const footer = sidebar(page).getByTestId("docs-footer-metadata");
-      await expect(footer).toHaveText(`Covers Paykit ${covered} · Last updated: ${date}`);
+      await expect(footer).toHaveText(`Covers Paykit ${covered} Last updated: ${date}`, { useInnerText: true });
       await expect(footer.locator("time")).toHaveAttribute("datetime", documentation.lastUpdated);
       const sources = page.getByRole("navigation", { name: "Page sources", exact: true });
       expect(entry.sourceLinks.length).toBeGreaterThan(0);

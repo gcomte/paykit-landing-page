@@ -68,11 +68,17 @@ for (const [device, width, sidebar] of [["desktop", 1440, "#nd-sidebar"], ["phon
       const credit = footer.locator('[data-testid="docs-footer-metadata"] + p');
       await expect(page.getByTestId(footerId).filter({ visible: true })).toHaveCount(1);
       await expect(page.getByTestId("docs-footer-metadata").filter({ visible: true })).toHaveCount(1);
-      await expect(metadata).toHaveText(`Covers Paykit ${covered} · Last updated: ${date}`);
+      await expect(metadata).toHaveText(`Covers Paykit ${covered} Last updated: ${date}`, { useInnerText: true });
       const releaseLink = metadata.getByRole("link", { name: covered, exact: true });
       await expect(releaseLink).toHaveAttribute("href", releases);
       await expect(releaseLink).toHaveCSS("text-decoration-line", "underline");
       await expect(metadata.locator("time")).toHaveAttribute("datetime", documentation.lastUpdated);
+      await expect(metadata.locator("br")).toHaveCount(1);
+      expect(await metadata.evaluate((p) => {
+        const covered = p.querySelector("a")?.getBoundingClientRect();
+        const date = p.querySelector("time")?.getBoundingClientRect();
+        return !!covered && !!date && date.top >= covered.bottom;
+      }), `${route}: date renders on its own line at ${width}px`).toBe(true);
       await expect(credit).toHaveText("powered by pubky.org");
       const creditLink = credit.getByRole("link", { name: "pubky.org", exact: true });
       await expect(creditLink).toHaveAttribute("href", pubky);

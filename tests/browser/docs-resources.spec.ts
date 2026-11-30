@@ -59,8 +59,8 @@ for (const version of ["released", "coming-soon"] as const) {
     const covered = document.version.tag ?? document.version.ref ?? document.version.label;
     const date = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" })
       .format(new Date(`${document.lastUpdated}T00:00:00Z`));
-    const metadata = `Covers Paykit ${covered} · Last updated: ${date}`;
-    await expect(navigation.getByTestId("docs-footer-metadata")).toHaveText(metadata);
+    const metadata = `Covers Paykit ${covered} Last updated: ${date}`;
+    await expect(navigation.getByTestId("docs-footer-metadata")).toHaveText(metadata, { useInnerText: true });
     await expect(navigation.getByTestId("docs-footer-metadata").locator("time")).toHaveAttribute("datetime", document.lastUpdated);
     await expect(page.getByRole("link", { name: "View as Markdown", exact: true })).toHaveAttribute("href", `${route}/markdown`);
     const response = await request.get(`${route}/markdown`);
