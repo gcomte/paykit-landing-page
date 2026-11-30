@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import "./theme.css";
 
 export const metadata: Metadata = {
   title: "Documentation | Paykit",
@@ -10,5 +11,5 @@ export const metadata: Metadata = {
 };
 
 export default function DocumentationLayout({ children }: { children: React.ReactNode }) {
-  return children;
+  return <div data-paykit-docs="">{children}</div>;
 }

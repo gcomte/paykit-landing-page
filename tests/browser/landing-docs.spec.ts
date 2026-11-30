@@ -1,7 +1,7 @@
 import { mkdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import AxeBuilder from "@axe-core/playwright";
-import { test, expect } from "@playwright/test";
+import { test, expect, type Request } from "@playwright/test";
 
 const featuredSlugs = ["flows", "wallets", "point-of-sale"];
 const widths = [375, 768, 1440];
@@ -91,9 +91,52 @@ for (const width of widths) {
       await link.focus();
       await page.keyboard.press("Enter");
       await expect(page).toHaveURL(new RegExp(`${href}$`));
-      await expect(page.getByRole("main")).toHaveAttribute("data-doc-version", "coming-soon");
+      await expect(page.getByRole("article")).toHaveAttribute("data-doc-version", "coming-soon");
       await page.goto("/");
     }
     expect(errors).toEqual([]);
   });
 }
+
+
+test("docs theme and reset do not leak into landing after a soft navigation", async ({ page }) => {
+  for (const width of [1440, 375]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/");
+    const styles = () => page.evaluate(() => {
+      // Test a reset-sensitive control and list without altering the landing.
+      const probe = document.createElement("div");
+      probe.hidden = true;
+      probe.innerHTML = "<hr><ul><li>Reset probe</li></ul><button>Reset probe</button>";
+      document.body.append(probe);
+      const properties = (node: Element, names: string[]) => names.map((name) => getComputedStyle(node).getPropertyValue(name));
+      const result = {
+        theme: properties(document.documentElement, ["--color-fd-background", "--spacing", "color-scheme"]),
+        body: properties(document.body, ["background-color", "font-family", "line-height"]),
+        defaults: [...probe.children].map((node) => properties(node, ["padding", "margin", "list-style-type", "border-width"])),
+        htmlClass: document.documentElement.className,
+      };
+      probe.remove();
+      return result;
+    });
+    const initial = await styles();
+    const speculativeHomeRequests: string[] = [];
+    const recordPrefetch = (request: Request) => {
+      if (new URL(request.url()).pathname === "/" && request.headers()["next-router-prefetch"]) {
+        speculativeHomeRequests.push(request.method());
+      }
+    };
+    page.on("request", recordPrefetch);
+    await page.goto("/docs", { waitUntil: "networkidle" });
+    await expect(page.locator("[data-paykit-docs]")).toBeVisible();
+    await page.evaluate(() => { document.documentElement.dataset.navigationProbe = "soft"; });
+    await page.getByRole("link", { name: /^Paykit\s*Docs$/ }).filter({ visible: true }).click();
+    await expect(page).toHaveURL("/");
+    await expect(page.locator("html")).toHaveAttribute("data-navigation-probe", "soft");
+    expect(await styles()).toEqual(initial);
+    expect(initial.theme.slice(0, 2)).toEqual(["", ""]);
+    await expect(page.locator("[data-paykit-docs]")).toHaveCount(0);
+    page.off("request", recordPrefetch);
+    expect(speculativeHomeRequests, "docs should not speculatively fetch the landing").toEqual([]);
+  }
+});

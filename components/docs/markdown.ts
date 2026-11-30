@@ -1,8 +1,7 @@
 import { isValidElement, type ReactNode } from "react";
-import DocsSearch from "./DocsSearch";
 
-// A read-only view of the existing synchronous DocsPage tree, not a new content
-// model. Deliberately bounded to the native elements used by published docs.
+// A read-only view of the explicit inert export and shared article. Deliberately
+// bounded to the native elements used by published docs, not the web layout.
 const containers = new Set(["div", "header", "nav", "aside", "main", "article", "section", "footer", "figure", "figcaption"]);
 const html = (value: string) => value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const prose = (value: string) => value.replace(/&/g, "&amp;").replace(/[\\`*_[\]<>~#!|]/g, "\\$&");
@@ -36,9 +35,6 @@ export function documentationMarkdown(node: ReactNode): string {
     if (typeof node === "string" || typeof node === "number") return prose(String(node));
     if (Array.isArray(node)) return node.map(view).join("");
     if (!isValidElement<Record<string, unknown> & { children?: ReactNode }>(node)) throw new Error("Unsupported documentation node.");
-    // One interactive HTML control, not documentation content. Keep the rest
-    // of the actual route/layout tree subject to the same fail-closed walk.
-    if (node.type === DocsSearch) return "";
     if (typeof node.type === "function") {
       const props = node.props;
       return view((node.type as (input: Record<string, unknown> & { children?: ReactNode }) => ReactNode)(props));

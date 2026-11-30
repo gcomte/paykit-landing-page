@@ -1,0 +1,50 @@
+@import "tailwindcss/theme.css";
+@import "tailwindcss/preflight.css" layer(base);
+@import "fumadocs-ui/css/neutral.css";
+@import "fumadocs-ui/css/preset.css";
+@import "tailwindcss/utilities.css" source(none);
+
+/* Use a fixed docs palette instead of setting document-wide next-themes state. */
+:root {
+  --paykit-docs-stylesheet: 1;
+  --color-fd-background: #111722;
+  --color-fd-foreground: #f4f5f8;
+  --color-fd-card: #181f2d;
+  --color-fd-card-foreground: #f4f5f8;
+  --color-fd-muted: #202839;
+  --color-fd-muted-foreground: #bbc5d5;
+  --color-fd-primary: #ffad8f;
+  --color-fd-primary-foreground: #151019;
+  --color-fd-secondary: #252f40;
+  --color-fd-secondary-foreground: #f4f5f8;
+  --color-fd-accent: #333f54;
+  --color-fd-accent-foreground: #f4f5f8;
+  --color-fd-popover: #1e2635;
+  --color-fd-popover-foreground: #f4f5f8;
+  --color-fd-border: #394356;
+  --color-fd-ring: #ffad8f;
+  --surface: var(--color-fd-card);
+  --paper: var(--color-fd-background);
+  --line: var(--color-fd-border);
+  --muted: var(--color-fd-muted-foreground);
+  min-height: 100dvh;
+  background: var(--color-fd-background);
+  color: var(--color-fd-foreground);
+  color-scheme: dark;
+  font-family: inherit;
+  line-height: 1.6;
+}
+
+/* Keep native icon targets usable and the active drawer readable at 375px. */
+#nd-subnav button, #nd-sidebar-mobile button[aria-controls="nd-sidebar-mobile"] {
+  min-inline-size: 44px;
+  min-block-size: 44px;
+}
+
+#nd-toc h3 {
+  letter-spacing: normal;
+}
+
+#nd-page:focus, #docs-content:focus {
+  outline: none;
+}

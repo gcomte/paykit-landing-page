@@ -111,6 +111,8 @@ class WeeklyCheckTests(unittest.TestCase):
             'components/docs/search-contract.ts', 'components/docs/search-index.ts',
             'components/docs/DocsPage.tsx', 'components/docs/docs.module.css', 'components/docs/markdown.ts',
             'tests/browser/docs-search.spec.ts', 'tests/docs-search.test.mjs', 'package.json', 'package-lock.json',
+            'postcss.config.mjs', 'app/docs/theme.css', 'app/docs/scope-theme.cjs',
+            'components/docs/DocumentArticle.tsx', 'components/docs/DocumentationExport.tsx', 'components/docs/document.ts',
         ]
         document = root / 'content/docs/coming-soon.json'
         before = document.read_bytes()

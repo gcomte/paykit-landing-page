@@ -25,8 +25,8 @@ for (const version of ["released", "coming-soon"] as const) {
     expect((await page.goto(route))?.status()).toBe(200);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(glossary!.title);
     await expect(page.getByTestId("docs-page-kind")).toHaveText("Reference");
-    const navigation = page.getByRole("navigation", { name: "Documentation pages", exact: true });
-    await expect(navigation.getByRole("heading", { name: "Reference", exact: true })).toBeVisible();
+    const navigation = page.locator("#nd-sidebar, #nd-sidebar-mobile").filter({ visible: true });
+    await expect(navigation.getByRole("button", { name: "Reference", exact: true })).toBeVisible();
     await expect(navigation.getByRole("link", { name: glossary!.title, exact: true })).toHaveAttribute("aria-current", "page");
     await expect(page.getByTestId("docs-version-marker")).toHaveCount(0);
     await expect(page.locator('aside[aria-label="Documentation source"]')).toHaveCount(0);
@@ -77,6 +77,7 @@ for (const version of ["released", "coming-soon"] as const) {
     for (const width of [1440, 375]) {
       await page.setViewportSize({ width, height: 1000 });
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+      if (width === 375) await page.getByRole("button", { name: "Open Sidebar" }).click();
       for (const target of [navigation, page.getByRole("article"), page.getByTestId("docs-footer-metadata"), ...await page.locator("article section").all()]) {
         await target.scrollIntoViewIfNeeded();
         await expect(target).toBeVisible();

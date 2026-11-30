@@ -28,6 +28,7 @@ export function sourceLoader(overrides = {}, transform = (_file, source) => sour
       // Match ESM production imports even on Node versions without require(esm).
       if (name === 'fumadocs-core/source') return fumadocsSource;
       if (name === 'server-only' || name.endsWith('.module.css')) return {};
+      if (name === 'fumadocs-ui/provider/next') return { RootProvider: ({ children }) => children };
       if (name === 'next/navigation') return { notFound() { throw new Error('NEXT_HTTP_ERROR_FALLBACK;404'); } };
       if (name.startsWith('.') || name.startsWith('@/')) {
         const p = name.startsWith('@/') ? path.resolve(root, name.slice(2)) : path.resolve(path.dirname(file), name);
@@ -43,13 +44,16 @@ export function sourceLoader(overrides = {}, transform = (_file, source) => sour
   return load;
 }
 
-export async function renderedDocumentation(load, version = 'coming-soon', slug = 'overview') {
-  const entry = load('app/docs/[version]/[slug]/page.tsx');
-  const layout = load('app/docs/layout.tsx').default;
-  return layout({ children: await entry.default({ params: Promise.resolve({ version, slug }) }) });
+export async function renderedExport(load, version = 'coming-soon', slug = 'overview') {
+  const props = await load('components/docs/document.ts').resolvePage(Promise.resolve({ version, slug }));
+  return load('components/docs/DocumentationExport.tsx').default(props);
 }
 
-test('Markdown GET uses the actual documentation route and layout, including source and internal readiness boundaries', async () => {
+export async function renderedEntryExport(load) {
+  return load('components/docs/DocumentationExport.tsx').default(await load('components/docs/document.ts').resolveEntry());
+}
+
+test('Markdown GET uses the shared route resolver and explicit document export, including source and internal readiness boundaries', async () => {
   const route = 'app/docs/[version]/[slug]/markdown/route.ts';
   assert.ok(existsSync(route), 'the existing article needs a working read-only Markdown route');
   const load = sourceLoader();
@@ -65,7 +69,7 @@ test('Markdown GET uses the actual documentation route and layout, including sou
   assert.ok(!markdown.includes('Selected source snapshot—check its ref and commit before integrating.'));
   assert.ok(markdown.includes(`# ${document.pages[0].title}`));
   assert.ok(marked.parse(markdown).includes(`<h1>${document.pages[0].title}</h1>`));
-  const html = renderToStaticMarkup(await renderedDocumentation(load));
+  const html = renderToStaticMarkup(await renderedExport(load));
   assert.doesNotMatch(html, /docs-version-marker|aria-label="Documentation source"/);
   for (const link of document.pages[0].sourceLinks) assert.ok(html.includes(`href="${link.href}"`));
 });
@@ -83,7 +87,7 @@ test('all sixteen published articles preserve observed prose, ordered links, cod
   for (const version of ['released', 'coming-soon']) {
     const d = JSON.parse(readFileSync(`content/docs/${version}.json`, 'utf8'));
     for (const page of d.pages) {
-      const tree = await renderedDocumentation(load, version, page.slug);
+      const tree = await renderedExport(load, version, page.slug);
       const html = renderToStaticMarkup(tree);
       const markdown = view(tree);
       const [expected, actual] = observations([html, marked.parse(markdown)]);
@@ -101,8 +105,7 @@ test('Docs index has a matching Markdown view of the actual selected overview ro
   const load = sourceLoader();
   const response = await load(route).GET();
   assert.equal(response.status, 200);
-  const entry = load('app/docs/page.tsx');
-  const tree = load('app/docs/layout.tsx').default({ children: await entry.default() });
+  const tree = await renderedEntryExport(load);
   const [expected, actual] = observations([renderToStaticMarkup(tree), marked.parse(await response.text())]);
   assert.deepEqual(actual, expected);
 });
@@ -112,13 +115,13 @@ test('every existing Docs page exposes a working Markdown action and footer llms
   for (const version of ['released', 'coming-soon']) {
     const d = JSON.parse(readFileSync(`content/docs/${version}.json`, 'utf8'));
     for (const page of d.pages) {
-      const html = renderToStaticMarkup(await renderedDocumentation(load, version, page.slug));
+      const html = renderToStaticMarkup(await renderedExport(load, version, page.slug));
       assert.ok(html.includes(`href="/docs/${version}/${page.slug}/markdown"`), 'article Markdown action');
       assert.ok(html.includes('View as Markdown'));
       assert.ok(html.includes('href="/llms.txt"'), 'documentation footer index');
     }
   }
-  assert.ok(renderToStaticMarkup(await load('app/docs/page.tsx').default()).includes('href="/docs/markdown"'));
+  assert.ok(renderToStaticMarkup(await renderedEntryExport(load)).includes('href="/docs/markdown"'));
   const landing = readFileSync('components/Landing.tsx', 'utf8');
   assert.match(landing.slice(landing.indexOf('<footer')), /href="\/llms\.txt"/);
 });
@@ -163,27 +166,22 @@ test('llms.txt GET lists only existing Markdown views with exact published title
   assert.ok(!previousText.includes('v0.1.1-rc9'), 'the configured future selector is not the published body identity');
 });
 
-test('route and layout injected qualifications are included, not only article children', async () => {
-  const routePath = path.resolve('app/docs/[version]/[slug]/page.tsx');
-  const layoutPath = path.resolve('app/docs/layout.tsx');
-  // Inject both qualifications before loading so the renderer and its Markdown
-  // walk share the same client component identity, as they do in production.
+test('shared article and footer qualifications survive the actual export route and parsed Markdown', async () => {
+  const articlePath = path.resolve('components/docs/DocumentArticle.tsx');
+  // Both renderers consume the same article parts. A qualification injected
+  // into either shared seam must still reach the actual export route.
   const load = sourceLoader({}, (file, source) => {
-    if (file === routePath) {
-      const marker = 'return <DocsPage {...await resolvePage(params)} />;';
-      assert.ok(source.includes(marker));
-      return source.replace(marker, `return <div><p>{'Synthetic route qualification: ~~may~~ &copy; [not a link](x).'}</p><DocsPage {...await resolvePage(params)} /></div>;`);
-    }
-    if (file === layoutPath) {
-      const marker = 'return children;';
-      assert.ok(source.includes(marker));
-      return source.replace(marker, `return <div>{children}<aside role="note">Synthetic layout qualification: only after review.<a href={'https://example.invalid/a?q=x&copy;=y#fragment'}>Original context</a></aside></div>;`);
-    }
-    return source;
+    if (file !== articlePath) return source;
+    const title = '<h1 id="docs-title">{page.title}</h1>';
+    const footer = '<footer className={styles.sources}>';
+    assert.ok(source.includes(title));
+    assert.ok(source.includes(footer));
+    return source.replace(title, `${title}<p>{'Synthetic route qualification: ~~may~~ &copy; [not a link](x).'}</p>`)
+      .replace(footer, `${footer}<aside role="note">Synthetic layout qualification: only after review.<a href={'https://example.invalid/a?q=x&copy;=y#fragment'}>Original context</a></aside>`);
   });
   const response = await load('app/docs/[version]/[slug]/markdown/route.ts').GET(new Request('https://example.invalid'), { params: Promise.resolve({ version: 'coming-soon', slug: 'overview' }) });
   const markdown = await response.text();
-  const [expected, actual] = observations([renderToStaticMarkup(await renderedDocumentation(load)), marked.parse(markdown)]);
+  const [expected, actual] = observations([renderToStaticMarkup(await renderedExport(load)), marked.parse(markdown)]);
   assert.deepEqual(actual, expected);
   assert.ok(actual.text.includes('Synthetic route qualification: ~~may~~ &copy; [not a link](x).'));
   assert.ok(actual.text.includes('Synthetic layout qualification: only after review.'));
@@ -201,7 +199,7 @@ test('exact existing code boundary retains blank lines, CRLF, tabs, spaces, fenc
   const contentPath = path.resolve('components/docs/content.ts');
   const content = sourceLoader()(contentPath);
   const load = sourceLoader({ [contentPath]: { ...content, getDocumentation: async () => document } });
-  const tree = await renderedDocumentation(load);
+  const tree = await renderedExport(load);
   const markdown = load('components/docs/markdown.ts').documentationMarkdown(tree);
   const [expected, actual] = observations([renderToStaticMarkup(tree), marked.parse(markdown)]);
   assert.deepEqual(actual, expected);
@@ -221,11 +219,10 @@ test('unexamined element types refuse instead of silently dropping content; inva
 test('docs routes omit global source/readiness boxes and switcher while retaining actual provenance', async () => {
   const load = sourceLoader();
   const content = load('components/docs/content.ts');
-  const layout = load('app/docs/layout.tsx').default;
   for (const version of [content.defaultDocumentationVersion, ...content.documentationVersions.filter((v) => v !== content.defaultDocumentationVersion)]) {
     const doc = await content.getDocumentation(version);
     for (const page of doc.pages) {
-      const tree = await renderedDocumentation(load, version, page.slug);
+      const tree = await renderedExport(load, version, page.slug);
       const html = renderToStaticMarkup(tree);
       const forbidden = [
         ['source aside', 'data-testid="docs-version-marker"'],
@@ -249,6 +246,6 @@ test('docs routes omit global source/readiness boxes and switcher while retainin
       assert.ok(!markdown.includes('Selected source snapshot—check its ref and commit before integrating.'));
     }
   }
-  const entry = renderToStaticMarkup(layout({ children: await load('app/docs/page.tsx').default() }));
+  const entry = renderToStaticMarkup(await renderedEntryExport(load));
   assert.doesNotMatch(entry, /docs-version-marker|aria-label="Documentation source"|readiness-notice|aria-label="Selected source version"|aria-label="Documentation version"/);
 });

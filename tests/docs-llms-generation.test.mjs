@@ -25,7 +25,7 @@ import { createHash } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { marked } from 'marked';
-import { observations } from './docs-markdown.test.mjs';
+import { observations, renderedEntryExport, renderedExport } from './docs-markdown.test.mjs';
 
 const regenerationRequirement = 'of course everything including the llms.txt must always be regenerated whenever the docs are regenerated';
 
@@ -186,7 +186,6 @@ test('real refresh producer bytes automatically feed the same real reader, guide
     }).map(([name, file]) => [name, load(file).GET]));
     const entry = load('app/docs/page.tsx');
     const article = load('app/docs/[version]/[slug]/page.tsx');
-    const layout = load('app/docs/layout.tsx').default;
     const initial = JSON.parse(produced.before);
     const retained = JSON.parse(produced.released);
     assert.equal(content.defaultDocumentationVersion, 'coming-soon');
@@ -211,8 +210,8 @@ test('real refresh producer bytes automatically feed the same real reader, guide
       assert.equal(bodies.index, bodies.llms);
       assert.equal(bodies.entryAlias, bodies.entryLegacy);
       assert.equal(bodies.articleAlias, bodies.articleLegacy);
-      const html = renderToStaticMarkup(layout({ children: await entry.default() }));
-      const articleHtml = renderToStaticMarkup(layout({ children: await article.default(params()) }));
+      const html = renderToStaticMarkup(await renderedEntryExport(load));
+      const articleHtml = renderToStaticMarkup(await renderedExport(load));
       const [catalogue, entryView, entryMarkdown, articleView, articleMarkdown] = observations([
         marked.parse(bodies.llms), html, marked.parse(bodies.entryAlias), articleHtml, marked.parse(bodies.articleAlias),
       ]);

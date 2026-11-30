@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { marked } from 'marked';
-import { sourceLoader, renderedDocumentation, observations } from './docs-markdown.test.mjs';
+import { sourceLoader, renderedExport, observations } from './docs-markdown.test.mjs';
 
 const versions = ['released', 'coming-soon'];
 
@@ -55,7 +55,7 @@ test('synthetic Resources uses real route navigation TOC versioned Markdown llms
   for (const version of versions) {
     const document = documents[version];
     const page = document.pages.find(({ slug }) => slug === 'resources');
-    const html = renderToStaticMarkup(await renderedDocumentation(load, version, 'resources'));
+    const html = renderToStaticMarkup(await renderedExport(load, version, 'resources'));
     assert.match(html, /<h2>Reference<\/h2>[\s\S]*?aria-current="page">Resources<\/a>/);
     assert.match(html, /data-testid="docs-page-kind">Reference<\/p>/);
     assert.ok(html.includes(document.version.commit));
@@ -149,7 +149,7 @@ test('both real generated Resources pages have commit-matched evidence and pinne
       }
       assert.ok(section.links?.map(checkLink).some(Boolean), `${version}/${section.id}: primary snapshot link required`);
     }
-    const html = renderToStaticMarkup(await renderedDocumentation(load, version, 'resources'));
+    const html = renderToStaticMarkup(await renderedExport(load, version, 'resources'));
     assert.ok(html.includes(`Covers Paykit <a href="https://github.com/pubky/paykit-rs/releases">${document.version.tag ?? document.version.ref ?? document.version.label}</a>`));
     assert.ok(html.includes(`dateTime="${document.lastUpdated}"`));
     assert.ok(html.includes(document.version.commit));

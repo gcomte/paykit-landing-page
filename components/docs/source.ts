@@ -14,7 +14,7 @@ type DocsConfig = {
   metaData: MetaData;
 };
 
-export function documentationSource(documentation: Documentation, version: DocumentationVersion) {
+export function documentationSource(documentation: Documentation, version: DocumentationVersion, isEntry = false) {
   const folders = groups.map(([key, title]) => ({ key, title, pages: documentation.pages.filter((page) => page.group === title) }))
     .filter(({ pages }) => pages.length);
   const files: VirtualFile<DocsConfig>[] = [{ type: "meta", path: "meta.json", data: { pages: folders.map(({ key }) => key) } }];
@@ -29,5 +29,9 @@ export function documentationSource(documentation: Documentation, version: Docum
       });
     }
   }
-  return loader<Source<DocsConfig>>({ baseUrl: `/docs/${version}`, source: { files } });
+  return loader<Source<DocsConfig>>({
+    baseUrl: `/docs/${version}`,
+    source: { files },
+    ...(isEntry && { url: (slugs) => slugs[0] === "overview" ? "/docs" : `/docs/${version}/${slugs.join("/")}` }),
+  });
 }

@@ -48,14 +48,14 @@ function fixtureLoader() {
 
 async function docsTrees(load, documents) {
   const rows = [];
-  const layout = load('app/docs/layout.tsx').default;
-  const entry = load('app/docs/[version]/[slug]/page.tsx').default;
+  const { resolveEntry, resolvePage } = load('components/docs/document.ts');
+  const document = load('components/docs/DocumentationExport.tsx').default;
   for (const version of ['released', 'coming-soon']) {
     for (const page of documents[version].pages) {
-      rows.push({ version, route: `/docs/${version}/${page.slug}`, tree: layout({ children: await entry({ params: Promise.resolve({ version, slug: page.slug }) }) }) });
+      rows.push({ version, route: `/docs/${version}/${page.slug}`, tree: document(await resolvePage(Promise.resolve({ version, slug: page.slug }))) });
     }
   }
-  rows.push({ version: 'coming-soon', route: '/docs', tree: layout({ children: await load('app/docs/page.tsx').default() }) });
+  rows.push({ version: 'coming-soon', route: '/docs', tree: document(await resolveEntry()) });
   assert.equal(rows.length, 17);
   return rows;
 }
