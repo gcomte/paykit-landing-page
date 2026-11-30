@@ -97,7 +97,7 @@ class ReviewRepairTests(unittest.TestCase):
         for check in ('fingerprint-after-build', 'final-fingerprint'):
             by_name[check]['candidate'] = candidate
         cases = [f'{spec}:7:5 › Other passing fixture case' for spec in specs]
-        cases += [f'{search}:5:5 › {track} {device} search stays scoped until explicitly changed'
+        cases += [f'{search}:5:5 › {track} {device} search covers both tracks by default'
                   for track in ('released', 'coming-soon') for device in ('desktop', 'phone')]
         cases += [f'{search}:70:5 › search endpoint rejects bad input and has no GET query interface',
                   f'{search}:87:5 › handled search failure is generic and recoverable']
@@ -380,7 +380,7 @@ class ReviewRepairTests(unittest.TestCase):
                 elif fault == 'missing-phone-case':
                     raw['browser']['identities'][-1] = 'tests/browser/docs.spec.ts:372:5 › Other phone case'
                 elif fault == 'missing-search-case':
-                    raw['browser']['identities'] = [s.replace('released phone search stays scoped until explicitly changed',
+                    raw['browser']['identities'] = [s.replace('released phone search covers both tracks by default',
                                                              'Other search case') for s in raw['browser']['identities']]
                 elif fault == 'wrong-cleanup':
                     raw['cleanup']['portClosed'] = False

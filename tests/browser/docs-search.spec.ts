@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 
 for (const track of ['released', 'coming-soon'] as const) {
   for (const [device, viewport] of Object.entries({ desktop: { width: 1440, height: 900 }, phone: { width: 375, height: 812 } })) {
-    test(`${track} ${device} search stays scoped until explicitly changed`, async ({ page, context, baseURL }) => {
+    test(`${track} ${device} search covers both tracks by default`, async ({ page, context, baseURL }) => {
       const entry = track === 'released' ? '/docs/released/overview' : '/docs';
       const other = track === 'released' ? 'coming-soon' : 'released';
       const label = track === 'released' ? 'Released' : 'Coming soon';
@@ -31,20 +31,16 @@ for (const track of ['released', 'coming-soon'] as const) {
       await page.keyboard.press('Enter');
       const dialog = page.getByRole('dialog', { name: 'Search documentation' });
       const input = dialog.getByRole('searchbox', { name: 'Search terms' });
-      const scope = dialog.getByLabel('Track scope');
       await expect(input).toBeFocused();
-      await expect(scope).toHaveValue(track);
+      await expect(dialog.getByRole('combobox')).toHaveCount(0);
       await input.pressSequentially('point of sale');
+      const firstQuery = page.waitForRequest((r) => new URL(r.url()).pathname === '/docs/search' && r.method() === 'POST');
       await input.press('Enter');
+      expect((await firstQuery).postDataJSON()).toEqual({ query: 'point of sale', scope: 'all' });
       const local = dialog.locator(`a[href="/docs/${track}/point-of-sale"]`);
+      const otherTrack = dialog.locator(`a[href="/docs/${other}/point-of-sale"]`);
       await expect(local).toContainText(label);
-      await expect(dialog.locator(`a[href^="/docs/${other}/"]`)).toHaveCount(0);
-      await page.keyboard.press('Tab');
-      await expect(scope).toBeFocused();
-      await page.keyboard.press('End');
-      await expect(scope).toHaveValue('all');
-      await expect(dialog.locator(`a[href="/docs/${other}/point-of-sale"]`)).toContainText(other === 'released' ? 'Released' : 'Coming soon');
-      await expect(local).toContainText(label);
+      await expect(otherTrack).toContainText(other === 'released' ? 'Released' : 'Coming soon');
       await input.fill('zzqnonexistentzzq');
       await input.press('Enter');
       await expect(dialog.getByText('No matching pages.')).toBeVisible();
@@ -53,7 +49,8 @@ for (const track of ['released', 'coming-soon'] as const) {
       await expect(dialog).not.toBeVisible();
       await expect(trigger).toBeFocused();
       await page.keyboard.press('Enter');
-      await expect(scope).toHaveValue(track);
+      await expect(input).toBeFocused();
+      await expect(input).toHaveValue('');
       // Also exercise the native dialog cancel path (no focused search input),
       // then immediately reopen without allowing a deferred close to win.
       await dialog.getByRole('button', { name: 'Close' }).focus();
@@ -61,15 +58,16 @@ for (const track of ['released', 'coming-soon'] as const) {
       await expect(dialog).not.toBeVisible();
       await expect(trigger).toBeFocused();
       await page.keyboard.press('Enter');
-      await expect(scope).toHaveValue(track);
+      await expect(input).toBeFocused();
       await input.fill('point of sale');
       await input.press('Enter');
-      await expect(local).toBeVisible();
-      for (let i = 0; i < 8 && !(await local.evaluate((el) => el === document.activeElement)); i++) await page.keyboard.press('Tab');
-      await expect(local).toBeFocused();
+      await expect(otherTrack).toBeVisible();
+      const tabLimit = (await dialog.getByRole('link').count()) + 2;
+      for (let i = 0; i < tabLimit && !(await otherTrack.evaluate((el) => el === document.activeElement)); i++) await page.keyboard.press('Tab');
+      await expect(otherTrack).toBeFocused();
       await page.keyboard.press('Enter');
-      await expect(page).toHaveURL(`/docs/${track}/point-of-sale`);
-      await expect(page.getByRole('article')).toHaveAttribute('data-doc-version', track);
+      await expect(page).toHaveURL(`/docs/${other}/point-of-sale`);
+      await expect(page.getByRole('article')).toHaveAttribute('data-doc-version', other);
       expect(offOrigin).toEqual([]);
     });
   }

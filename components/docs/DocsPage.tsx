@@ -10,7 +10,7 @@ export default function DocsPage(props: DocumentArticleProps) {
   const { pageTree } = documentationSource(documentation, version, isEntry);
   const toc = documentOutline(page);
   return (
-    <DocsProvider key={version} version={version}>
+    <DocsProvider key={version}>
       <DocsLayout tree={pageTree} tabs={false} themeSwitch={{ enabled: false }}
         nav={{ url: "/", title: <><span className="wordmark">Paykit</span><span>Docs</span></> }}
         sidebar={{ collapsible: false, defaultOpenLevel: 1, prefetch: false, "aria-label": "Documentation pages" }}

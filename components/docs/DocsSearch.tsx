@@ -1,16 +1,13 @@
 "use client";
 
-import { createContext, use, useId, useLayoutEffect, useRef, useState, type ComponentProps, type FormEvent, type ReactNode } from "react";
+import { useId, useLayoutEffect, useRef, useState, type ComponentProps, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { RootProvider } from "fumadocs-ui/provider/next";
 import type { SharedProps } from "fumadocs-ui/contexts/search";
-import type { DocumentationVersion } from "./content";
-import { isSearchHit, isSearchScope, searchQueryLimit, searchTrackLabels, type SearchHit, type SearchScope } from "./search-contract";
+import { isSearchHit, searchQueryLimit, searchTrackLabels, type SearchHit } from "./search-contract";
 import styles from "./docs.module.css";
 
 type Results = { kind: "idle" | "loading" | "error" } | { kind: "results"; hits: SearchHit[] };
-
-const Track = createContext<DocumentationVersion | null>(null);
 
 function DocsLink({ href = "#", prefetch = false, ...props }: ComponentProps<"a"> & { prefetch?: boolean }) {
   // Keep the wordmark's soft navigation without speculatively requesting the
@@ -18,31 +15,27 @@ function DocsLink({ href = "#", prefetch = false, ...props }: ComponentProps<"a"
   return <Link {...props} href={href} prefetch={prefetch} />;
 }
 
-export function DocsProvider({ version, children }: { version: DocumentationVersion; children: ReactNode }) {
+export function DocsProvider({ children }: { children: ReactNode }) {
   return (
-    <Track value={version}>
-      <RootProvider components={{ Link: DocsLink }} theme={{ enabled: false }}
-        search={{ SearchDialog: DocsSearch, preload: false }}>
-        {children}
-      </RootProvider>
-    </Track>
+    <RootProvider components={{ Link: DocsLink }} theme={{ enabled: false }}
+      search={{ SearchDialog: DocsSearch, preload: false }}>
+      {children}
+    </RootProvider>
   );
 }
 
 function DocsSearch({ open, onOpenChange }: SharedProps) {
-  const version = use(Track);
   if (!open) return null;
-  if (!version) throw new Error("[docs-search] missing track context");
-  return <ScopedSearch version={version} dismiss={() => onOpenChange(false)} />;
+  return <SearchPanel dismiss={() => onOpenChange(false)} />;
 }
 
-function ScopedSearch({ version, dismiss }: { version: DocumentationVersion; dismiss: () => void }) {
+function SearchPanel({ dismiss }: { dismiss: () => void }) {
   const id = useId();
   const dialog = useRef<HTMLDialogElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const pending = useRef<AbortController | null>(null);
   const [query, setQuery] = useState("");
-  const [scope, setScope] = useState<SearchScope>(version);
+
   const [result, setResult] = useState<Results>({ kind: "idle" });
 
   useLayoutEffect(() => {
@@ -57,7 +50,7 @@ function ScopedSearch({ version, dismiss }: { version: DocumentationVersion; dis
     };
   }, []);
 
-  async function search(terms: string, track: SearchScope) {
+  async function search(terms: string) {
     pending.current?.abort();
     if (!terms.trim()) {
       setResult({ kind: "idle" });
@@ -70,13 +63,13 @@ function ScopedSearch({ version, dismiss }: { version: DocumentationVersion; dis
     try {
       const response = await fetch("/docs/search", {
         method: "POST", cache: "no-store", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ query: terms, scope: track }), signal: request.signal,
+        body: JSON.stringify({ query: terms, scope: "all" }), signal: request.signal,
       });
       failure = "status";
       if (!response.ok) throw new Error();
       failure = "response";
       const hits: unknown = await response.json();
-      if (!Array.isArray(hits) || !hits.every((hit) => isSearchHit(hit) && (track === "all" || hit.track === track))) throw new Error();
+      if (!Array.isArray(hits) || !hits.every(isSearchHit)) throw new Error();
       if (!request.signal.aborted) setResult({ kind: "results", hits });
     } catch {
       if (request.signal.aborted) return;
@@ -87,13 +80,13 @@ function ScopedSearch({ version, dismiss }: { version: DocumentationVersion; dis
 
   function submit(event: FormEvent) {
     event.preventDefault();
-    void search(query, scope);
+    void search(query);
   }
 
   const status = result.kind === "results"
-    ? result.hits.length ? `${result.hits.length} matching ${result.hits.length === 1 ? "page" : "pages"}.` : "No matching pages."
+    ? result.hits.length ? `Showing ${result.hits.length} ${result.hits.length === 1 ? "result" : "results"}.` : "No matching pages."
     : result.kind === "error" ? "Search is unavailable. Try again."
-    : result.kind === "loading" ? "Searching…" : "Enter search terms to find a page.";
+    : result.kind === "loading" ? "Searching…" : "Search Released and Coming soon documentation.";
 
   return (
     <dialog ref={dialog} className={styles.searchDialog} aria-labelledby={`${id}-title`} onCancel={(event) => {
@@ -119,19 +112,6 @@ function ScopedSearch({ version, dismiss }: { version: DocumentationVersion; dis
             setQuery(event.target.value);
             setResult({ kind: "idle" });
           }} />
-        </label>
-        <label>
-          Track scope
-          <select value={scope} onChange={(event) => {
-            const next = event.target.value;
-            if (!isSearchScope(next)) return;
-            setScope(next);
-            if (result.kind !== "idle") void search(query, next);
-          }}>
-            <option value="released">Released</option>
-            <option value="coming-soon">Coming soon</option>
-            <option value="all">Both tracks</option>
-          </select>
         </label>
         <button type="submit">Search</button>
       </form>
