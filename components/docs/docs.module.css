@@ -78,6 +78,27 @@
   outline-offset: 2px;
 }
 
+.sidebarFooter {
+  color: var(--color-fd-muted-foreground);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.sidebarFooter p + p {
+  margin-top: 0.25rem;
+}
+
+.sidebarFooter a {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.sidebarFooter a:focus-visible {
+  outline: 2px solid var(--color-fd-primary);
+  outline-offset: 2px;
+}
+
 .searchForm {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -439,15 +460,6 @@
   border-top: 1px solid var(--line);
   color: #b8c3d3;
   font-size: 13px;
-}
-
-.footerMetadata {
-  margin: 0 0 20px;
-  overflow-wrap: anywhere;
-}
-
-.footerMetadata a {
-  text-decoration: underline;
 }
 
 .sources nav > p {

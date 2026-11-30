@@ -117,14 +117,23 @@ export function DocumentSections({ page, version }: DocumentArticleProps) {
   );
 }
 
-export function DocumentEnd({ documentation, page, version }: DocumentArticleProps) {
-  const pageIndex = documentation.pages.findIndex((entry) => entry.slug === page.slug);
-  const previous = documentation.pages[pageIndex - 1];
-  const next = documentation.pages[pageIndex + 1];
+export function DocumentCoverage({ documentation }: { documentation: Documentation }) {
   const coveredVersion = documentation.version.tag ?? documentation.version.ref ?? documentation.version.label;
   const updatedDate = documentation.lastUpdated && new Intl.DateTimeFormat("en-US", {
     month: "short", day: "numeric", year: "numeric", timeZone: "UTC",
   }).format(new Date(`${documentation.lastUpdated}T00:00:00Z`));
+  return (
+    <p data-testid="docs-footer-metadata">
+      Covers Paykit <a href="https://github.com/pubky/paykit-rs/releases">{coveredVersion}</a>
+      {updatedDate && <> · Last updated: <time dateTime={documentation.lastUpdated}>{updatedDate}</time></>}
+    </p>
+  );
+}
+
+export function DocumentEnd({ documentation, page, version, footerLead }: DocumentArticleProps & { footerLead?: ReactNode }) {
+  const pageIndex = documentation.pages.findIndex((entry) => entry.slug === page.slug);
+  const previous = documentation.pages[pageIndex - 1];
+  const next = documentation.pages[pageIndex + 1];
   return (
     <>
       <nav aria-label="Next steps" className={styles.nextSteps}>
@@ -135,10 +144,7 @@ export function DocumentEnd({ documentation, page, version }: DocumentArticlePro
         </div>
       </nav>
       <footer className={styles.sources}>
-        <p className={styles.footerMetadata} data-testid="docs-footer-metadata">
-          Covers Paykit <a href="https://github.com/pubky/paykit-rs/releases">{coveredVersion}</a>
-          {updatedDate && <> · Last updated: <time dateTime={documentation.lastUpdated}>{updatedDate}</time></>}
-        </p>
+        {footerLead}
         <nav aria-label="Page sources">
           <h2>Source references</h2>
           <p>The upstream material behind this page.</p>

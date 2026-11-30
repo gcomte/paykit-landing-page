@@ -37,6 +37,7 @@ QA_PHONE_CASES = ('Coming soon Point of Sale puts the prerequisites link before 
 QA_SEARCH_CASES = tuple(f'{track} {device} search covers both tracks by default'
                         for track in VERSIONS for device in ('desktop', 'phone')) + (
     'search endpoint rejects bad input and has no GET query interface', 'handled search failure is generic and recoverable')
+QA_FOOTER_CASES = tuple(f'native {device} sidebar footer shows coverage and Pubky credit once' for device in ('desktop', 'phone'))
 
 
 def check(condition, reason):
@@ -226,6 +227,8 @@ def verify_qa(raw, report, gate, captures, work, root):
           'QA browser case evidence is missing or ambiguous')
     check(all(cases.count(('tests/browser/docs-search.spec.ts', title)) == 1 for title in QA_SEARCH_CASES),
           'QA browser search case evidence is missing or ambiguous')
+    check(all(cases.count(('tests/browser/docs-footer.spec.ts', title)) == 1 for title in QA_FOOTER_CASES),
+          'QA browser sidebar footer case evidence is missing or ambiguous')
     for name, binding, ending in (('browser-list', 'rawList', '--list'), ('browser', 'rawRun', '--reporter=list,json')):
         argv = commands[name]
         check(argv[:4] == ['node', 'node_modules/@playwright/test/cli.js', 'test', '--output']

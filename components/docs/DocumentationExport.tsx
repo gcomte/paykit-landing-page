@@ -1,5 +1,5 @@
 import { documentationPath } from "./content";
-import { DocumentEnd, DocumentHeading, DocumentSections, documentOutline, type DocumentArticleProps } from "./DocumentArticle";
+import { DocumentCoverage, DocumentEnd, DocumentHeading, DocumentSections, documentOutline, type DocumentArticleProps } from "./DocumentArticle";
 import { documentationSource } from "./source";
 
 function ExportNavigation({ tree, current }: {
@@ -55,7 +55,7 @@ export default function DocumentationExport(props: DocumentArticleProps) {
             )}
             <DocumentSections {...props} />
           </article>
-          <DocumentEnd {...props} />
+          <DocumentEnd {...props} footerLead={<DocumentCoverage documentation={documentation} />} />
         </main>
       </div>
     </div>

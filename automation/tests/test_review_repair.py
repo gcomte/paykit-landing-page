@@ -97,6 +97,8 @@ class ReviewRepairTests(unittest.TestCase):
         for check in ('fingerprint-after-build', 'final-fingerprint'):
             by_name[check]['candidate'] = candidate
         cases = [f'{spec}:7:5 › Other passing fixture case' for spec in specs]
+        cases += [f'tests/browser/docs-footer.spec.ts:14:3 › native {device} sidebar footer shows coverage and Pubky credit once'
+                  for device in ('desktop', 'phone')]
         cases += [f'{search}:5:5 › {track} {device} search covers both tracks by default'
                   for track in ('released', 'coming-soon') for device in ('desktop', 'phone')]
         cases += [f'{search}:70:5 › search endpoint rejects bad input and has no GET query interface',
@@ -343,6 +345,7 @@ class ReviewRepairTests(unittest.TestCase):
             ('wrong-browser-origin', 'QA browser command'), ('missing-spec', 'QA browser command'),
             ('wrong-browser-count', 'QA browser inventory'), ('missing-phone-case', 'QA browser case'),
             ('missing-search-case', 'QA browser search case'),
+            ('missing-footer-drawer-case', 'QA browser sidebar footer case'),
             ('wrong-cleanup', 'QA cleanup'), ('missing-visual-capture', 'capture chain'),
         ):
             with self.subTest(fault=fault):
@@ -382,6 +385,9 @@ class ReviewRepairTests(unittest.TestCase):
                 elif fault == 'missing-search-case':
                     raw['browser']['identities'] = [s.replace('released phone search covers both tracks by default',
                                                              'Other search case') for s in raw['browser']['identities']]
+                elif fault == 'missing-footer-drawer-case':
+                    raw['browser']['identities'] = [s.replace('native phone sidebar footer shows coverage and Pubky credit once',
+                                                             'Other footer case') for s in raw['browser']['identities']]
                 elif fault == 'wrong-cleanup':
                     raw['cleanup']['portClosed'] = False
                 elif fault == 'missing-visual-capture':

@@ -60,8 +60,8 @@ for (const version of ["released", "coming-soon"] as const) {
     const date = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" })
       .format(new Date(`${document.lastUpdated}T00:00:00Z`));
     const metadata = `Covers Paykit ${covered} · Last updated: ${date}`;
-    await expect(page.getByTestId("docs-footer-metadata")).toHaveText(metadata);
-    await expect(page.getByTestId("docs-footer-metadata").locator("time")).toHaveAttribute("datetime", document.lastUpdated);
+    await expect(navigation.getByTestId("docs-footer-metadata")).toHaveText(metadata);
+    await expect(navigation.getByTestId("docs-footer-metadata").locator("time")).toHaveAttribute("datetime", document.lastUpdated);
     await expect(page.getByRole("link", { name: "View as Markdown", exact: true })).toHaveAttribute("href", `${route}/markdown`);
     const response = await request.get(`${route}/markdown`);
     expect(response.status()).toBe(200);
@@ -83,7 +83,7 @@ for (const version of ["released", "coming-soon"] as const) {
       await page.setViewportSize({ width, height: 1000 });
       expect(await page.evaluate(() => globalThis.document.documentElement.scrollWidth <= innerWidth)).toBe(true);
       if (width === 375) await page.getByRole("button", { name: "Open Sidebar" }).click();
-      for (const target of [navigation, page.getByRole("article"), page.getByTestId("docs-footer-metadata"), ...await page.locator("article section").all()]) {
+      for (const target of [navigation, page.getByRole("article"), navigation.getByTestId("docs-footer-metadata"), ...await page.locator("article section").all()]) {
         await target.scrollIntoViewIfNeeded();
         await expect(target).toBeVisible();
         expect(await target.evaluate((element) => {
