@@ -68,7 +68,7 @@ On refreshed tracks, use the verified owned listener to capture served existing 
 
 ## Shared review feedback loop
 
-For every review in the existing weekly workflow, separate a material blocker from a minor suggestion. Follow `WEEKLY.md` and `automation/review_repair.py`: one early batch at most so a reader repair remains available; collect all independent safe reader findings on frozen bytes before spending that batch; batch only grounded material repairs and advance when verified. Do not resubmit unchanged or non-improving drafts, reset the two-round budget, skip the exact final validators, or patch generated prose. A failed draft is not a failed run until no safe repair or verification is available within the original budget.
+For every review in the existing weekly workflow, separate a material blocker from a minor suggestion. Follow `WEEKLY.md` and `automation/review_repair.py`: use the bounded second early repair only when fresh review reports improvement and material issues remain; keep a reader repair available and collect all independent safe reader findings on frozen bytes before spending it. Batch grounded fixes in generation inputs, including a reusable prevention change for material generated-doc defects, and advance when fresh review verifies the changed candidate. Do not resubmit unchanged or non-improving drafts, reset the repair budget, skip the exact final validators, or patch generated prose. A failed draft is not a failed run until no safe repair or verification is available within the original budget.
 
 ## For each agreed increment
 

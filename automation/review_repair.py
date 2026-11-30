@@ -18,7 +18,9 @@ READERS = ('newcomer', 'editorial', 'security-privacy', 'failure-recovery',
            'usability-accessibility', 'visual-design', 'diagram-review')
 READER_PERSPECTIVES = {**{role: role for role in READERS},
                        'diagram-review': 'diagram-accuracy-usefulness'}
-MAX_REPAIRS = 2
+STANDARD_REPAIRS = 2
+MAX_EARLY_REPAIRS = 2
+MAX_REPAIRS = 3  # Only two early repairs can unlock the extra total slot.
 FINAL_RESERVE_SECONDS = 1800
 SHA = re.compile(r'[0-9a-f]{64}')
 KEY = re.compile(r'[a-z0-9][a-z0-9.-]{0,95}')
@@ -311,7 +313,8 @@ def decide(gate, packet, history, head, candidate, gate_hash, now, work, policy_
     check(packet.get('candidate') == candidate, 'feedback packet is for different candidate bytes')
     check(isinstance(history, list) and len(history) <= MAX_REPAIRS, 'invalid repair journal')
     prior = set()
-    early_used = False
+    early_used = 0
+    had_reader_repair = False
     for row in history:
         check(isinstance(row, dict) and row.get('gate') == gate_hash and is_sha(row.get('candidate'))
               and row.get('phase') in ('early', 'readers') and row['candidate'] not in prior,
@@ -319,9 +322,16 @@ def decide(gate, packet, history, head, candidate, gate_hash, now, work, policy_
         keys = row.get('issues')
         check(isinstance(keys, list) and keys and all(isinstance(x, str) for x in keys)
               and len(keys) == len(set(keys)), 'invalid journal issue keys')
-        check(not (row['phase'] == 'early' and (prior or early_used)), 'early repair must precede reader repairs and may occur only once')
-        early_used |= row['phase'] == 'early'
+        if row['phase'] == 'early':
+            check(not had_reader_repair and early_used < MAX_EARLY_REPAIRS,
+                  'early repairs must precede reader repairs and cannot exceed their phase limit')
+            early_used += 1
+        else:
+            had_reader_repair = True
         prior.add(row['candidate'])
+
+    repair_limit = MAX_REPAIRS if early_used == MAX_EARLY_REPAIRS else STANDARD_REPAIRS
+    check(len(history) <= repair_limit, 'repair journal exceeds the allowed total')
 
     decisions = {'candidate': candidate, 'phase': phase, 'repairsUsed': len(history),
                  'remainingSeconds': max(0, int(deadline - now))}
@@ -333,9 +343,6 @@ def decide(gate, packet, history, head, candidate, gate_hash, now, work, policy_
         return result('stop', 'run_deadline_reached')
     if candidate in prior:
         return result('stop', 'unchanged_or_previously_repaired_candidate')
-    if history and history[-1]['phase'] == 'readers' and phase == 'early':
-        # After a late repair the same early checks still run; no early charge may be made.
-        early_used = True
 
     captures = bound_captures(gate, packet, work, phase)
     expected = expected_pairs(gate, phase, process_review or policy_edit)
@@ -399,9 +406,11 @@ def decide(gate, packet, history, head, candidate, gate_hash, now, work, policy_
         return result('stop', 'required_evidence_unavailable')
     if not important:
         return result('continue', 'ready_for_reader_feedback' if phase == 'early' else 'run_all_final_publication_gates')
-    if len(history) >= MAX_REPAIRS:
+    if len(history) >= repair_limit:
         return result('stop', 'repair_limit_reached')
-    if phase == 'early' and early_used:
+    if phase == 'early' and had_reader_repair:
+        return result('stop', 'early_repair_after_reader_feedback_not_allowed')
+    if phase == 'early' and early_used >= MAX_EARLY_REPAIRS:
         return result('stop', 'last_repair_reserved_for_reader_feedback')
     if deadline - now <= FINAL_RESERVE_SECONDS:
         return result('stop', 'insufficient_repair_time_before_final_checks')
