@@ -53,8 +53,8 @@ for (const version of ["released", "coming-soon"] as const) {
     const covered = documentation.version.tag ?? documentation.version.ref ?? documentation.version.label;
     const date = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" })
       .format(new Date(`${documentation.lastUpdated}T00:00:00Z`));
-    const metadata = `Covers Paykit ${covered} · Last updated: ${date}`;
-    await expect(navigation.getByTestId("docs-footer-metadata")).toHaveText(metadata);
+    const metadata = `Covers Paykit ${covered} Last updated: ${date}`;
+    await expect(navigation.getByTestId("docs-footer-metadata")).toHaveText(metadata, { useInnerText: true });
     await expect(navigation.getByTestId("docs-footer-metadata").locator("time")).toHaveAttribute("datetime", documentation.lastUpdated);
     const markdownLink = page.getByRole("link", { name: "View as Markdown", exact: true });
     await expect(markdownLink).toHaveAttribute("href", `${route}/markdown`);
@@ -77,7 +77,15 @@ for (const version of ["released", "coming-soon"] as const) {
     for (const width of [1440, 375]) {
       await page.setViewportSize({ width, height: 1000 });
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-      if (width === 375) await page.getByRole("button", { name: "Open Sidebar" }).click();
+      if (width === 375) {
+        await page.getByRole("button", { name: "Open Sidebar" }).click();
+        await expect(navigation).toHaveAttribute("data-state", "open");
+        // A visible drawer can still be sliding in from outside the viewport.
+        // Check the original clipping bounds once that transition has settled.
+        await navigation.evaluate(async (drawer) => {
+          await Promise.all(drawer.getAnimations().map((animation) => animation.finished.catch(() => {})));
+        });
+      }
       for (const target of [navigation, page.getByRole("article"), navigation.getByTestId("docs-footer-metadata"), ...await page.locator("article section").all()]) {
         await target.scrollIntoViewIfNeeded();
         await expect(target).toBeVisible();

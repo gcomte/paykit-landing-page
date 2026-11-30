@@ -117,7 +117,10 @@ export function DocumentSections({ page, version }: DocumentArticleProps) {
   );
 }
 
-export function DocumentCoverage({ documentation }: { documentation: Documentation }) {
+export function DocumentCoverage({ documentation, separateDate = false }: {
+  documentation: Documentation;
+  separateDate?: boolean;
+}) {
   const coveredVersion = documentation.version.tag ?? documentation.version.ref ?? documentation.version.label;
   const updatedDate = documentation.lastUpdated && new Intl.DateTimeFormat("en-US", {
     month: "short", day: "numeric", year: "numeric", timeZone: "UTC",
@@ -125,7 +128,9 @@ export function DocumentCoverage({ documentation }: { documentation: Documentati
   return (
     <p data-testid="docs-footer-metadata">
       Covers Paykit <a href="https://github.com/pubky/paykit-rs/releases">{coveredVersion}</a>
-      {updatedDate && <> · Last updated: <time dateTime={documentation.lastUpdated}>{updatedDate}</time></>}
+      {updatedDate && (separateDate
+        ? <><br />Last updated: <time dateTime={documentation.lastUpdated}>{updatedDate}</time></>
+        : <> · Last updated: <time dateTime={documentation.lastUpdated}>{updatedDate}</time></>)}
     </p>
   );
 }
