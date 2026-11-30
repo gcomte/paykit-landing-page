@@ -260,6 +260,30 @@ test("all rendered docs links and anchors resolve; unknown routes are genuine 40
   }
 });
 
+for (const track of ["released", "coming-soon"] as const) {
+  for (const [device, width] of [["desktop", 1440], ["phone", 375]] as const) {
+    test(`${track} ${device} menu overview page goes to the landing page`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(`/docs/${track}/overview`);
+      if (device === "phone") await page.getByRole("button", { name: "Open Sidebar" }).click();
+      const menu = page.locator("#nd-sidebar, #nd-sidebar-mobile").filter({ visible: true });
+      await expect(menu).toHaveCount(1);
+      const overview = menu.getByRole("link", { name: "overview page", exact: true });
+      await expect(overview).toBeVisible();
+      await expect(overview).toHaveAttribute("href", "/");
+      expect(await overview.evaluate((link, target) => {
+        const first = link.closest("#nd-sidebar, #nd-sidebar-mobile")?.querySelector(`a[href="${target}"]`);
+        return !!first && !!(link.compareDocumentPosition(first) & Node.DOCUMENT_POSITION_FOLLOWING);
+      }, `/docs/${track}/overview`)).toBe(true);
+      await overview.focus();
+      await page.keyboard.press("Enter");
+      await expect(page).toHaveURL(/\/$/);
+      expect(new URL(page.url()).pathname).toBe("/");
+      await expect(page.locator("[data-paykit-docs]")).toHaveCount(0);
+    });
+  }
+}
+
 test("landing navigation exposes Docs on desktop and phone", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto("/");
