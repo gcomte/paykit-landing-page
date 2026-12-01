@@ -21,7 +21,7 @@ PROCESS_INPUTS = [
     'automation/refresh_page.py', 'automation/refresh_development.py', 'automation/check_source.py',
     'automation/weekly_check.py', 'automation/newcomer_review.py', 'automation/capture-visual-review.mjs',
     'automation/diagram-observations.mjs',
-    'automation/review_repair.py', 'automation/tests/test_review_repair.py',
+    'automation/review_repair.py', 'automation/tests/test_review_repair.py', 'automation/browser_readback.py',
     'automation/review_checkpoint.py', 'automation/tests/test_review_checkpoint.py', 'automation/REVIEW-CHECKPOINTS.md',
     'automation/tests/test_checkpoint_handoff.py',
     'automation/prepare_development.py', 'automation/recipes',

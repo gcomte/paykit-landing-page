@@ -105,8 +105,7 @@ def prepared_sources(folder, track, policy, selected):
     if 'release' in selected:
         release = record('release.json')
         check(release['draft'] is False and releases.release_identity(release) == selected['release'], 'stale release receipt')
-    compare = record('compare.json')
-    check(compare['base_commit']['sha'] == previous and len(compare['files']) < 300, 'stale compare receipt')
+    preparer.read_compare(previous, commit, lambda url, name: record(name))
     indexed = {r['path'] for r in index['files']}
     check(indexed and len(indexed) == len(index['files']), 'empty or duplicate source index')
     check({'README.md','CHANGELOG.md','skills/paykit/SKILL.md', *(pkg+'/Cargo.toml' for pkg in preparer.PACKAGES)} <= indexed,

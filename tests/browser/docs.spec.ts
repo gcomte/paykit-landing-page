@@ -613,8 +613,222 @@ test("phone table of contents follows an existing section anchor", async ({ page
 });
 
 
+function deliveredArticles(body: string) {
+  const article = document.querySelector("main article")!;
+  const docs = article.cloneNode(true) as HTMLElement;
+  docs.querySelectorAll('[aria-hidden="true"]').forEach((node) => node.remove());
+  const parsed = new DOMParser().parseFromString(body, "text/html");
+  const articleStart = docs.querySelector("h1")!;
+  const plainStart = parsed.querySelector("h1")!;
+  const presentation = new Map<Node, string>();
+  // Visit text, not just known tags: e.g. a qualification may be bare text
+  // inside an aside. Keep adjacent inline spans together, but retain block
+  // boundaries, order and duplicates. Captions export as paragraphs.
+  const readerBlocks = (scope: Element | DocumentFragment, isWeb: boolean) => {
+    const walker = scope.ownerDocument.createTreeWalker(scope, NodeFilter.SHOW_TEXT);
+    const groups: { block: Element | null; value: string }[] = [];
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      const parent = node.parentElement;
+      if (parent?.closest('[hidden], [aria-hidden="true"], script, style')) continue;
+      if (isWeb && parent && !parent.checkVisibility({ visibilityProperty: true, opacityProperty: true })) continue;
+      const value = presentation.get(node) ?? node.nodeValue!;
+      if (!value) continue;
+      const block = parent?.closest('nav[aria-label="Next steps"] > div > a') ??
+        parent?.closest("p, li, figcaption, pre, h1, h2, h3, h4, h5, h6, aside, div, section, blockquote, footer, nav, header") ?? null;
+      const last = groups.at(-1);
+      if (last && last.block === block) last.value += value;
+      else groups.push({ block, value });
+    }
+    return groups.flatMap(({ block, value }) => {
+      if (block?.matches("pre")) return [["code", value]];
+      const prose = value.replace(/\s+/g, " ").trim();
+      return prose ? [[block?.matches('li, nav[aria-label="Next steps"] > div > a') ? "item" : "prose", prose]] : [];
+    });
+  };
+  const inventory = (root: ParentNode, first: Element, isWeb = false) => {
+    const nodes = (selector: string, boundary?: Element) => [...root.querySelectorAll(selector)].filter((node) =>
+      !boundary || node === boundary || !!(boundary.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING));
+    const text = (node: Element) => node.textContent!.replace(/\s+/g, " ").trim();
+    // The HTML sections are containers. In parsed Markdown each section starts
+    // with an empty anchor and h2, and ends before the next section/footer h2.
+    const markers = isWeb ? article.querySelectorAll("section[id]") : parsed.querySelectorAll("a[id]");
+    const sectionProse = [...markers].map((section) => {
+      let content: Element | DocumentFragment = section;
+      if (!isWeb) {
+        const heading = (section.closest("p") ?? section).nextElementSibling;
+        if (!heading?.matches("h2")) throw new Error(`Missing section heading after #${section.id}`);
+        const range = parsed.createRange();
+        range.selectNodeContents(parsed.body);
+        range.setStartBefore(heading);
+        const nextHeading = nodes("h2", heading)[1];
+        if (nextHeading) range.setEndBefore(nextHeading);
+        content = range.cloneContents();
+      }
+      return { id: section.id, blocks: readerBlocks(content, isWeb) };
+    });
+    const summary = (isWeb ? article.querySelector("h1")! : first).nextElementSibling;
+    if (!summary?.matches("p")) throw new Error("Missing article summary after title");
+    return {
+      summary: readerBlocks(summary, isWeb), sectionProse,
+      headings: nodes("h1,h2,h3,h4,h5,h6", first).map((el) => [el.tagName, text(el)]),
+      ids: nodes(isWeb ? "section[id]" : "a[id]").map((el) => el.id).sort(),
+      links: nodes("a[href]", first).map((el) => [el.getAttribute("href"), text(el)]),
+      code: nodes("code", first).map((el) => el.textContent),
+      images: nodes("img", first).map((el) => [el.getAttribute("src"), el.getAttribute("alt")]),
+    };
+  };
+  // The docs article has no coverage paragraph. The established Markdown
+  // footer still has one; check the count separately from its release link.
+  const coverage = (root: ParentNode) => [...root.querySelectorAll("p")].filter((p) =>
+    p.textContent?.startsWith("Covers Paykit ") && p.querySelector('a[href="https://github.com/pubky/paykit-rs/releases"]'));
+  const webCoverage = coverage(docs).length;
+  const exportCoverage = coverage(parsed);
+  const legacyCount = exportCoverage.length;
+
+  // Check the export outline against real section IDs, then compare the
+  // article links separately from these Markdown-only outline links.
+  const firstSection = parsed.getElementById(docs.querySelector("section")!.id)!;
+  const sections = [...docs.querySelectorAll("section[id]")].map((section) => `#${section.id}`);
+  const outline = [...parsed.querySelectorAll("a[href^='#']")].filter((link) =>
+    !!(link.compareDocumentPosition(firstSection) & Node.DOCUMENT_POSITION_FOLLOWING));
+  const anchors = outline.map((link) => link.getAttribute("href"));
+  // Compare the entire reader stream BEFORE removing any nodes for structural
+  // parity. Match only known label text at its presentation seam: never erase
+  // its containing paragraph, link, nav, header or footer from the prose check.
+  const literal = (el: Element | null | undefined, expected: string, value = "") => {
+    const node = el?.firstChild;
+    if (node?.nodeType === Node.TEXT_NODE && node.nodeValue?.trim() === expected) presentation.set(node, value);
+  };
+  const action = article.querySelector(`a[href="${location.pathname}/markdown"]`);
+  const eyebrow = action?.parentElement?.previousElementSibling;
+  const group = eyebrow?.textContent.trim();
+  if (group && [...document.querySelectorAll("#nd-sidebar button[aria-expanded]")].some((button) => button.textContent.trim() === group)) {
+    literal(eyebrow, group);
+  }
+  for (const label of ["View as Markdown", "Markdown"]) literal(action, label);
+  const kind = article.querySelector('[data-testid="docs-page-kind"]');
+  for (const label of ["Explanation", "Integration tutorial", "Reference"]) literal(kind, label);
+  literal(article.querySelector('footer > a[href="#docs-content"]'), "Back to top");
+  for (const label of article.querySelectorAll('nav[aria-label="Next steps"] > div > a > span:first-child')) {
+    for (const prefix of ["Previous", "Continue reading"]) literal(label, prefix, `${prefix}: `);
+  }
+  literal(outline[0]?.closest("ul")?.previousElementSibling, "On this page");
+  for (const link of outline) {
+    const id = link.getAttribute("href")!.slice(1);
+    const title = article.querySelector(`section[id="${CSS.escape(id)}"] > h2`)?.textContent;
+    if (title) literal(link, title);
+  }
+  const metadata = document.querySelector('[data-testid="docs-sidebar-footer"] [data-testid="docs-footer-metadata"]');
+  const release = 'a[href="https://github.com/pubky/paykit-rs/releases"]';
+  const version = metadata?.querySelector(release)?.textContent;
+  const date = metadata?.querySelector("time")?.textContent;
+  for (const p of exportCoverage) {
+    const link = p.querySelector(release);
+    const trailing = link?.nextSibling;
+    const stamp = ` · Last updated: ${date}`;
+    if (version && date && link?.textContent === version && trailing?.nodeValue?.startsWith(stamp)) {
+      literal(p, "Covers Paykit"); literal(link, version);
+      presentation.set(trailing, trailing.nodeValue.slice(stamp.length));
+    }
+  }
+  const wholeWeb = readerBlocks(article, true), wholePlain = readerBlocks(parsed.body, false);
+  // For the link inventory ignore only the redundant href, not any other
+  // links, code or images in the surrounding coverage/outline content.
+  exportCoverage.forEach((p) => p.querySelector(release)?.removeAttribute("href"));
+  outline.forEach((link) => link.removeAttribute("href"));
+  const webAction = [...docs.querySelectorAll("a")].filter((link) =>
+    /^(View as )?Markdown$/.test(link.textContent!)).map((link) => link.getAttribute("href"));
+  docs.querySelector('footer > a[href="#docs-content"]')?.removeAttribute("href");
+  docs.querySelectorAll('nav[aria-label="Next steps"] a span').forEach((label) => label.append(": "));
+  const exportAction = [...parsed.querySelectorAll("a[href]")].filter((link) => webAction.includes(link.getAttribute("href"))).length;
+  return {
+    web: { ...inventory(docs, articleStart, true), prose: wholeWeb },
+    plain: { ...inventory(parsed, plainStart), prose: wholePlain },
+    webCoverage, exportCoverage: legacyCount, webAction, exportAction,
+    outlineMatches: JSON.stringify(anchors) === JSON.stringify(sections.length > 1 ? sections : []),
+  };
+}
+
+test("delivered article parity detects one-sided prose loss and changes of reading order", async ({ page }) => {
+  // Two independently written views, no generated corpus wording or route golden.
+  const html = `<main><article><h1>Guide</h1><p data-testid="docs-description">Summary.</p>
+    <section id="prepare"><h2>Prepare</h2><p>Read the <code>id</code>.</p>
+      <ul><li>Wait for confirmation.</li><li>Record it.</li></ul>
+      <figure><figcaption>Confirmation example</figcaption><pre><code>ok</code></pre></figure></section>
+    <section id="finish"><h2>Finish</h2><p>Check again.</p></section></article></main>`;
+  const markdown = `# Guide\n\nSummary.\n\n<a id="prepare"></a>\n\n## Prepare\n\nRead the \`id\`.\n\n- Wait for confirmation.\n- Record it.\n\nConfirmation example\n\n<pre><code>ok</code></pre>\n\n<a id="finish"></a>\n\n## Finish\n\nCheck again.\n`;
+  async function pair(web: string, raw: string) {
+    await page.setContent(web);
+    return page.evaluate(deliveredArticles, marked.parse(raw, { async: false }));
+  }
+  const control = await pair(html, markdown);
+  expect(control.web).toEqual(control.plain);
+  for (const [change, web, raw] of [
+    ["HTML list item omitted", html.replace("<li>Wait for confirmation.</li>", ""), markdown],
+    ["HTML item only present in a hidden span", html.replace("Wait for confirmation.", '<span style="display:none">Wait for confirmation.</span>'), markdown],
+    ["Markdown paragraph only present in hidden HTML", html, markdown.replace("Check again.", "<span hidden>Check again.</span>")],
+    ["Markdown list item omitted", html, markdown.replace("- Wait for confirmation.\n", "")],
+    ["list items reordered", html, markdown.replace("- Wait for confirmation.\n- Record it.", "- Record it.\n- Wait for confirmation.")],
+    ["paragraph altered around unchanged code", html.replace("Read the", "Ignore the"), markdown],
+    ["caption omitted", html, markdown.replace("Confirmation example\n\n", "")],
+    ["paragraph moved across section boundary", html.replace("</figure>", "</figure><p>Check again.</p>").replace("<h2>Finish</h2><p>Check again.</p>", "<h2>Finish</h2>"), markdown],
+    ["plain qualification only in HTML", html.replace("</figure>", "</figure><aside>Wait for the result.</aside>"), markdown],
+    ["summary altered", html, markdown.replace("Summary.", "Other summary.")],
+  ]) {
+    const observed = await pair(web, raw);
+    expect.soft(observed.web, change).not.toEqual(observed.plain);
+  }
+});
+
+test("delivered article parity detects qualifications at the real heading and footer seams", async ({ page, request }) => {
+  await page.goto("/docs");
+  const response = await request.get("/docs/index.md");
+  expect(response.ok()).toBe(true);
+  const raw = await response.text();
+  const tokens = marked.lexer(raw);
+  expect(tokens.map((t) => t.raw).join("")).toBe(raw);
+  const append = (index: number, suffix: string) => {
+    expect(index).toBeGreaterThanOrEqual(0);
+    return tokens.map((t, i) => t.raw + (i === index ? suffix : "")).join("");
+  };
+  const compare = (markdown: string) => page.evaluate(deliveredArticles, marked.parse(markdown, { async: false }));
+  const control = await compare(raw);
+  expect(control.web).toEqual(control.plain);
+  const note = "Wait for the peer before continuing.";
+  const footerHeading = await page.locator("article footer nav h2").innerText();
+  let qualifiedHeader = "";
+  for (const seam of ["heading", "footer"] as const) {
+    const heading = tokens.findIndex((t) => t.type === "heading" &&
+      (seam === "heading" ? t.depth === 1 : t.depth === 2 && t.text === footerHeading));
+    expect(heading).toBeGreaterThanOrEqual(0);
+    const paragraph = tokens.findIndex((t, i) => i > heading && t.type === "paragraph");
+    const qualified = append(paragraph, `\n\n${note}`);
+    const mdOnly = await compare(qualified);
+    expect.soft(mdOnly.web, `${seam}: Markdown only`).not.toEqual(mdOnly.plain);
+    const target = page.locator(seam === "heading" ? 'article [data-testid="docs-description"]' : "article footer nav > h2 + p");
+    await target.evaluate((p, note) => { const extra = document.createElement("p"); extra.textContent = note; p.after(extra); }, note);
+    const webOnly = await compare(raw);
+    expect.soft(webOnly.web, `${seam}: HTML only`).not.toEqual(webOnly.plain);
+    const both = await compare(qualified);
+    expect(both.web, `${seam}: shared qualification at the same position`).toEqual(both.plain);
+    if (seam === "heading") qualifiedHeader = qualified;
+    else {
+      const moved = await compare(qualifiedHeader);
+      expect.soft(moved.web, "the same qualification moved from header to footer").not.toEqual(moved.plain);
+    }
+    await target.evaluate((p) => p.nextElementSibling!.remove());
+  }
+  const metadata = tokens.findIndex((t) => t.type === "paragraph" && t.raw.startsWith("Covers Paykit "));
+  const coverage = await compare(append(metadata, ` ${note}`));
+  expect.soft(coverage.web, "a qualification inside the Markdown coverage paragraph").not.toEqual(coverage.plain);
+});
+
 test("delivered Markdown preserves the native article's headings, anchors, technical links, diagrams and exact code", async ({ page, request }) => {
-  const routes = ["/docs", ...versions.flatMap((version) => slugs.map((slug) => documentPath(version, slug)))];
+  const routes = ["/docs"];
+  for (const version of versions) {
+    const { pages } = await readDocumentation(version);
+    routes.push(...pages.map(({ slug }) => documentPath(version, slug)));
+  }
   for (const route of routes) {
     await page.goto(route);
     const response = await request.get(`${route}/index.md`);
@@ -623,48 +837,8 @@ test("delivered Markdown preserves the native article's headings, anchors, techn
     expect(raw, route).toMatch(/^# .+\n\n\S/);
     expect(raw, route).not.toMatch(/Skip to documentation|Back to Paykit|View as Markdown/);
     const markdown = marked.parse(raw, { async: false });
-    const { web, plain, webCoverage, exportCoverage, webAction, exportAction, outlineMatches } = await page.evaluate((body) => {
-      const docs = document.querySelector("main article")!.cloneNode(true) as HTMLElement;
-      docs.querySelectorAll('[aria-hidden="true"]').forEach((node) => node.remove());
-      const parsed = new DOMParser().parseFromString(body, "text/html");
-      const articleStart = docs.querySelector("h1")!;
-      const plainStart = parsed.querySelector("h1")!;
-      const inventory = (root: ParentNode, first: Element, isWeb = false) => {
-        const nodes = (selector: string, boundary?: Element) => [...root.querySelectorAll(selector)].filter((node) =>
-          !boundary || node === boundary || !!(boundary.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING));
-        const text = (node: Element) => node.textContent!.replace(/\s+/g, " ").trim();
-        return {
-          headings: nodes("h1,h2,h3,h4,h5,h6", first).map((el) => [el.tagName, text(el)]),
-          ids: nodes(isWeb ? "section[id]" : "a[id]").map((el) => el.id).sort(),
-          links: nodes("a[href]", first).map((el) => [el.getAttribute("href"), text(el)]),
-          code: nodes("code", first).map((el) => el.textContent),
-          images: nodes("img", first).map((el) => [el.getAttribute("src"), el.getAttribute("alt")]),
-        };
-      };
-      // The docs article has no coverage paragraph. The established Markdown
-      // footer still has one; match and remove only that paragraph for parity.
-      const coverage = (root: ParentNode) => [...root.querySelectorAll("p")].filter((p) =>
-        p.textContent?.startsWith("Covers Paykit ") && p.querySelector('a[href="https://github.com/pubky/paykit-rs/releases"]'));
-      const webCoverage = coverage(docs).length;
-      const exportCoverage = coverage(parsed);
-      const legacyCount = exportCoverage.length;
-      exportCoverage.forEach((p) => p.remove());
-      // Check the export outline against real section IDs, then compare the
-      // article links separately from these Markdown-only outline links.
-      const firstSection = parsed.getElementById(docs.querySelector("section")!.id)!;
-      const sections = [...docs.querySelectorAll("section[id]")].map((section) => `#${section.id}`);
-      const outline = [...parsed.querySelectorAll("a[href^='#']")].filter((link) =>
-        !!(link.compareDocumentPosition(firstSection) & Node.DOCUMENT_POSITION_FOLLOWING));
-      const anchors = outline.map((link) => link.getAttribute("href"));
-      outline.forEach((link) => link.remove());
-      const webAction = [...docs.querySelectorAll("a")].filter((link) =>
-        /^(View as )?Markdown$/.test(link.textContent!)).map((link) => link.getAttribute("href"));
-      docs.querySelector('a[href="#docs-content"]')?.remove();
-      docs.querySelectorAll('nav[aria-label="Next steps"] a span').forEach((label) => label.append(": "));
-      const exportAction = [...parsed.querySelectorAll("a[href]")].filter((link) => webAction.includes(link.getAttribute("href"))).length;
-      return { web: inventory(docs, articleStart, true), plain: inventory(parsed, plainStart), webCoverage, exportCoverage: legacyCount, webAction, exportAction,
-        outlineMatches: JSON.stringify(anchors) === JSON.stringify(sections.length > 1 ? sections : []) };
-    }, markdown);
+    const { web, plain, webCoverage, exportCoverage, webAction, exportAction, outlineMatches } =
+      await page.evaluate(deliveredArticles, markdown);
     expect(webCoverage, route).toBe(0);
     expect(exportCoverage, route).toBe(1);
     expect(webAction, route).toEqual([`${route}/markdown`]);

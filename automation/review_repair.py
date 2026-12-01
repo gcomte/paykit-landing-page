@@ -12,6 +12,7 @@ import stat
 import subprocess
 import time
 from contextlib import contextmanager
+from browser_readback import reconcile
 
 VERSIONS = ('released', 'coming-soon')
 READERS = ('newcomer', 'editorial', 'security-privacy', 'failure-recovery',
@@ -30,7 +31,7 @@ QA_BASE_CHECKS = ('python', 'npm-test', 'typecheck', 'build', 'fingerprint-after
 QA_PYTHON = {'test_release_source', 'test_check_source', 'test_weekly_check', 'test_newcomer_review',
              'test_prepare_development', 'test_refresh_page', 'test_refresh_development',
              'test_refresh_glossary', 'test_refresh_resources', 'test_footer_generation_date', 'test_review_checkpoint',
-             'test_checkpoint_handoff'}
+             'test_checkpoint_handoff', 'test_review_repair', 'test_demo_locks'}
 QA_BROWSER_SPECS = {f'tests/browser/{name}.spec.ts' for name in (
     'docs', 'docs-footer', 'docs-glossary', 'docs-homepage-markdown', 'docs-llms', 'docs-resources', 'docs-search', 'landing-docs')}
 QA_BROWSER_ID = re.compile(r'([^:]+):[1-9][0-9]*:[1-9][0-9]* › (\S.*)')
@@ -232,6 +233,7 @@ def verify_qa(raw, report, gate, captures, work, root):
           'QA browser search case evidence is missing or ambiguous')
     check(all(cases.count(('tests/browser/docs-footer.spec.ts', title)) == 1 for title in QA_FOOTER_CASES),
           'QA browser sidebar footer case evidence is missing or ambiguous')
+    outputs = {}
     for name, binding, ending in (('browser-list', 'rawList', '--list'), ('browser', 'rawRun', '--reporter=list,json')):
         argv = commands[name]
         check(argv[:4] == ['node', 'node_modules/@playwright/test/cli.js', 'test', '--output']
@@ -239,8 +241,10 @@ def verify_qa(raw, report, gate, captures, work, root):
               and argv[4] == commands['browser-list'][4] and by_name[name].get('baseUrl') == base,
               'QA browser command did not run the full suite on the verified origin')
         log = browser.get(binding)
-        read_evidence(log, work, f'QA {name} stdout')
+        outputs[name] = read_evidence(log, work, f'QA {name} stdout')
         check(by_name[name].get('stdout') == log['path'], f'QA {name} stdout binding disagrees with the exit record')
+    check(set(ids) == set(reconcile(outputs['browser-list'], outputs['browser'])),
+          'QA browser case identities disagree with raw browser output')
 
 
 def option(argv, key):

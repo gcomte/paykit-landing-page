@@ -392,6 +392,16 @@ with open(path,'x') as f: print(report,file=f)
         self.assertEqual(json.loads((self.cp/'inputs.json').read_bytes())['value']['sourceRoot'], str(new))
         self.assertTrue(all(s['status'] == 'not_started' for s in self.cli('status')['stages']))
 
+    def test_factual_checkpoint_binds_both_recovery_checks(self):
+        self.freeze()
+        policy = (self.s/'automation/skills/evaluation.md').read_bytes()
+        sealed = json.loads((self.cp/'inputs.json').read_bytes())['value']
+        self.assertEqual(sealed['policy']['factual'], digest(policy))
+        # Scope/entailment is for the independent reviewer, not a prose word count.
+        for path in (b'`recover_shared_state_from_backup`', b'`AccessFailed`'):
+            with self.subTest(path=path):
+                self.assertIn(path, policy)
+
     def test_exact_public_role_brief_is_an_input_not_a_reconstructed_prompt(self):
         self.freeze()
         brief=self.w/'public-factual-brief.md'
@@ -468,10 +478,10 @@ class FormatComparisonTests(unittest.TestCase):
 
 
 class ReleasedHandoffTests(unittest.TestCase):
-    def test_preparer_archive_previous_manifest_and_registry_receipts_are_checked_before_sealing(self):
+    def prepared(self, **fixture_args):
         fx = preparer.PrepareDevelopmentTests()
         self.addCleanup(fx.doCleanups)
-        root, _, producer, selection, frozen = fx.stable_fixture()
+        root, _, producer, selection, frozen = fx.stable_fixture(**fixture_args)
         fx.publish_fixture_package('paykit-lib')
         fx.publish_fixture_package('paykit-ffi', yanked=True)
         subprocess.run(['git', 'init', '-q', root], check=True)
@@ -487,6 +497,35 @@ class ReleasedHandoffTests(unittest.TestCase):
         def seal():
             return subprocess.run([sys.executable,'-B',CHECKPOINT,'seal-sources','--root',root,'--work',work],
                                   capture_output=True,text=True,timeout=10)
+        return work, folder, seal
+
+    def test_original_seal_binds_both_compare_commits_even_on_process_only_refresh(self):
+        for previous in (preparer.OLD, preparer.NEW):
+            work, folder, seal = self.prepared(previous=previous)
+            compare = folder/'compare.json'
+            original = compare.read_bytes()
+            good = json.loads(original)
+            other = preparer.comparison(previous, 'e' * 40, good['files'])
+            # Same base, different target. Check the original seal, not a later digest mismatch.
+            for fault, bad in [('wrong target', other), ('wrong API URL', {**good, 'url': other['url']}),
+                               ('wrong HTML URL', {**good, 'html_url': other['html_url']}),
+                               ('wrong last commit', {**good, 'commits': other['commits']}),
+                               ('malformed last commit', {**good, 'commits': [None]}),
+                               ('noncanonical URL', {**good, 'url': good['url'] + '?page=1'})]:
+                with self.subTest(previous=previous, fault=fault):
+                    compare.write_text(json.dumps(bad))
+                    result = seal()
+                    self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                    self.assertIn('compare', json.loads(result.stdout)['reason'])
+                    self.assertFalse((work/'source-handoff.json').exists())
+                    self.assertFalse((work/'source-handoff.sha256').exists())
+            compare.write_bytes(original)
+            result = seal()
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertEqual(json.loads(result.stdout)['action'], 'sources_sealed')
+
+    def test_preparer_archive_previous_manifest_and_registry_receipts_are_checked_before_sealing(self):
+        work, folder, seal = self.prepared()
         index = json.loads((folder/'index.json').read_bytes())
         observations = json.loads((folder/'registry-observations.json').read_bytes())
         missing_manifest = [r for r in index['files'] if r['path'] != 'paykit-sdk/Cargo.toml']

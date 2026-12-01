@@ -42,7 +42,7 @@ class ReviewRepairTests(unittest.TestCase):
 
     def binding(self, leaf, value):
         path = self.w / leaf
-        data = json.dumps(value).encode()
+        data = value if isinstance(value, bytes) else json.dumps(value).encode()
         with path.open('xb') as out:
             out.write(data)
         return {'path': str(path), 'sha256': sha256(data).hexdigest()}
@@ -72,7 +72,8 @@ class ReviewRepairTests(unittest.TestCase):
             'python': ['python', '-B', '-m', 'unittest', '-v', 'test_release_source', 'test_check_source',
                        'test_weekly_check', 'test_newcomer_review', 'test_prepare_development', 'test_refresh_page',
                        'test_refresh_development', 'test_refresh_glossary', 'test_refresh_resources',
-                       'test_footer_generation_date', 'test_review_checkpoint', 'test_checkpoint_handoff'],
+                       'test_footer_generation_date', 'test_review_checkpoint', 'test_checkpoint_handoff',
+                       'test_review_repair', 'test_demo_locks'],
             'npm-test': ['npm', 'test'], 'typecheck': ['npm', 'run', 'typecheck'], 'build': ['npm', 'run', 'build'],
             'fingerprint-after-build': ['python', '-B', 'automation/review_repair.py', '--root', str(self.site), '--fingerprint'],
             'capture-' + version: ['python', '-B', 'automation/newcomer_review.py', 'capture', '--version', version,
@@ -108,8 +109,19 @@ class ReviewRepairTests(unittest.TestCase):
         cases += [f'{docs}:334:5 › Coming soon Point of Sale puts the prerequisites link before the checklist in both formats',
                   f'{docs}:372:5 › Coming soon Point of Sale visually indents soft wraps without touching shell command bytes']
         browser = {'candidate': candidate, 'planned': len(cases), 'passed': len(cases), 'identities': cases}
-        for check, key in (('browser-list', 'rawList'), ('browser', 'rawRun')):
-            browser[key] = self.binding(f'{check}-{self.serial}.json', {'fixtureInventory': cases})
+        files = {}
+        for case in cases:
+            location, title = case.split(' › ', 1)
+            file, line, col = location.removeprefix('tests/browser/').split(':')
+            spec = dict(file=file, line=int(line), column=int(col), title=title, ok=True,
+                        tests=[dict(status='expected', expectedStatus='passed', results=[{'status':'passed'}])])
+            files.setdefault(file, []).append(spec)
+        list_out = ('Listing tests:\n' + '\n'.join('  ' + c.removeprefix('tests/browser/') for c in cases)
+                    + f'\nTotal: {len(cases)} tests in {len(files)} files\n').encode()
+        run_out = json.dumps({'suites':[{'title':f, 'specs':s} for f,s in files.items()], 'errors':[],
+                              'stats':dict(expected=len(cases), skipped=0, unexpected=0, flaky=0)}, indent=2).encode()
+        for check, key, body in (('browser-list', 'rawList', list_out), ('browser', 'rawRun', run_out)):
+            browser[key] = self.binding(f'{check}-{self.serial}.out', body)
             by_name[check].update(baseUrl=base, stdout=browser[key]['path'])
         server = {'group': 123, 'port': 34567, 'buildID': 'fixture-build', 'finalBuildID': 'fixture-build',
                   'launcherStartTicks': '500', 'listener': {'host': '127.0.0.1', 'pid': 123, 'startTicks': '500',
@@ -363,8 +375,40 @@ class ReviewRepairTests(unittest.TestCase):
         self.assertIn('early evidence verdict is not bound', self.run_plan(early, admit=True, ok=False)['reason'])
         self.assertEqual(self.reserved(), 0)
 
+    def test_browser_readback_accepts_list_summary_after_json_and_rejects_bad_evidence(self):
+        sys.path.insert(0, str(SCRIPT.parent))
+        try:
+            from browser_readback import reconcile
+        finally:
+            sys.path.pop(0)
+        loc = 'docs.spec.ts:1:2 › prose stays visible'
+        listing = ('Listing tests:\n  ' + loc + '\nTotal: 1 test in 1 file\n').encode()
+        case = {'file': 'docs.spec.ts', 'line': 1, 'column': 2, 'title': 'prose stays visible', 'ok': True,
+                'tests': [{'status': 'expected', 'expectedStatus': 'passed', 'results': [{'status': 'passed'}]}]}
+        report = {'suites': [{'title': 'docs.spec.ts', 'specs': [case]}], 'errors': [],
+                  'stats': {'expected': 1, 'flaky': 0, 'unexpected': 0, 'skipped': 0}}
+        def log(trailer='  1 passed (1.2s)'):
+            return ('Running 1 test using 1 worker\n\n' + json.dumps(report, indent=2) + '\n' + trailer + '\n').encode()
+        for suffix in ('  1 passed (1.2s)', ''):
+            self.assertEqual(reconcile(listing, log(suffix)), ['tests/browser/' + loc])
+        for wrong in ('  2 passed (1.2s)', 'second report', '{}'):
+            with self.assertRaises(ValueError):
+                reconcile(listing, log(wrong))
+        with self.assertRaises(ValueError):
+            reconcile(listing.replace(b'1 test in', b'2 tests in'), log())
+        with self.assertRaises(ValueError):
+            reconcile(listing.replace(b'prose stays visible', b'other'), log())
+        case['tests'][0]['results'][0]['status'] = 'skipped'
+        with self.assertRaises(ValueError):
+            reconcile(listing, log())
+
     def test_early_admission_accepts_a_complete_passing_typed_qa_receipt(self):
         packet = self.reports('early')
+        row = next(r for r in packet['reports'] if r['role'] == 'qa')
+        wrapper = json.loads(Path(row['receipt']['path']).read_bytes())
+        raw = json.loads(Path(wrapper['evidence']['path']).read_bytes())
+        argv = next(r['argv'] for r in raw['rows'] if r['check'] == 'python')
+        self.assertIn('`PYTHONPATH=automation/tests ' + ' '.join(argv) + '`', (SCRIPT.parent / 'WEEKLY.md').read_text())
         result = self.run_plan(packet, admit=True)
         self.assertEqual((result['action'], result['admitted']), ('continue', True))
         self.assertEqual(result['candidate'], packet['candidate'])
@@ -376,10 +420,11 @@ class ReviewRepairTests(unittest.TestCase):
             ('incomplete', 'QA exit records'), ('nonzero', 'QA exit records'), ('boolean-exit', 'QA exit records'),
             ('missing-retry-suite', 'canonical checks'),
             ('missing-handoff-suite', 'canonical checks'),
+            ('missing-repair-suite', 'canonical checks'), ('missing-demo-locks-suite', 'canonical checks'),
             ('stale-build-fingerprint', 'QA candidate fingerprint'), ('wrong-listener', 'QA listener/build'),
             ('different-build', 'QA listener/build'), ('css-mismatch', 'QA listener/build'),
             ('wrong-browser-origin', 'QA browser command'), ('missing-spec', 'QA browser command'),
-            ('wrong-browser-count', 'QA browser inventory'), ('missing-phone-case', 'QA browser case'),
+            ('misreported-case', 'raw browser output'), ('wrong-browser-count', 'QA browser inventory'), ('missing-phone-case', 'QA browser case'),
             ('missing-search-case', 'QA browser search case'),
             ('missing-footer-drawer-case', 'QA browser sidebar footer case'),
             ('wrong-cleanup', 'QA cleanup'), ('missing-visual-capture', 'capture chain'),
@@ -404,6 +449,10 @@ class ReviewRepairTests(unittest.TestCase):
                     checks['python']['argv'].remove('test_review_checkpoint')
                 elif fault == 'missing-handoff-suite':
                     checks['python']['argv'].remove('test_checkpoint_handoff')
+                elif fault == 'missing-repair-suite':
+                    checks['python']['argv'].remove('test_review_repair')
+                elif fault == 'missing-demo-locks-suite':
+                    checks['python']['argv'].remove('test_demo_locks')
                 elif fault in ('nonzero', 'boolean-exit'):
                     checks['build']['exit'] = 1 if fault == 'nonzero' else False
                 elif fault == 'stale-build-fingerprint':
@@ -418,6 +467,8 @@ class ReviewRepairTests(unittest.TestCase):
                     checks['browser']['baseUrl'] = 'http://127.0.0.1:34568'
                 elif fault == 'missing-spec':
                     checks['browser']['argv'].remove('tests/browser/docs-footer.spec.ts')
+                elif fault == 'misreported-case':
+                    raw['browser']['identities'][0] += ' not in raw stdout'
                 elif fault == 'wrong-browser-count':
                     raw['browser']['passed'] -= 1
                 elif fault == 'missing-phone-case':

@@ -24,6 +24,14 @@ RAW = 'https://raw.githubusercontent.com/pubky/paykit-rs'
 PACKAGES = ('paykit-lib', 'paykit-sdk', 'paykit-ffi')
 
 
+def comparison(base, target, files):
+    pair = f'{base}...{target}'
+    return {'url': f'{API}/compare/{pair}', 'html_url': f'https://github.com/pubky/paykit-rs/compare/{pair}',
+            'base_commit': {'sha': base}, 'merge_base_commit': {'sha': base},
+            'status': 'identical' if base == target else 'ahead',
+            'commits': [] if base == target else [{'sha': target}], 'files': files}
+
+
 class Response(io.BytesIO):
     status = 200
     headers = {}
@@ -54,10 +62,10 @@ class PrepareDevelopmentTests(unittest.TestCase):
             self.ref_url: json.dumps({'ref': self.qualified, 'object': {
                 'type': 'tag' if kind == 'tag' else 'commit', 'sha': OBJECT if kind == 'tag' else NEW}}).encode(),
             API + '/git/tags/' + OBJECT: json.dumps({'sha': OBJECT, 'object': {'type': 'commit', 'sha': NEW}}).encode(),
-            self.compare_url: json.dumps({'base_commit': {'sha': OLD}, 'files': [
+            self.compare_url: json.dumps(comparison(OLD, NEW, [
                 {'filename': 'docs/synthetic-change.md', 'status': 'modified'},
                 {'filename': 'vectors/huge.json', 'status': 'modified'},
-                {'filename': 'deleted.rs', 'status': 'removed'}]}).encode(),
+                {'filename': 'deleted.rs', 'status': 'removed'}])).encode(),
         }
         self.files = {p: ('Synthetic public fixture: ' + p + '\n').encode() for p in (
             'README.md', 'CHANGELOG.md', 'skills/paykit/SKILL.md',
@@ -280,6 +288,42 @@ class PrepareDevelopmentTests(unittest.TestCase):
                     self.prepare(module, root, output)
                 self.assertFalse(any(url.startswith(RAW) for url in self.calls))
                 self.assertFalse(output.exists())
+
+    def test_nonforward_comparisons_still_require_target_evidence(self):
+        for status in ('behind', 'diverged'):
+            with self.subTest(status=status):
+                root, output, module = self.fixture()
+                good = json.loads(self.replies[self.compare_url])
+                if status == 'behind':
+                    good.update(status=status, merge_base_commit={'sha': NEW}, commits=[], files=[])
+                    wrong = {**good, 'merge_base_commit': {'sha': OLD}}
+                else:
+                    good.update(status=status, merge_base_commit={'sha': 'd' * 40})
+                    wrong = {**good, 'commits': [{'sha': NEW}, {'sha': OLD}]}
+                self.replies[self.compare_url] = json.dumps(wrong).encode()
+                with self.assertRaisesRegex(ValueError, 'compare'):
+                    self.prepare(module, root, output)
+                self.assertFalse(output.exists())
+                self.replies[self.compare_url] = json.dumps(good).encode()
+                self.prepare(module, root, output)
+                self.assertEqual((output / 'compare.json').read_bytes(), self.replies[self.compare_url])
+
+    def test_identical_compare_needs_matching_identity_and_empty_delta(self):
+        root, output, module = self.fixture()
+        (root / 'content/docs/coming-soon.json').write_text(json.dumps({'version': {'commit': NEW}}))
+        url = API + f'/compare/{NEW}...{NEW}'
+        good = comparison(NEW, NEW, [])
+        for field, wrong in [('url', self.compare_url), ('status', 'behind'), ('commits', [{'sha': NEW}]),
+                             ('merge_base_commit', {'sha': OLD}), ('files', [{'filename': 'README.md', 'status': 'modified'}])]:
+            with self.subTest(field=field):
+                self.replies[url] = json.dumps({**good, field: wrong}).encode()
+                bad_output = output.parent / field
+                with self.assertRaisesRegex(ValueError, 'compare'):
+                    self.prepare(module, root, bad_output)
+                self.assertFalse(bad_output.exists())
+        self.replies[url] = json.dumps(good).encode()
+        self.prepare(module, root, output)
+        self.assertEqual((output / 'compare.json').read_bytes(), self.replies[url])
 
     def test_only_bounded_text_source_files_are_frozen(self):
         for payload in (b'x' * 2_000_001, b'Synthetic binary\x00probe'):
@@ -514,19 +558,19 @@ class PrepareDevelopmentTests(unittest.TestCase):
         _validate_resources(page, document, 'coming-soon', output, index, [{'path': 'README.md'}])
         self.assertIs(index.get('publicOnly'), True)
 
-    def stable_fixture(self):
+    def stable_fixture(self, previous='d' * 40):
         from test_release_source import POLICY, STABLE, release
         root, output, module = self.fixture(ref='v1.2.3')
-        previous = 'd' * 40
         (root / 'docs-generation.json').write_text(json.dumps({'source': POLICY, 'releasedSource': STABLE}))
         document = root / 'content/docs/released.json'
         document.write_text(json.dumps({'version': {'commit': previous}}))
         blueprint = root / 'automation/blueprints'
         (blueprint / 'released.json').write_bytes((blueprint / 'coming-soon.json').read_bytes())
         (blueprint / 'coming-soon.json').write_text('{"evidence":[{"path":"wrong-coming-soon.md"}]}')
-        compare = json.loads(self.replies[self.compare_url]); compare['base_commit']['sha'] = previous
+        files = [] if previous == NEW else json.loads(self.replies[self.compare_url])['files']
+        compare = comparison(previous, NEW, files)
         self.replies[API + f'/compare/{previous}...{NEW}'] = json.dumps(compare).encode()
-        self.replies[f'{RAW}/{previous}/paykit-lib/Cargo.toml'] = self.previous
+        self.replies.setdefault(f'{RAW}/{previous}/paykit-lib/Cargo.toml', self.previous)
         row = release(tag='v1.2.3', prerelease=False)
         frozen = {'sourceSelection': {'repository': 'pubky/paykit-rs', 'kind': 'tag', 'ref': row['tag_name']},
                   'sourcePolicy': STABLE, 'release': {k: v for k, v in row.items() if k != 'draft'},
