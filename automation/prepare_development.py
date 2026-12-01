@@ -32,6 +32,32 @@ def require_source_path(path):
         raise ValueError('Unsafe source path: ' + path)
 
 
+def read_compare(previous, commit, record):
+    def has_sha(row, expected):
+        return isinstance(row, dict) and row.get('sha') == expected
+
+    pair = f'{previous}...{commit}'
+    url = f'{API}/compare/{pair}'
+    compare = record(url, 'compare.json')
+    if not isinstance(compare, dict):
+        raise ValueError('Expected GitHub compare receipt')
+    files, commits, status = compare.get('files'), compare.get('commits'), compare.get('status')
+    if (compare.get('url') != url or compare.get('html_url') != f'https://github.com/pubky/paykit-rs/compare/{pair}'
+            or not has_sha(compare.get('base_commit'), previous) or not isinstance(commits, list)
+            or not isinstance(files, list) or len(files) >= 300):
+        raise ValueError('Wrong compare identity or potentially truncated compare (300-file API limit)')
+    # The unpaginated response ends at the target, except when there are no
+    # target-only commits. In that case the target is itself the merge base.
+    if previous == commit or status == 'behind':
+        matches = (status == ('identical' if previous == commit else 'behind') and not commits and not files
+                   and has_sha(compare.get('merge_base_commit'), commit))
+    else:
+        matches = status in ('ahead', 'diverged') and commits and has_sha(commits[-1], commit)
+    if not matches:
+        raise ValueError('Wrong compare target or inconsistent comparison state')
+    return compare
+
+
 def prepare_development(root, output, commit, selection=None, *, version='coming-soon'):
     root, output = Path(root), Path(output)
     empty_output(output)
@@ -94,9 +120,7 @@ def prepare_development(root, output, commit, selection=None, *, version='coming
         raise ValueError('Source ref moved or did not resolve to the expected commit')
     qualified, object_sha = identity['qualifiedRef'], identity['sourceObject']
 
-    compare = record(API + f'/compare/{previous}...{commit}', 'compare.json')
-    if compare['base_commit']['sha'] != previous or len(compare['files']) >= 300:
-        raise ValueError('Wrong compare base or potentially truncated compare (300-file API limit)')
+    compare = read_compare(previous, commit, record)
     retired = {row['filename'] for row in compare['files'] if row['status'] == 'removed'}
     retired.update(row['previous_filename'] for row in compare['files'] if row['status'] == 'renamed')
     # Only the compare receipt can remove a previous evidence path; a surprise 404 still fails.

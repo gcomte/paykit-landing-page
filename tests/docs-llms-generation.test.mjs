@@ -23,6 +23,7 @@ import * as filesystem from 'node:fs/promises';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { tmpdir } from 'node:os';
+import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { marked } from 'marked';
 import { observations, renderedEntryExport, renderedExport } from './docs-markdown.test.mjs';
@@ -90,6 +91,7 @@ def enrich(pages, phase, commit):
                     sourceLinks=[{'label': 'Synthetic source', 'href': f'https://github.com/pubky/paykit-rs/tree/{commit}'}])
         for section in page['sections']:
             section['title'] = f'Synthetic {phase} {slug} section'
+            section['paragraphs'] = [f'Synthetic {phase} {slug} body paragraph.']
 
 def state(root):
     return {str(p.relative_to(root)): (hashlib.sha256(p.read_bytes()).hexdigest(), p.stat().st_mtime_ns)
@@ -166,15 +168,20 @@ test('real refresh producer bytes automatically feed the same real reader, guide
     assert.equal(sha256(releasedBytes), produced.sha256.released);
     assert.deepEqual(releasedBytes, readFileSync('content/docs/released.json'));
     await filesystem.writeFile(actualPaths.get(path.resolve('content/docs/released.json')), releasedBytes);
-    // Override only readFile for the two known content paths. In particular,
-    // getDocumentation, React.cache, the guide, routes and views remain real.
-    const load = sourceLoader({ 'node:fs/promises': { ...filesystem, async readFile(file, ...args) {
-      const redirected = actualPaths.get(file);
-      if (!redirected) return filesystem.readFile(file, ...args);
-      const value = await filesystem.readFile(redirected, ...args);
-      evidence.reads.push({ file, sha256: sha256(value) });
-      return value;
-    } } });
+    // Only the third-party layout slots are inert. Keep the route, DocsPage,
+    // article, sidebar footer and cache-wrapped reader on the production path.
+    const load = sourceLoader({
+      'fumadocs-ui/layouts/docs': { DocsLayout: ({ sidebar, children }) =>
+        createElement('div', null, sidebar.footer, children) },
+      'fumadocs-ui/layouts/docs/page': { DocsPage: ({ children }) => createElement('article', null, children) },
+      'node:fs/promises': { ...filesystem, async readFile(file, ...args) {
+        const redirected = actualPaths.get(file);
+        if (!redirected) return filesystem.readFile(file, ...args);
+        const value = await filesystem.readFile(redirected, ...args);
+        evidence.reads.push({ file, sha256: sha256(value) });
+        return value;
+      } },
+    });
     const content = load('components/docs/content.ts');
     const reader = content.getDocumentation;
     const guide = load('components/docs/llms.ts').documentationGuide;
@@ -198,7 +205,7 @@ test('real refresh producer bytes automatically feed the same real reader, guide
       assert.equal(content.getDocumentation, reader, 'same loaded real cache-wrapped reader');
       assert.deepEqual(await reader('coming-soon'), document);
       assert.deepEqual(await reader('released'), retained);
-      const params = () => ({ params: Promise.resolve({ version: 'coming-soon', slug: 'overview' }) });
+      const params = (version = 'coming-soon') => ({ params: Promise.resolve({ version, slug: 'overview' }) });
       const request = new Request('https://example.invalid/docs/coming-soon/overview/index.md');
       const bodies = {};
       for (const [name, handler] of Object.entries(handlers)) {
@@ -210,15 +217,24 @@ test('real refresh producer bytes automatically feed the same real reader, guide
       assert.equal(bodies.index, bodies.llms);
       assert.equal(bodies.entryAlias, bodies.entryLegacy);
       assert.equal(bodies.articleAlias, bodies.articleLegacy);
-      const html = renderToStaticMarkup(await renderedEntryExport(load));
-      const articleHtml = renderToStaticMarkup(await renderedExport(load));
-      const [catalogue, entryView, entryMarkdown, articleView, articleMarkdown] = observations([
-        marked.parse(bodies.llms), html, marked.parse(bodies.entryAlias), articleHtml, marked.parse(bodies.articleAlias),
+      const entryExport = renderToStaticMarkup(await renderedEntryExport(load));
+      const articleExport = renderToStaticMarkup(await renderedExport(load));
+      const html = renderToStaticMarkup(await entry.default());
+      const articleHtml = renderToStaticMarkup(await article.default(params()));
+      const releasedHtml = renderToStaticMarkup(await article.default(params('released')));
+      const [catalogue, entryStandalone, entryMarkdown, articleStandalone, articleMarkdown, entryView, articleView, releasedView] = observations([
+        marked.parse(bodies.llms), entryExport, marked.parse(bodies.entryAlias), articleExport, marked.parse(bodies.articleAlias),
+        html, articleHtml, releasedHtml,
       ]);
-      const view = { stage, bodies, html, articleHtml };
-      evidence.views.push(view);
-      assert.deepEqual(entryMarkdown, entryView, `${stage}: default HTML/Markdown parity`);
-      assert.deepEqual(articleMarkdown, articleView, `${stage}: versioned HTML/Markdown parity`);
+      evidence.views.push({ stage, bodies, entryExport, articleExport, html, articleHtml, releasedHtml });
+      assert.deepEqual(entryMarkdown, entryStandalone, `${stage}: default standalone HTML/Markdown parity`);
+      assert.deepEqual(articleMarkdown, articleStandalone, `${stage}: versioned standalone HTML/Markdown parity`);
+      const releasedOverview = retained.pages.find(({ slug }) => slug === 'overview');
+      assert.ok(releasedView.headings.some(([level, text]) => level === 1 && text === releasedOverview.title));
+      assert.ok(releasedView.text.includes(releasedOverview.description));
+      assert.ok(releasedHtml.includes(`dateTime="${retained.lastUpdated}"`));
+      assert.ok(releasedView.links.some(([href, label]) => href === 'https://github.com/pubky/paykit-rs/releases' && label === (retained.version.tag ?? retained.version.ref ?? retained.version.label)));
+      assert.equal(releasedHtml, evidence.views[0].releasedHtml, `${stage}: retained release HTML unchanged`);
       for (const snapshot of [document, retained]) {
         for (const value of [snapshot.version.label, snapshot.version.commit, snapshot.lastUpdated]) {
           assert.ok(catalogue.text.includes(value), `${stage}: guide consumes persisted ${value}`);
@@ -236,10 +252,10 @@ test('real refresh producer bytes automatically feed the same real reader, guide
       const humanDate = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' })
         .format(new Date(`${document.lastUpdated}T00:00:00Z`));
       const covered = document.version.tag ?? document.version.ref ?? document.version.label;
-      for (const output of [entryView, articleView]) {
-        for (const value of [overview.title, overview.description, overview.sections[0].title,
+      for (const [viewName, output] of Object.entries({ entryStandalone, articleStandalone, entryView, articleView })) {
+        for (const value of [overview.title, overview.description, overview.sections[0].title, overview.sections[0].paragraphs[0],
           `Covers Paykit ${covered}`, humanDate]) {
-          assert.ok(output.text.includes(value), `${stage}: technical view consumes ${value}`);
+          assert.ok(output.text.includes(value), `${stage}: ${viewName} consumes ${value}`);
         }
         assert.ok(output.links.some(([href, label]) => href === 'https://github.com/pubky/paykit-rs/releases' && label === covered), `${stage}: technical view links its version to GitHub Releases`);
         for (const link of overview.sourceLinks) {
@@ -249,17 +265,23 @@ test('real refresh producer bytes automatically feed the same real reader, guide
         assert.ok(!output.text.includes(document.version.readiness.notice));
       }
       // React SSR spells the HTML attribute dateTime; HTML names are case-insensitive.
-      for (const output of [html, articleHtml]) {
+      for (const output of [entryExport, articleExport, html, articleHtml]) {
         assert.equal(output.match(/<time\b[^>]*\bdatetime="([^"]+)"/i)?.[1], document.lastUpdated);
+      }
+      // The standalone export deliberately omits the HTML page's own Markdown link.
+      for (const [output, href] of [[entryView, '/docs/markdown'], [articleView, '/docs/coming-soon/overview/markdown']]) {
+        assert.ok(output.links.some(([url, label]) => url === href && label === 'View as Markdown'), `${stage}: real HTML route ${href}`);
       }
       const metadata = await entry.generateMetadata();
       assert.equal(metadata.title, `${overview.title} | Paykit Docs`);
       assert.equal(metadata.description, overview.description);
       if (stage !== 'before') {
         for (const stale of [initial.version.label, initial.version.commit, initial.version.sourceUrl,
-          initial.lastUpdated, initial.pages[0].title, initial.pages[0].description]) {
+          initial.lastUpdated, initial.pages[0].title, initial.pages[0].description, initial.pages[0].sections[0].paragraphs[0]]) {
           assert.ok(!catalogue.text.includes(stale) && !bodies.llms.includes(stale), `${stage}: no stale default guide identity ${stale}`);
-          assert.ok(!entryView.text.includes(stale), `${stage}: no stale technical view identity ${stale}`);
+          for (const output of [entryStandalone, articleStandalone, entryView, articleView]) {
+            assert.ok(!output.text.includes(stale), `${stage}: no stale technical view identity ${stale}`);
+          }
         }
       }
       assert.deepEqual(await filesystem.readFile(actualPaths.get(path.resolve('content/docs/released.json'))), releasedBytes);

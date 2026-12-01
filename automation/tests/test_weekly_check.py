@@ -84,7 +84,8 @@ class WeeklyCheckTests(unittest.TestCase):
 
     def test_checkpoint_workflow_inputs_are_watched_individually(self):
         for name in ('automation/review_checkpoint.py', 'automation/tests/test_review_checkpoint.py',
-                     'automation/REVIEW-CHECKPOINTS.md', 'automation/tests/test_checkpoint_handoff.py'):
+                     'automation/REVIEW-CHECKPOINTS.md', 'automation/tests/test_checkpoint_handoff.py',
+                     'automation/browser_readback.py'):
             with self.subTest(path=name):
                 root, module, manifest = self.fixture()
                 path = root / name
@@ -94,6 +95,12 @@ class WeeklyCheckTests(unittest.TestCase):
                 result = module.check_weekly(root, manifest, resolver=lambda *args: COMMIT)
                 self.assertEqual(result['action'], 'refresh_needed')
                 self.assertEqual(result['processFilesChanged'], [name])
+
+    def test_fresh_author_gets_current_writing_policy_before_generation(self):
+        runbook = (Path(__file__).resolve().parents[1] / 'WEEKLY.md').read_text()
+        handoff = runbook.split('Delegate a fresh PUBLIC AUTHOR', 1)[1].split('\n\n', 1)[0]
+        self.assertIn('attach `automation/skills/writing.md`', handoff)
+        self.assertIn('from this checkout', handoff)
 
     def test_weekly_renderer_uses_sealed_pre_generation_handoff(self):
         runbook = (Path(__file__).resolve().parents[1] / 'WEEKLY.md').read_text()
