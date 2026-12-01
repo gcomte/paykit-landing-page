@@ -50,7 +50,8 @@ test('homepage main and exactly three generated featured links follow selected d
 
 test('version chrome identifies selected tag truthfully and retains the separate stable view', async () => {
   const source = await loadTs('components/docs/source.ts', { 'fumadocs-core/source': fumadocsSource });
-  const article = await loadTs('components/docs/DocumentArticle.tsx', { './content': content, './docs.module.css': {} });
+  const headingRow = await loadTs('components/docs/MarkdownHeadingRow.tsx', { './docs.module.css': {} });
+  const article = await loadTs('components/docs/DocumentArticle.tsx', { './content': content, './docs.module.css': {}, './MarkdownHeadingRow': headingRow });
   const page = await loadTs('components/docs/DocumentationExport.tsx', {
     './content': content, './source': source, './DocumentArticle': article,
   });

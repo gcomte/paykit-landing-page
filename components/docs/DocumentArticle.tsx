@@ -6,6 +6,7 @@ import {
   type DocumentationSection,
   type DocumentationVersion,
 } from "./content";
+import { MarkdownHeadingRow } from "./MarkdownHeadingRow";
 import styles from "./docs.module.css";
 
 function InlineCode({ text }: { text: string }) {
@@ -91,14 +92,17 @@ export interface DocumentArticleProps {
   markdownHref?: string;
 }
 
-export function DocumentHeading({ page, version, markdownHref }: DocumentArticleProps) {
+export function DocumentHeading({ page, version, markdownHref, markdownExport = false }: DocumentArticleProps & { markdownExport?: boolean }) {
+  const href = markdownHref ?? `${documentationPath(version, page.slug)}/markdown`;
   return (
     <div className={styles.articleHeader}>
-      <p className={styles.eyebrow}>{page.group}</p>
+      {markdownExport
+        ? <p className={styles.eyebrow}>{page.group}</p>
+        : <MarkdownHeadingRow group={page.group} href={href} />}
       <h1 id="docs-title">{page.title}</h1>
       <p className={styles.description} data-testid="docs-description"><InlineCode text={page.description} /></p>
       <p className={styles.kind} data-testid="docs-page-kind">{page.kind === "tutorial" ? "Integration tutorial" : page.kind === "reference" ? "Reference" : "Explanation"}</p>
-      <a href={markdownHref ?? `${documentationPath(version, page.slug)}/markdown`} className={styles.markdownAction}>View as Markdown</a>
+      {markdownExport && <a href={href} className={styles.markdownAction}>View as Markdown</a>}
     </div>
   );
 }

@@ -34,6 +34,19 @@
   },
   "requirements": [
     {
+      "id": "docs-responsive-markdown-action",
+      "instructionSource": "Explicit user correction to the Docs heading layout.",
+      "requirement": "On HTML documentation pages, place a single Markdown link at the right of the page eyebrow, above the title. Show View as Markdown when the content column can fit both labels with the heading gap; otherwise show Markdown. Keep the existing destination, keyboard access and Markdown export bytes. Treat this as shared renderer behaviour for the docs entry and both version tracks, not as generated prose or a reason to bump generation dates.",
+      "implementationStatus": "implemented",
+      "enforcedBy": [
+        "components/docs/DocumentArticle.tsx",
+        "components/docs/MarkdownHeadingRow.tsx",
+        "components/docs/docs.module.css",
+        "tests/browser/docs.spec.ts",
+        "automation/WEEKLY.md"
+      ]
+    },
+    {
       "id": "docs-sidebar-footer-placement",
       "instructionSource": "Explicit user presentation follow-up using the Pubky App Specs sidebar as the reference.",
       "reference": "https://pubky.org/pubky-app-specs/",
