@@ -52,6 +52,19 @@ class DemoLockTests(unittest.TestCase):
                 validate.assert_not_called()
                 version.assert_not_called()
 
+    def test_writable_store_ancestor_identified_before_pointer_read_or_execution(self):
+        import stat
+        import demo_locks
+        def metadata(path):
+            mode = 0o775 if path == Path('/root') else 0o755
+            return SimpleNamespace(st_mode=stat.S_IFDIR | mode, st_uid=0)
+        with patch.object(Path, 'lstat', metadata), patch.object(Path, 'read_bytes') as pointer, \
+                patch('demo_locks.subprocess.check_output') as version:
+            with self.assertRaisesRegex(ValueError, r'unprotected_ancestor path=/root mode=0775'):
+                demo_locks.select_installed_toolchain()
+            pointer.assert_not_called()
+            version.assert_not_called()
+
     def test_user_writable_or_empty_toolchain_refused_before_execution(self):
         import tempfile
         import demo_locks

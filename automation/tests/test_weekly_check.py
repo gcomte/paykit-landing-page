@@ -82,6 +82,27 @@ class WeeklyCheckTests(unittest.TestCase):
         self.assertEqual(result['processFilesChanged'], sorted(names))
         self.assertEqual(result['documentationRevision'], self.git(root, 'log', '-1', '--format=%H', '--', 'content/docs/coming-soon.json'))
 
+    def test_checkpoint_workflow_inputs_are_watched_individually(self):
+        for name in ('automation/review_checkpoint.py', 'automation/tests/test_review_checkpoint.py',
+                     'automation/REVIEW-CHECKPOINTS.md', 'automation/tests/test_checkpoint_handoff.py'):
+            with self.subTest(path=name):
+                root, module, manifest = self.fixture()
+                path = root / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text('review retry process change\n')
+                self.git(root, 'add', name); self.git(root, 'commit', '-m', 'change review retry input')
+                result = module.check_weekly(root, manifest, resolver=lambda *args: COMMIT)
+                self.assertEqual(result['action'], 'refresh_needed')
+                self.assertEqual(result['processFilesChanged'], [name])
+
+    def test_weekly_renderer_uses_sealed_pre_generation_handoff(self):
+        runbook = (Path(__file__).resolve().parents[1] / 'WEEKLY.md').read_text()
+        first = runbook.index('python -B automation/prepare_development.py')
+        render = runbook.index('python -B automation/refresh_development.py', first)
+        self.assertIn('automation/review_checkpoint.py seal-sources', runbook[first:render])
+        self.assertIn('SOURCE_ROOT=', runbook[first:render])
+        self.assertIn('--sources "$SOURCE_ROOT/$VERSION"', runbook[render:].splitlines()[0])
+
     def test_committed_shared_app_inputs_require_refresh_without_source_changes(self):
         for name in ['app/layout.tsx', 'app/globals.css']:
             with self.subTest(path=name):

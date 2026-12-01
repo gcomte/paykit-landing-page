@@ -665,6 +665,12 @@
         "automation/tests/test_weekly_check.py"
       ],
       "enforcementScope": "Prospective weekly repair admission and durable generation inputs only; no schedule, review bypass, SDK execution, upstream change or direct generated-prose edit."
+    },
+    {
+      "id": "weekly-resumable-reviews",
+      "requirement": "Keep one weekly coordinator and publish only after its full final review. Persist frozen sources, the generated draft, rendered views and each independent review with its input identity. If a reviewer is interrupted by infrastructure, retry only its unfinished review against the identical inputs. A material rejection requires repair, regeneration and fresh review of changed inputs, not an infrastructure retry. Keep the original deadline, repair allowance and publication authority. Select the protected Rust pair as the real resolver user before source preparation on refresh; report an unsafe toolchain ancestor rather than bypassing it.",
+      "enforcedBy": ["automation/WEEKLY.md", "automation/REVIEW-CHECKPOINTS.md", "automation/review_checkpoint.py", "automation/tests/test_review_checkpoint.py", "automation/tests/test_checkpoint_handoff.py", "automation/review_repair.py", "automation/tests/test_review_repair.py", "automation/demo_locks.py", "automation/tests/test_demo_locks.py", "automation/weekly_check.py", "automation/tests/test_weekly_check.py"],
+      "enforcementScope": "Private weekly stage recovery and refresh preflight; no additional cron schedules, automatic release approval, or changes to generated content."
     }
   ]
 }

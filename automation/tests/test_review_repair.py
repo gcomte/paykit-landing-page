@@ -72,7 +72,7 @@ class ReviewRepairTests(unittest.TestCase):
             'python': ['python', '-B', '-m', 'unittest', '-v', 'test_release_source', 'test_check_source',
                        'test_weekly_check', 'test_newcomer_review', 'test_prepare_development', 'test_refresh_page',
                        'test_refresh_development', 'test_refresh_glossary', 'test_refresh_resources',
-                       'test_footer_generation_date'],
+                       'test_footer_generation_date', 'test_review_checkpoint', 'test_checkpoint_handoff'],
             'npm-test': ['npm', 'test'], 'typecheck': ['npm', 'run', 'typecheck'], 'build': ['npm', 'run', 'build'],
             'fingerprint-after-build': ['python', '-B', 'automation/review_repair.py', '--root', str(self.site), '--fingerprint'],
             'capture-' + version: ['python', '-B', 'automation/newcomer_review.py', 'capture', '--version', version,
@@ -374,6 +374,8 @@ class ReviewRepairTests(unittest.TestCase):
         for fault, reason in (
             ('untyped', 'QA receipt'), ('stale', 'QA receipt'), ('wrong-track', 'QA receipt'),
             ('incomplete', 'QA exit records'), ('nonzero', 'QA exit records'), ('boolean-exit', 'QA exit records'),
+            ('missing-retry-suite', 'canonical checks'),
+            ('missing-handoff-suite', 'canonical checks'),
             ('stale-build-fingerprint', 'QA candidate fingerprint'), ('wrong-listener', 'QA listener/build'),
             ('different-build', 'QA listener/build'), ('css-mismatch', 'QA listener/build'),
             ('wrong-browser-origin', 'QA browser command'), ('missing-spec', 'QA browser command'),
@@ -398,6 +400,10 @@ class ReviewRepairTests(unittest.TestCase):
                     raw['track'] = ['released']
                 elif fault == 'incomplete':
                     raw['rows'].remove(checks['build'])
+                elif fault == 'missing-retry-suite':
+                    checks['python']['argv'].remove('test_review_checkpoint')
+                elif fault == 'missing-handoff-suite':
+                    checks['python']['argv'].remove('test_checkpoint_handoff')
                 elif fault in ('nonzero', 'boolean-exit'):
                     checks['build']['exit'] = 1 if fault == 'nonzero' else False
                 elif fault == 'stale-build-fingerprint':

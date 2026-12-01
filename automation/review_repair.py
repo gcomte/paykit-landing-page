@@ -29,7 +29,8 @@ QA_BASE_CHECKS = ('python', 'npm-test', 'typecheck', 'build', 'fingerprint-after
                   'browser-list', 'browser', 'final-fingerprint')
 QA_PYTHON = {'test_release_source', 'test_check_source', 'test_weekly_check', 'test_newcomer_review',
              'test_prepare_development', 'test_refresh_page', 'test_refresh_development',
-             'test_refresh_glossary', 'test_refresh_resources', 'test_footer_generation_date'}
+             'test_refresh_glossary', 'test_refresh_resources', 'test_footer_generation_date', 'test_review_checkpoint',
+             'test_checkpoint_handoff'}
 QA_BROWSER_SPECS = {f'tests/browser/{name}.spec.ts' for name in (
     'docs', 'docs-footer', 'docs-glossary', 'docs-homepage-markdown', 'docs-llms', 'docs-resources', 'docs-search', 'landing-docs')}
 QA_BROWSER_ID = re.compile(r'([^:]+):[1-9][0-9]*:[1-9][0-9]* › (\S.*)')
