@@ -66,6 +66,51 @@ test("docs uses one native Fumadocs layout and one reading landmark", async ({ p
   await expect(sidebar(page).locator('a[aria-current="page"]')).toHaveAttribute("href", "/docs");
 });
 
+for (const [route, track, slug] of [
+  ["/docs", "coming-soon", "overview"],
+  ["/docs/coming-soon/wallets", "coming-soon", "wallets"],
+  ["/docs/released/overview", "released", "overview"],
+] as const) {
+  test(`${route} keeps the Markdown link beside the eyebrow and shortens it only when needed`, async ({ page }) => {
+    const { group } = (await readDocumentation(track)).pages.find((entry) => entry.slug === slug)!;
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(route);
+    await page.evaluate(() => document.fonts.ready.then(() => undefined));
+    const article = page.getByRole("article");
+    const title = article.getByRole("heading", { level: 1 });
+    const eyebrow = article.getByText(group, { exact: true });
+    const href = `${route}/markdown`;
+    const action = article.locator(`a[href="${href}"]`);
+    await expect(action).toHaveCount(1);
+
+    async function expectRow(label: string) {
+      await expect(action).toHaveAccessibleName(label);
+      await expect(action).toHaveText(label);
+      const [left, right, heading] = await Promise.all([eyebrow.boundingBox(), action.boundingBox(), title.boundingBox()]);
+      expect(left).not.toBeNull();
+      expect(right).not.toBeNull();
+      expect(heading).not.toBeNull();
+      expect(Math.abs(left!.y + left!.height / 2 - (right!.y + right!.height / 2))).toBeLessThan(1);
+      expect(right!.x - (left!.x + left!.width)).toBeGreaterThanOrEqual(15);
+      expect(Math.abs(right!.x + right!.width - (heading!.x + heading!.width))).toBeLessThan(1);
+      expect(right!.y + right!.height).toBeLessThanOrEqual(heading!.y);
+    }
+
+    await expectRow("View as Markdown");
+    // Constrain the actual article header without changing the viewport breakpoint.
+    const header = title.locator("..");
+    await header.evaluate((element) => { element.style.width = "210px"; });
+    await expectRow("Markdown");
+    await header.evaluate((element) => { element.style.removeProperty("width"); });
+    await expectRow("View as Markdown");
+    await page.setViewportSize({ width: 260, height: 720 });
+    await expectRow("Markdown");
+    const markdown = await page.request.get(href);
+    expect(markdown.ok()).toBe(true);
+    expect(markdown.headers()["content-type"]).toContain("text/markdown");
+  });
+}
+
 test("docs entry serves the selected-source overview", async ({ request }) => {
   const response = await request.get("/docs");
   expect(response.status(), "the documentation entry point must exist").toBe(200);
@@ -235,6 +280,8 @@ for (const slug of slugs) {
 }
 
 test("all rendered docs links and anchors resolve; unknown routes are genuine 404s", async ({ page, request }) => {
+  // This inventory traverses both snapshots and opens linked fragment pages.
+  test.setTimeout(90_000);
   const internalTargets = new Set<string>();
   for (const version of versions) {
     for (const slug of slugs) {
@@ -331,7 +378,7 @@ test("docs skip link, page navigation, next steps and code scrolling work with a
     await page.keyboard.press("ArrowRight");
     await expect.poll(() => code.evaluate((node) => node.scrollLeft)).toBeGreaterThan(0);
   }
-  const current = page.getByRole("link", { name: "View as Markdown", exact: true });
+  const current = page.getByRole("link", { name: /^(View as )?Markdown$/ });
   await current.focus();
   expect(await current.evaluate((node) => getComputedStyle(node).outlineStyle)).not.toBe("none");
 });
@@ -573,7 +620,7 @@ test("delivered Markdown preserves the native article's headings, anchors, techn
     const response = await request.get(`${route}/index.md`);
     expect(response.status()).toBe(200);
     const markdown = marked.parse(await response.text(), { async: false });
-    const { web, plain, webCoverage, exportCoverage } = await page.evaluate((body) => {
+    const { web, plain, webCoverage, exportCoverage, webAction, exportAction } = await page.evaluate((body) => {
       const docs = document.querySelector("main article")!.cloneNode(true) as HTMLElement;
       docs.querySelectorAll('[aria-hidden="true"]').forEach((node) => node.remove());
       const parsed = new DOMParser().parseFromString(body, "text/html");
@@ -610,10 +657,18 @@ test("delivered Markdown preserves the native article's headings, anchors, techn
         if ((action.compareDocumentPosition(link) & Node.DOCUMENT_POSITION_FOLLOWING)
           && (link.compareDocumentPosition(firstSection) & Node.DOCUMENT_POSITION_FOLLOWING)) link.remove();
       }
-      return { web: inventory(docs, articleStart), plain: inventory(parsed, plainStart, start), webCoverage, exportCoverage: legacyCount };
+      // The action now precedes the H1 in HTML only. Compare its destination
+      // separately from the article's technical links.
+      const webAction = [...docs.querySelectorAll("a")].filter((link) =>
+        /^(View as )?Markdown$/.test(link.textContent!)).map((link) => link.getAttribute("href"));
+      const exportAction = action.getAttribute("href");
+      action.remove();
+      return { web: inventory(docs, articleStart), plain: inventory(parsed, plainStart, start), webCoverage, exportCoverage: legacyCount, webAction, exportAction };
     }, markdown);
     expect(webCoverage, route).toBe(0);
     expect(exportCoverage, route).toBe(1);
+    expect(webAction, route).toEqual([`${route}/markdown`]);
+    expect(exportAction, route).toBe(`${route}/markdown`);
     expect(web, route).toEqual(plain);
   }
 });

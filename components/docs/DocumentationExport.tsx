@@ -46,7 +46,7 @@ export default function DocumentationExport(props: DocumentArticleProps) {
         </aside>
         <main id="docs-content">
           <article>
-            <DocumentHeading {...props} />
+            <DocumentHeading {...props} markdownExport />
             {outline.length > 0 && (
               <nav aria-label="On this page">
                 <span>On this page</span>

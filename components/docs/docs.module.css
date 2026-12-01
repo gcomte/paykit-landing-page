@@ -160,11 +160,22 @@
 
 
 
+.headingRow {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
 .eyebrow {
   color: #ffad8f;
   font-size: 13px;
   font-weight: 500;
   letter-spacing: 0.02em;
+}
+
+.headingRow .eyebrow {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .articleHeader h1 {
@@ -193,18 +204,32 @@
   font-size: 12px;
 }
 
+.markdownSlot {
+  position: relative;
+  display: flex;
+  justify-content: flex-end;
+  flex: 1 0 0;
+  min-width: min-content;
+  font-size: 14px;
+}
+
+.markdownMeasure {
+  position: absolute;
+  inset-inline-end: 0;
+  visibility: hidden;
+  white-space: nowrap;
+}
+
 .markdownAction {
   display: flex;
   align-items: center;
   min-height: 44px;
   width: fit-content;
   max-width: 100%;
-  margin-top: 12px;
   color: #ffad8f;
-  font-size: 14px;
+  text-align: right;
   text-decoration: underline;
   text-underline-offset: 4px;
-  overflow-wrap: anywhere;
 }
 
 .section {
