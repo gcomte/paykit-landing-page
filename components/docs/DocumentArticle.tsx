@@ -35,13 +35,13 @@ function SectionLinks({ links }: { links: NonNullable<DocumentationSection["link
   );
 }
 
-function Section({ section, version, slug }: { section: DocumentationSection; version: DocumentationVersion; slug: string }) {
+function Section({ section, version, slug, markdownExport }: { section: DocumentationSection; version: DocumentationVersion; slug: string; markdownExport: boolean }) {
   const selectedPOS = version === "coming-soon" && slug === "point-of-sale";
   const prerequisiteHref = selectedPOS && section.id === "integrate" ? documentationPath(version, "boundaries") : undefined;
   const links = section.links ?? [];
   return (
-    <section id={section.id} className={styles.section} aria-labelledby={`${section.id}-title`}>
-      <h2 id={`${section.id}-title`}>{section.title}</h2>
+    <section id={section.id} className={styles.section} aria-labelledby={markdownExport ? undefined : `${section.id}-title`}>
+      <h2 id={markdownExport ? undefined : `${section.id}-title`}>{section.title}</h2>
       {section.paragraphs?.map((paragraph, index) => <p key={index}><InlineCode text={paragraph} /></p>)}
       <SectionLinks links={links.filter((link) => link.href === prerequisiteHref)} />
       {section.list && (
@@ -55,7 +55,7 @@ function Section({ section, version, slug }: { section: DocumentationSection; ve
           selectedPOS && section.id === "run" && block.language === "bash" && styles.shellContinuation,
           section.id === "expected" && block.language === "text" && styles.wrapOutput,
         ].filter(Boolean).join(" ")}>
-          <figcaption id={`${section.id}-code-${index}`} className={styles.codeCaption}>
+          <figcaption id={markdownExport ? undefined : `${section.id}-code-${index}`} className={styles.codeCaption}>
             <span>{block.language}</span>
             {block.caption && <span>{block.caption}</span>}
           </figcaption>
@@ -96,13 +96,10 @@ export function DocumentHeading({ page, version, markdownHref, markdownExport = 
   const href = markdownHref ?? `${documentationPath(version, page.slug)}/markdown`;
   return (
     <div className={styles.articleHeader}>
-      {markdownExport
-        ? <p className={styles.eyebrow}>{page.group}</p>
-        : <MarkdownHeadingRow group={page.group} href={href} />}
-      <h1 id="docs-title">{page.title}</h1>
+      {!markdownExport && <MarkdownHeadingRow group={page.group} href={href} />}
+      <h1 id={markdownExport ? undefined : "docs-title"}>{page.title}</h1>
       <p className={styles.description} data-testid="docs-description"><InlineCode text={page.description} /></p>
-      <p className={styles.kind} data-testid="docs-page-kind">{page.kind === "tutorial" ? "Integration tutorial" : page.kind === "reference" ? "Reference" : "Explanation"}</p>
-      {markdownExport && <a href={href} className={styles.markdownAction}>View as Markdown</a>}
+      {!markdownExport && <p className={styles.kind} data-testid="docs-page-kind">{page.kind === "tutorial" ? "Integration tutorial" : page.kind === "reference" ? "Reference" : "Explanation"}</p>}
     </div>
   );
 }
@@ -113,10 +110,10 @@ export function documentOutline(page: DocumentationPage) {
     : [];
 }
 
-export function DocumentSections({ page, version }: DocumentArticleProps) {
+export function DocumentSections({ page, version, markdownExport = false }: DocumentArticleProps & { markdownExport?: boolean }) {
   return (
     <div>
-      {page.sections.map((section) => <Section key={section.id} section={section} version={version} slug={page.slug} />)}
+      {page.sections.map((section) => <Section key={section.id} section={section} version={version} slug={page.slug} markdownExport={markdownExport} />)}
     </div>
   );
 }
@@ -139,7 +136,7 @@ export function DocumentCoverage({ documentation, separateDate = false }: {
   );
 }
 
-export function DocumentEnd({ documentation, page, version, footerLead }: DocumentArticleProps & { footerLead?: ReactNode }) {
+export function DocumentEnd({ documentation, page, version, footerLead, markdownExport = false }: DocumentArticleProps & { footerLead?: ReactNode; markdownExport?: boolean }) {
   const pageIndex = documentation.pages.findIndex((entry) => entry.slug === page.slug);
   const previous = documentation.pages[pageIndex - 1];
   const next = documentation.pages[pageIndex + 1];
@@ -147,10 +144,13 @@ export function DocumentEnd({ documentation, page, version, footerLead }: Docume
     <>
       <nav aria-label="Next steps" className={styles.nextSteps}>
         <h2>Next steps</h2>
-        <div>
+        {markdownExport ? <ul>
+          {previous && <li><a href={documentationPath(version, previous.slug)}>Previous: {previous.title}</a></li>}
+          {next && <li><a href={documentationPath(version, next.slug)}>Continue reading: {next.title}</a></li>}
+        </ul> : <div>
           {previous && <a href={documentationPath(version, previous.slug)}><span>Previous</span><strong>{previous.title}</strong><Arrow /></a>}
           {next && <a href={documentationPath(version, next.slug)}><span>Continue reading</span><strong>{next.title}</strong><Arrow /></a>}
-        </div>
+        </div>}
       </nav>
       <footer className={styles.sources}>
         {footerLead}
@@ -159,7 +159,7 @@ export function DocumentEnd({ documentation, page, version, footerLead }: Docume
           <p>The upstream material behind this page.</p>
           <ul>{page.sourceLinks.map((link) => <li key={link.href}><ExternalLink href={link.href}>{link.label}</ExternalLink></li>)}</ul>
         </nav>
-        <a href="#docs-content" className={styles.backToTop}>Back to top <span aria-hidden="true">↑</span></a>
+        {!markdownExport && <a href="#docs-content" className={styles.backToTop}>Back to top <span aria-hidden="true">↑</span></a>}
         <a href="/llms.txt" className={styles.backToTop}>llms.txt</a>
       </footer>
     </>

@@ -34,6 +34,14 @@
   },
   "requirements": [
     {
+      "id": "standalone-docs-markdown",
+      "supersedes": "The docs-responsive-markdown-action instruction to preserve the old Markdown export bytes only; the HTML heading requirement remains in force.",
+      "instructionSource": "Explicit user approval to clean up and retain the standalone docs Markdown export.",
+      "requirement": "Keep the raw /markdown and /index.md routes, but start the Docs export with the article title and summary. Omit HTML-only site navigation, the self-link and redundant UI anchors. Keep section anchors and the optional outline, exact technical content and code, meaningful diagram alternatives, sources and persisted version/date. Separate lists only where Markdown would otherwise merge them. Apply this through the shared export, not generated prose.",
+      "implementationStatus": "implemented",
+      "enforcedBy": ["components/docs/DocumentationExport.tsx", "components/docs/markdown.ts", "tests/docs-markdown.test.mjs", "tests/browser/docs.spec.ts", "automation/WEEKLY.md"]
+    },
+    {
       "id": "docs-responsive-markdown-action",
       "instructionSource": "Explicit user correction to the Docs heading layout.",
       "requirement": "On HTML documentation pages, place a single Markdown link at the right of the page eyebrow, above the title. Show View as Markdown when the content column can fit both labels with the heading gap; otherwise show Markdown. Keep the existing destination, keyboard access and Markdown export bytes. Treat this as shared renderer behaviour for the docs entry and both version tracks, not as generated prose or a reason to bump generation dates.",

@@ -146,7 +146,7 @@ test('all seventeen Markdown endpoints preserve footer metadata and complete ine
     const markdown = await response.text();
     const { version } = documents[row.version];
     const footerLine = `Covers Paykit [${version.tag}](<https://github.com/pubky/paykit-rs/releases>) · Last updated: ${humanDates[row.version]}`;
-    assert.ok(markdown.includes(`\n\n\n\n${footerLine}\n\n\n\n\n\n## Source references\n\n`), row.route);
+    assert.ok(markdown.includes(`\n\n${footerLine}\n\n## Source references\n\n`), row.route);
     assert.doesNotMatch(markdown, /powered by pubky\.org|powered by \[/, row.route);
     const alias = row.route === '/docs'
       ? await load('app/docs/index.md/route.ts').GET()

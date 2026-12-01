@@ -451,7 +451,7 @@ test("Coming soon Point of Sale puts the prerequisites link before the checklist
   const firstStepText = await firstStep.textContent();
   const actual = await page.evaluate(({ html, destination, firstStepText }) => {
     const doc = new DOMParser().parseFromString(html, "text/html");
-    const anchor = doc.getElementById("integrate-title");
+    const anchor = doc.getElementById("integrate");
     const heading = (anchor?.closest("p") ?? anchor)?.nextElementSibling;
     if (!heading?.matches("h2")) return { linkCount: 0, ordered: false };
     const blocks: Element[] = [];
@@ -548,7 +548,7 @@ test("Coming soon Point of Sale visually indents soft wraps without touching she
   const html = marked.parse(await response.text(), { async: false });
   const decoded = await page.evaluate((value) => {
     const doc = new DOMParser().parseFromString(value, "text/html");
-    const anchor = doc.getElementById("run-title");
+    const anchor = doc.getElementById("run");
     const heading = (anchor?.closest("p") ?? anchor)?.nextElementSibling;
     if (!heading?.matches("h2")) return [];
     const code: (string | null)[] = [];
@@ -619,23 +619,23 @@ test("delivered Markdown preserves the native article's headings, anchors, techn
     await page.goto(route);
     const response = await request.get(`${route}/index.md`);
     expect(response.status()).toBe(200);
-    const markdown = marked.parse(await response.text(), { async: false });
-    const { web, plain, webCoverage, exportCoverage, webAction, exportAction } = await page.evaluate((body) => {
+    const raw = await response.text();
+    expect(raw, route).toMatch(/^# .+\n\n\S/);
+    expect(raw, route).not.toMatch(/Skip to documentation|Back to Paykit|View as Markdown/);
+    const markdown = marked.parse(raw, { async: false });
+    const { web, plain, webCoverage, exportCoverage, webAction, exportAction, outlineMatches } = await page.evaluate((body) => {
       const docs = document.querySelector("main article")!.cloneNode(true) as HTMLElement;
       docs.querySelectorAll('[aria-hidden="true"]').forEach((node) => node.remove());
       const parsed = new DOMParser().parseFromString(body, "text/html");
-      const start = parsed.getElementById("docs-content")!;
-      // Markdown keeps its established flat navigation and outline; the web
-      // layout now owns its separate native (responsive) navigation and TOC.
       const articleStart = docs.querySelector("h1")!;
       const plainStart = parsed.querySelector("h1")!;
-      const inventory = (root: ParentNode, first: Element, idBoundary?: Element) => {
+      const inventory = (root: ParentNode, first: Element, isWeb = false) => {
         const nodes = (selector: string, boundary?: Element) => [...root.querySelectorAll(selector)].filter((node) =>
           !boundary || node === boundary || !!(boundary.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING));
         const text = (node: Element) => node.textContent!.replace(/\s+/g, " ").trim();
         return {
           headings: nodes("h1,h2,h3,h4,h5,h6", first).map((el) => [el.tagName, text(el)]),
-          ids: nodes("[id]", idBoundary).map((el) => el.id).sort(),
+          ids: nodes(isWeb ? "section[id]" : "a[id]").map((el) => el.id).sort(),
           links: nodes("a[href]", first).map((el) => [el.getAttribute("href"), text(el)]),
           code: nodes("code", first).map((el) => el.textContent),
           images: nodes("img", first).map((el) => [el.getAttribute("src"), el.getAttribute("alt")]),
@@ -649,26 +649,27 @@ test("delivered Markdown preserves the native article's headings, anchors, techn
       const exportCoverage = coverage(parsed);
       const legacyCount = exportCoverage.length;
       exportCoverage.forEach((p) => p.remove());
-      // Also remove the Markdown-only TOC list between the header action and
-      // first real section anchor. Retain all other article links/fragments.
-      const action = [...parsed.querySelectorAll("a")].find((a) => a.textContent === "View as Markdown")!;
+      // Check the export outline against real section IDs, then compare the
+      // article links separately from these Markdown-only outline links.
       const firstSection = parsed.getElementById(docs.querySelector("section")!.id)!;
-      for (const link of [...parsed.querySelectorAll("a[href^='#']")]) {
-        if ((action.compareDocumentPosition(link) & Node.DOCUMENT_POSITION_FOLLOWING)
-          && (link.compareDocumentPosition(firstSection) & Node.DOCUMENT_POSITION_FOLLOWING)) link.remove();
-      }
-      // The action now precedes the H1 in HTML only. Compare its destination
-      // separately from the article's technical links.
+      const sections = [...docs.querySelectorAll("section[id]")].map((section) => `#${section.id}`);
+      const outline = [...parsed.querySelectorAll("a[href^='#']")].filter((link) =>
+        !!(link.compareDocumentPosition(firstSection) & Node.DOCUMENT_POSITION_FOLLOWING));
+      const anchors = outline.map((link) => link.getAttribute("href"));
+      outline.forEach((link) => link.remove());
       const webAction = [...docs.querySelectorAll("a")].filter((link) =>
         /^(View as )?Markdown$/.test(link.textContent!)).map((link) => link.getAttribute("href"));
-      const exportAction = action.getAttribute("href");
-      action.remove();
-      return { web: inventory(docs, articleStart), plain: inventory(parsed, plainStart, start), webCoverage, exportCoverage: legacyCount, webAction, exportAction };
+      docs.querySelector('a[href="#docs-content"]')?.remove();
+      docs.querySelectorAll('nav[aria-label="Next steps"] a span').forEach((label) => label.append(": "));
+      const exportAction = [...parsed.querySelectorAll("a[href]")].filter((link) => webAction.includes(link.getAttribute("href"))).length;
+      return { web: inventory(docs, articleStart, true), plain: inventory(parsed, plainStart), webCoverage, exportCoverage: legacyCount, webAction, exportAction,
+        outlineMatches: JSON.stringify(anchors) === JSON.stringify(sections.length > 1 ? sections : []) };
     }, markdown);
     expect(webCoverage, route).toBe(0);
     expect(exportCoverage, route).toBe(1);
     expect(webAction, route).toEqual([`${route}/markdown`]);
-    expect(exportAction, route).toBe(`${route}/markdown`);
+    expect(exportAction, route).toBe(0);
+    expect(outlineMatches, route).toBe(true);
     expect(web, route).toEqual(plain);
   }
 });

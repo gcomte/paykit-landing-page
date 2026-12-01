@@ -23,17 +23,41 @@ function code(value: string, block: boolean, language = ""): string {
   }
   // A fenced block invents a final LF for a source without one. Keep that exact
   // boundary in a code-only HTML block instead; never trim or rewrite code.
-  if (!value.endsWith("\n") || value.endsWith("\n\n") || value.includes("\r")) return `\n\n<pre><code>${html(value).replace(/\r/g, "&#13;")}</code></pre>\n\n`;
+  if (!value.endsWith("\n") || value.endsWith("\n\n") || value.includes("\r")) return `<pre><code>${html(value).replace(/\r/g, "&#13;")}</code></pre>`;
   const runs = value.match(/`+/g) ?? [];
   const fence = "`".repeat(Math.max(3, ...runs.map((run) => run.length + 1)));
-  return `\n\n${fence}${language}\n${value}${fence}\n\n`;
+  return `${fence}${language}\n${value}${fence}`;
 }
 
 export function documentationMarkdown(node: ReactNode): string {
-  function view(node: ReactNode): string {
-    if (node == null || typeof node === "boolean") return "";
-    if (typeof node === "string" || typeof node === "number") return prose(String(node));
-    if (Array.isArray(node)) return node.map(view).join("");
+  type Piece = { kind: "inline" | "block" | "list" | "boundary"; text: string };
+  const piece = (kind: Piece["kind"], text = ""): Piece => ({ kind, text });
+  function blocks(pieces: Piece[]): string {
+    const result: string[] = [];
+    let inline = "";
+    let previousList = false;
+    function flush() {
+      if (inline.trim()) {
+        result.push(inline.trim());
+        previousList = false;
+      }
+      inline = "";
+    }
+    for (const { kind, text } of pieces) {
+      if (kind === "inline") { inline += text; continue; }
+      flush();
+      if (!text) continue;
+      if (kind === "list" && previousList) result.push("<!-- list boundary -->");
+      result.push(text);
+      previousList = kind === "list";
+    }
+    flush();
+    return result.join("\n\n");
+  }
+  function view(node: ReactNode): Piece[] {
+    if (node == null || typeof node === "boolean") return [];
+    if (typeof node === "string" || typeof node === "number") return [piece("inline", prose(String(node)))];
+    if (Array.isArray(node)) return node.flatMap(view);
     if (!isValidElement<Record<string, unknown> & { children?: ReactNode }>(node)) throw new Error("Unsupported documentation node.");
     if (typeof node.type === "function") {
       const props = node.props;
@@ -43,23 +67,25 @@ export function documentationMarkdown(node: ReactNode): string {
     if (typeof node.type !== "string") throw new Error("Unsupported documentation component.");
     const tag = node.type;
     const p = node.props;
-    if (p["aria-hidden"] === true || p["aria-hidden"] === "true" || p.hidden === true) return "";
-    const anchor = typeof p.id === "string" ? `\n\n<a id="${html(p.id)}"></a>\n\n` : "";
-    if (tag === "pre") return anchor + code(literal(p.children), true, String(p["aria-label"] ?? "").split(" code")[0]);
-    if (tag === "code") return anchor + code(literal(p.children), false);
-    if (tag === "img") return anchor + `\n\n![${prose(String(p.alt ?? ""))}](${destination(String(p.src))})\n\n`;
-    const inner = view(p.children);
-    if (tag === "a") return anchor + `[${inner}](${destination(String(p.href))})`;
-    if (/^h[1-6]$/.test(tag)) return anchor + `\n\n${"#".repeat(Number(tag[1]))} ${inner}\n\n`;
-    if (tag === "span" || tag === "time") return anchor + inner;
-    if (tag === "strong") return anchor + `**${inner}**`;
-    if (tag === "p" || containers.has(tag)) return anchor + `\n\n${inner}\n\n`;
-    if (tag === "ul") return anchor + `\n\n<!-- list boundary -->\n\n${inner}\n\n<!-- list boundary -->\n\n`;
-    if (tag === "li") return anchor + `- ${inner.trim().replace(/\n/g, "\n  ")}\n`;
+    if (p["aria-hidden"] === true || p["aria-hidden"] === "true" || p.hidden === true) return [];
+    const anchor = typeof p.id === "string" ? [piece("block", `<a id="${html(p.id)}"></a>`)] : [];
+    if (tag === "pre") return [...anchor, piece("block", code(literal(p.children), true, String(p["aria-label"] ?? "").split(" code")[0]))];
+    if (tag === "code") return [...anchor, piece("inline", code(literal(p.children), false))];
+    if (tag === "img") return [...anchor, piece("block", `![${prose(String(p.alt ?? ""))}](${destination(String(p.src))})`)];
+    const children = view(p.children);
+    const inline = () => children.map(({ text }) => text).join("");
+    if (tag === "a") return [...anchor, piece("inline", `[${inline().trim()}](${destination(String(p.href))})`)];
+    if (/^h[1-6]$/.test(tag)) return [...anchor, piece("block", `${"#".repeat(Number(tag[1]))} ${inline()}`)];
+    if (tag === "span" || tag === "time") return [...anchor, ...children];
+    if (tag === "strong") return [...anchor, piece("inline", `**${inline()}**`)];
+    if (tag === "p" || containers.has(tag)) return [...anchor, piece("boundary"), ...children, piece("boundary")];
+    if (tag === "ul") return [...anchor, piece("list", children.map(({ text }) => text).join("\n"))];
+    if (tag === "li") return [...anchor, piece("block", `- ${blocks(children).replace(/\n/g, "\n  ")}`)];
     throw new Error(`Unsupported published documentation element: ${tag}`);
   }
-  // Do not normalize the assembled stream: doing so would mutate exact code.
-  return view(node);
+  // Insert whitespace between blocks, never within literal code blocks.
+  const body = blocks(view(node));
+  return body ? `${body}\n` : "";
 }
 
 export function markdownResponse(node: ReactNode) {
