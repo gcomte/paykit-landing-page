@@ -75,15 +75,13 @@ function glossaryFixture() {
   } }) };
 }
 
-test('generated glossary uses the Reference navigation and page kind through the real versioned route', async () => {
+test('generated glossary keeps its title and provenance in the standalone versioned export', async () => {
   const { load, documents } = glossaryFixture();
   for (const version of ['released', 'coming-soon']) {
     const params = Promise.resolve({ version, slug: 'glossary' });
     const tree = load('components/docs/DocumentationExport.tsx').default(await load('components/docs/document.ts').resolvePage(params));
     const html = renderToStaticMarkup(tree);
-    assert.match(html, /<h2>Reference<\/h2>[\s\S]*?aria-current="page">Synthetic glossary<\/a>/);
-    assert.match(html, /data-testid="docs-page-kind">Reference<\/p>/);
-    assert.ok(html.includes(`href="/docs/${version}/glossary"`));
+    assert.match(html, /^<article><div><h1>Synthetic glossary<\/h1>/);
     assert.ok(!html.includes('aria-label="Documentation version"'));
     assert.ok(html.includes(documents[version].version.commit));
     assert.ok(html.includes(`Covers Paykit <a href="https://github.com/pubky/paykit-rs/releases">${documents[version].version.tag}</a>`));
@@ -96,7 +94,7 @@ test('generated glossary uses the Reference navigation and page kind through the
     }
     for (const term of ['alpha', 'beta']) {
       assert.ok(html.includes(`href="#${term}"`));
-      assert.ok(html.includes(`<h2 id="${term}-title">`));
+      assert.ok(!html.includes(`id="${term}-title"`), 'the section anchor is sufficient');
       assert.ok(html.includes(`<section id="${term}"`));
     }
     const response = await load('app/docs/[version]/[slug]/markdown/route.ts').GET(new Request('https://example.invalid'), { params });

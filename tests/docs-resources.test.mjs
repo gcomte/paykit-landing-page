@@ -48,7 +48,7 @@ function syntheticResources() {
   } }) };
 }
 
-test('synthetic Resources uses real route navigation TOC versioned Markdown llms and persisted footer', async () => {
+test('synthetic Resources uses the real standalone Markdown, llms and persisted footer', async () => {
   const { load, documents } = syntheticResources();
   const before = structuredClone(documents);
   const index = observations([marked.parse(await (await load('app/llms.txt/route.ts').GET()).text())])[0];
@@ -56,8 +56,7 @@ test('synthetic Resources uses real route navigation TOC versioned Markdown llms
     const document = documents[version];
     const page = document.pages.find(({ slug }) => slug === 'resources');
     const html = renderToStaticMarkup(await renderedExport(load, version, 'resources'));
-    assert.match(html, /<h2>Reference<\/h2>[\s\S]*?aria-current="page">Resources<\/a>/);
-    assert.match(html, /data-testid="docs-page-kind">Reference<\/p>/);
+    assert.match(html, /^<article><div><h1>Resources<\/h1>/);
     assert.ok(html.includes(document.version.commit));
     assert.ok(!html.includes(document.version.readiness.notice));
     assert.doesNotMatch(html, /docs-version-marker|aria-label="Documentation source"|Source commit|View exact source/);
@@ -67,10 +66,9 @@ test('synthetic Resources uses real route navigation TOC versioned Markdown llms
     }
     assert.ok(html.includes(`Covers Paykit <a href="https://github.com/pubky/paykit-rs/releases">${document.version.tag}</a>`));
     assert.ok(html.includes(`dateTime="${document.lastUpdated}"`));
-    assert.ok(html.includes(`href="/docs/${version}/resources"`));
     assert.ok(!html.includes('aria-label="Documentation version"'));
     const route = `/docs/${version}/resources`;
-    assert.ok(html.includes(`href="${route}/markdown"`));
+    assert.ok(!html.includes(`href="${route}/markdown"`));
     assert.ok(index.links.some(([href, title]) => href === `${route}/index.md` && title === 'Resources'));
     const response = await load('app/docs/[version]/[slug]/markdown/route.ts').GET(new Request(`https://example.invalid${route}/markdown`), {
       params: Promise.resolve({ version, slug: 'resources' }),
@@ -82,7 +80,7 @@ test('synthetic Resources uses real route navigation TOC versioned Markdown llms
     for (const section of page.sections) {
       assert.ok(html.includes(`href="#${section.id}"`));
       assert.ok(html.includes(`<section id="${section.id}"`));
-      assert.ok(html.includes(`<h2 id="${section.id}-title">${section.title}</h2>`));
+      assert.ok(html.includes(`<h2>${section.title}</h2>`));
       assert.ok(markdown.includes(`<a id="${section.id}"></a>`));
       for (const link of section.links) assert.ok(actual.links.some(([href]) => href === link.href));
     }
@@ -153,7 +151,7 @@ test('both real generated Resources pages have commit-matched evidence and pinne
     assert.ok(html.includes(`Covers Paykit <a href="https://github.com/pubky/paykit-rs/releases">${document.version.tag ?? document.version.ref ?? document.version.label}</a>`));
     assert.ok(html.includes(`dateTime="${document.lastUpdated}"`));
     assert.ok(html.includes(document.version.commit));
-    assert.ok(html.includes(`href="/docs/${version}/resources/markdown"`));
+    assert.ok(!html.includes(`href="/docs/${version}/resources/markdown"`));
     assert.ok(llms.links.some(([href, title]) => href === `/docs/${version}/resources/index.md` && title === page.title));
     const response = await load('app/docs/[version]/[slug]/markdown/route.ts').GET(new Request('https://example.invalid'), {
       params: Promise.resolve({ version, slug: 'resources' }),

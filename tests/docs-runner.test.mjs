@@ -5,7 +5,7 @@ import { createRequire } from 'node:module';
 import ts from 'typescript';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import * as fumadocsSource from 'fumadocs-core/source';
+
 const require = createRequire(import.meta.url);
 async function loadTs(file, dependencies) {
   const code = ts.transpileModule(readFileSync(file, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true } }).outputText;
@@ -49,17 +49,16 @@ test('homepage main and exactly three generated featured links follow selected d
 });
 
 test('version chrome identifies selected tag truthfully and retains the separate stable view', async () => {
-  const source = await loadTs('components/docs/source.ts', { 'fumadocs-core/source': fumadocsSource });
   const headingRow = await loadTs('components/docs/MarkdownHeadingRow.tsx', { './docs.module.css': {} });
   const article = await loadTs('components/docs/DocumentArticle.tsx', { './content': content, './docs.module.css': {}, './MarkdownHeadingRow': headingRow });
   const page = await loadTs('components/docs/DocumentationExport.tsx', {
-    './content': content, './source': source, './DocumentArticle': article,
+    './DocumentArticle': article,
   });
   for (const [version, documentation] of [['coming-soon', selectedDoc], ['released', stableDoc]]) {
     const html = renderToStaticMarkup(React.createElement(page.default, { documentation, page: documentation.pages[0], version }));
     const footer = html.match(/<footer\b[^>]*>([\s\S]*?)<\/footer>/)?.[1];
     assert.ok(footer.includes(`Covers Paykit <a href="https://github.com/pubky/paykit-rs/releases">${documentation.version.ref}</a>`));
-    assert.ok(html.includes(`href="/docs/${version}/overview" aria-current="page"`));
+    assert.ok(html.includes(`<h1>${documentation.pages[0].title}</h1>`));
     assert.doesNotMatch(html, /docs-version-marker|aria-label="Documentation source"|Source commit|View exact source/);
     assert.ok(!html.includes(documentation.version.sourceUrl), 'no relocated global tree link');
     assert.doesNotMatch(html, /Selected source|aria-label="Documentation version"/);

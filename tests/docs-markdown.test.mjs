@@ -99,6 +99,41 @@ test('all sixteen published articles preserve observed prose, ordered links, cod
   for (const row of rows) assert.deepEqual(row.actual, row.expected, row.route);
 });
 
+test('documentation Markdown is a standalone article on the entry and both version tracks', async () => {
+  const load = sourceLoader();
+  const serialize = load('components/docs/markdown.ts').documentationMarkdown;
+  const views = [await renderedEntryExport(load)];
+  for (const version of ['released', 'coming-soon']) {
+    const { pages } = await load('components/docs/content.ts').getDocumentation(version);
+    for (const { slug } of pages) views.push(await renderedExport(load, version, slug));
+  }
+  for (const tree of views) {
+    const body = serialize(tree);
+    assert.match(body, /^# .+\n\n\S/);
+    assert.doesNotMatch(body, /Skip to documentation|Back to Paykit|View as Markdown|Back to top|<a id="[^"]+-title"><\/a>/);
+    assert.doesNotMatch(body, /Continue reading\*\*/);
+    assert.match(body, /Covers Paykit .*Last updated:/);
+    assert.match(body, /^## Source references$/m);
+    const parsedBody = marked.parse(body);
+    const [opening] = observations([parsedBody.match(/<h1>[\s\S]*?<\/h1>\s*<p>[\s\S]*?<\/p>/)?.[0] ?? '']);
+    const summary = renderToStaticMarkup(tree).match(/<p\b[^>]*data-testid="docs-description"[^>]*>[\s\S]*?<\/p>/)?.[0];
+    assert.ok(summary, 'the shared article has a description');
+    const [expectedSummary] = observations([summary]);
+    assert.ok(opening.text.endsWith(` ${expectedSummary.text}`), 'the page summary immediately follows its title');
+    const [parsed] = observations([parsedBody]);
+    for (const [href] of parsed.links) if (href.startsWith('#')) assert.ok(parsed.ids.includes(href.slice(1)), href);
+  }
+});
+
+test('Markdown separates adjacent lists without ornamental boundaries or extra blank lines', () => {
+  const view = sourceLoader()('components/docs/markdown.ts').documentationMarkdown;
+  const h = React.createElement;
+  const list = (value) => h('ul', null, h('li', null, value));
+  const body = view(h('div', null, h('h1', null, 'Title'), list('one'), h('div', null, list('two')), h('p', null, 'End.')));
+  assert.equal(body, '# Title\n\n- one\n\n<!-- list boundary -->\n\n- two\n\nEnd.\n');
+  assert.equal((marked.parse(body).match(/<ul>/g) ?? []).length, 2);
+});
+
 test('Docs index has a matching Markdown view of the actual selected overview route', async () => {
   const route = 'app/docs/markdown/route.ts';
   assert.ok(existsSync(route), 'the existing Docs entry needs its Markdown endpoint');
@@ -110,18 +145,17 @@ test('Docs index has a matching Markdown view of the actual selected overview ro
   assert.deepEqual(actual, expected);
 });
 
-test('every existing Docs page exposes a working Markdown action and footer llms index', async () => {
+test('every Docs export omits the self-link and keeps the footer llms index', async () => {
   const load = sourceLoader();
   for (const version of ['released', 'coming-soon']) {
     const d = JSON.parse(readFileSync(`content/docs/${version}.json`, 'utf8'));
     for (const page of d.pages) {
       const html = renderToStaticMarkup(await renderedExport(load, version, page.slug));
-      assert.ok(html.includes(`href="/docs/${version}/${page.slug}/markdown"`), 'article Markdown action');
-      assert.ok(html.includes('View as Markdown'));
+      assert.ok(!html.includes(`href="/docs/${version}/${page.slug}/markdown"`), 'no export self-link');
       assert.ok(html.includes('href="/llms.txt"'), 'documentation footer index');
     }
   }
-  assert.ok(renderToStaticMarkup(await renderedEntryExport(load)).includes('href="/docs/markdown"'));
+  assert.ok(!renderToStaticMarkup(await renderedEntryExport(load)).includes('href="/docs/markdown"'));
   const landing = readFileSync('components/Landing.tsx', 'utf8');
   assert.match(landing.slice(landing.indexOf('<footer')), /href="\/llms\.txt"/);
 });
@@ -172,7 +206,7 @@ test('shared article and footer qualifications survive the actual export route a
   // into either shared seam must still reach the actual export route.
   const load = sourceLoader({}, (file, source) => {
     if (file !== articlePath) return source;
-    const title = '<h1 id="docs-title">{page.title}</h1>';
+    const title = '<h1 id={markdownExport ? undefined : "docs-title"}>{page.title}</h1>';
     const footer = '<footer className={styles.sources}>';
     assert.ok(source.includes(title));
     assert.ok(source.includes(footer));
@@ -238,7 +272,7 @@ test('docs routes omit global source/readiness boxes and switcher while retainin
       assert.ok(html.includes(`dateTime="${doc.lastUpdated}"`));
       for (const link of page.sourceLinks) assert.ok(observed.links.some(([href]) => href === link.href));
       assert.doesNotMatch(observed.text, /Source commit|View exact source/);
-      assert.ok(html.includes(`aria-current="page">${page.title}</a>`));
+      assert.doesNotMatch(html, /aria-label="Documentation pages"/);
       assert.doesNotMatch(html, /<strong>(?:Released|Selected source)<\/strong>/);
       const markdown = load('components/docs/markdown.ts').documentationMarkdown(tree);
       assert.ok(!markdown.includes(doc.version.readiness.notice));
