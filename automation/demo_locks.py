@@ -77,6 +77,10 @@ def validate_toolchain(cargo_bin):
         raise ValueError('Cargo lock resolution requires a trusted root-owned toolchain and an unprivileged runner') from None
 
 
+class ToolchainAncestorError(ValueError):
+    """Safe diagnostic for one of the fixed, operator-provisioned directories."""
+
+
 def select_installed_toolchain():
     """Read the approved updater's pointer once and verify the concrete pair."""
     store = Path('/root/.paykit-rust-stable')
@@ -85,7 +89,8 @@ def select_installed_toolchain():
         for directory in (*reversed(store.parents), store):
             info = directory.lstat()
             if not stat.S_ISDIR(info.st_mode) or info.st_uid != 0 or info.st_mode & 0o022:
-                raise ValueError
+                raise ToolchainAncestorError('No verified protected Paykit Cargo/rustc pair is selected: '
+                    f'unprotected_ancestor path={directory} mode={stat.S_IMODE(info.st_mode):04o} uid={info.st_uid}')
         info = pointer.lstat()
         if (not stat.S_ISREG(info.st_mode) or info.st_uid != 0 or info.st_mode & 0o022
                 or not 1 <= info.st_size <= 4096):
@@ -103,6 +108,8 @@ def select_installed_toolchain():
                 if not output.startswith(f'{name} {version} '.encode('ascii')):
                     raise ValueError
         return selected
+    except ToolchainAncestorError:
+        raise
     except (OSError, ValueError, TypeError, KeyError, subprocess.SubprocessError):
         raise ValueError('No verified protected Paykit Cargo/rustc pair is selected') from None
 
