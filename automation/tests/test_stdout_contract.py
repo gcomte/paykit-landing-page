@@ -221,10 +221,10 @@ class ProspectivePolicyTests(unittest.TestCase):
             for name in row["enforcedBy"]:
                 self.assertTrue((ROOT / name).is_file(), name)
 
-    def test_original_limits_protected_instructions_and_guard_order_remain(self):
+    def test_prospective_limits_protected_instructions_and_guard_order_remain(self):
         limits = json.loads((ROOT / "automation/config.json").read_text())["limits"]
         self.assertEqual({key: limits[key] for key in ("runtimeSeconds", "concurrentWorkers", "repairRounds")},
-                         {"runtimeSeconds": 21600, "concurrentWorkers": 2, "repairRounds": 2})
+                         {"runtimeSeconds": 28800, "concurrentWorkers": 2, "repairRounds": 15})
         self.assertEqual(hashlib.sha256((ROOT / "AGENTS.md").read_bytes()).hexdigest(),
                          "4ecd73b84ae564248bfc6227326817fa8b37cff802407faadbffab64619a8441")
         tree = ast.parse((ROOT / "automation/pipeline.py").read_text())

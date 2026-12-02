@@ -83,9 +83,9 @@ class CheckpointTests(unittest.TestCase):
                   'sourceSelection': select, 'release': release, 'documentationCommit':preparer.OLD,
                   'documentationContentHash':bind(self.doc)['sha256']}
         self.gate = self.w/'gate.json'
-        start = time.time() - (21610 if self._testMethodName == 'test_expired_original_run_refuses_freeze' else 10)
+        start = time.time() - (28810 if self._testMethodName == 'test_expired_original_run_refuses_freeze' else 10)
         save(self.gate, {'action':'refresh_needed','head':self.head,'refreshVersions':[TRACK],'processFilesChanged':[],
-                         'startedEpoch':start,'deadlineEpoch':start+21600,'selections':{TRACK:frozen}})
+                         'startedEpoch':start,'deadlineEpoch':start+28800,'selections':{TRACK:frozen}})
         self.journal = self.w/'review-repairs.jsonl'
         self.repair('--gate', self.gate, '--journal', self.journal, '--initialize')
         sources = self.w / 'sources' / TRACK
@@ -391,6 +391,55 @@ with open(path,'x') as f: print(report,file=f)
         self.freeze()
         self.assertEqual(json.loads((self.cp/'inputs.json').read_bytes())['value']['sourceRoot'], str(new))
         self.assertTrue(all(s['status'] == 'not_started' for s in self.cli('status')['stages']))
+
+    def test_round_fifteen_checkpoint_restores_numeric_journal_and_frozen_source_extensions(self):
+        # Real repair decisions and create-only reservations; protocol fixtures,
+        # not claims of live browser QA, independent review, or publication.
+        fx = fixtures.ReviewRepairTests()
+        fx.w, fx.site, fx.gate, fx.journal = self.w, self.s, self.gate, self.journal
+        fx.feedback, fx.serial, fx.early_packets = self.w/'feedback.json', 100, {}
+        source_root = self.w/'sources'
+        document = json.loads(self.doc.read_bytes())
+        for n in range(1, 16):
+            phase, role = ('early', 'factual') if n <= 13 else ('readers', 'editorial')
+            received = fx.reports(phase, {role: [fx.note(f'issue-{n}')]})
+            self.assertEqual(fx.run_plan(received, reserve=True)['repairsUsed'], n)
+            if n in (9, 10, 15):
+                new = self.w/f'sources-repair-{n}'
+                shutil.copytree(source_root, new)
+                extra = new/TRACK/f'extra-{n}.rs'
+                extra.write_text(f'// additional same-commit evidence for round {n}\n')
+                index = new/TRACK/'index.json'; data = json.loads(index.read_bytes())
+                data['files'].append(dict(path=extra.name, url=f'{preparer.RAW}/{preparer.NEW}/{extra.name}',
+                                          bytes=extra.stat().st_size, sha256=bind(extra)['sha256']))
+                index.write_text(json.dumps(data))
+                self.assertEqual(self.cli('seal-sources', '--repair', str(n))['sourceRoot'], str(new))
+                source_root = new
+            document['pages'][0]['title'] = f'Corrected synthetic guide {n}'
+            self.doc.write_text(json.dumps(document))
+
+        self.capture_candidate(document['version'], self.s/f'public/docs-assets/{TRACK}', '-15')
+        self.freeze()
+        frozen = json.loads((self.cp/'inputs.json').read_bytes())['value']
+        self.assertEqual(frozen['sourceRoot'], str(source_root))
+        slots = [self.w/f'review-repair-reservation-{n}.json' for n in range(1, 16)]
+        self.assertEqual(frozen['repairFiles'][2:], [bind(p) for p in slots])
+        shutil.rmtree(self.s)
+        subprocess.run(['git', 'clone', '-q', self.base, self.s], check=True, timeout=10)
+        self.git('apply', '--check', str(self.cp/'candidate.patch')); self.git('apply', str(self.cp/'candidate.patch'))
+        self.assertEqual(self.repair('--fingerprint')['candidate'], self.candidate)
+        # Restoration must reread all original inputs, not just slot 15.
+        for path in (slots[9], self.w/f'sources-repair-9/{TRACK}/extra-9.rs'):
+            with self.subTest(path=path):
+                before = path.read_bytes(); path.write_bytes(before + b' ')
+                self.begin('factual', ok=False)
+                path.write_bytes(before)
+        self.assertTrue(all(s['status'] == 'not_started' for s in self.cli('status')['stages']))
+        self.begin('newcomer', ok=False)
+        self.synthetic_worker('factual', interrupt=True)
+        retry = self.begin('factual')
+        self.assertEqual((retry['attempt'], retry['deadlineEpoch']), (2, json.loads(self.gate.read_bytes())['deadlineEpoch']))
+        self.assertEqual(fx.reserved(), 15)
 
     def test_factual_checkpoint_binds_both_recovery_checks(self):
         self.freeze()

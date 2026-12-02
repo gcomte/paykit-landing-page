@@ -30,7 +30,7 @@ class RunBudgetRecoveryTests(unittest.TestCase):
     def test_real_command_timeout_persists_measured_partial_stage_and_original_deadline(self):
         with tempfile.TemporaryDirectory() as directory:
             cache = Path(directory) / '.automation'
-            record = p.acquire_lease(cache, duration=21600, budget_policy=p.read_json(CONFIG)['budget'])
+            record = p.acquire_lease(cache, budget_policy=p.read_json(CONFIG)['budget'])
             command = [sys.executable, '-c', "import time; print('fixture before timeout', flush=True); time.sleep(30)"]
             with self.assertRaises(subprocess.TimeoutExpired) as caught:
                 p.execute_stage(record['id'], 'validate', lambda: p.bounded_process(command,
@@ -49,7 +49,9 @@ class RunBudgetRecoveryTests(unittest.TestCase):
     def test_closed_reports_rebuild_from_state_without_policy_backfill(self):
         with tempfile.TemporaryDirectory() as directory:
             cache = Path(directory) / '.automation'
+            # Reconstruct a closed six-hour fixture from its original policy, not today's cap.
             config = p.read_json(CONFIG)
+            config['budget']['phasePlanningSeconds']['correction_retest'] = 5400
             snapshot = json.loads(json.dumps(config['budget']))
             record = p.acquire_lease(cache, duration=21600, budget_policy=config['budget'])
             p.execute_stage(record['id'], 'generate', lambda: 'fixture', cache)
@@ -61,6 +63,7 @@ class RunBudgetRecoveryTests(unittest.TestCase):
             config['budget']['phasePlanningSeconds']['generation_build'] = 1
             report = p.budget_report(record['id'], cache)
             self.assertEqual(report['policySnapshot'], snapshot)
+            self.assertEqual(report['deadline'], record['started'] + 21600)
             self.assertEqual(before, {suffix: (run / ('budget-report.' + suffix)).read_bytes() for suffix in before})
             self.assertFalse((cache / 'run.lock').exists())
 

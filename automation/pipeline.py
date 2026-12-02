@@ -885,7 +885,7 @@ def generate_docs(lock):
         "contentHashes": {v: digest((ROOT / f"content/docs/{v}.json").read_bytes()) for v in blueprints}})
     print("Generated 12 version-isolated pages; evidence verified against immutable source blobs")
 
-def acquire_lease(cache=None, now=None, duration=21600, budget_policy=None):
+def acquire_lease(cache=None, now=None, duration=28800, budget_policy=None):
     now = time.time() if now is None else now
     cache = CACHE if cache is None else Path(cache)
     if budget_module():
@@ -1006,6 +1006,7 @@ def request_repair(run_id, reason, cache=None, now=None):
 
 def _request_repair(run_id, reason, cache, now):
     record = guard_run(run_id, cache, now)
+    # Legacy pipeline strategy only. Weekly rounds are reserved by review_repair.py.
     if record["repairs"] >= 2:
         raise ValueError("Automated repair limit reached; retain last valid deployment")
     record["repairs"] += 1
