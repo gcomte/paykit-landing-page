@@ -12,6 +12,8 @@ from check_source import resolve_source_identity as resolve_source
 from release_source import configured_sources, read_public, select_sources, source_matches, source_metadata_issues
 
 
+RUN_BUDGET_SECONDS = 8 * 60 * 60
+
 SITE_URLS = ['https://paykit-landing-page-lake.vercel.app',
              'https://paykit-landing-page-git-docs-automation-g-a0aa.vercel.app']
 
@@ -56,7 +58,7 @@ def check_weekly(root, deployed_manifest, resolver=resolve_source, force=False, 
     started = time.time() if started_at is None else started_at
     if not math.isfinite(started) or started < 0 or started > time.time():
         raise ValueError('Invalid run start time')
-    deadline = started + 21600
+    deadline = started + RUN_BUDGET_SECONDS
     if time.time() >= deadline:
         raise TimeoutError('Weekly run budget exhausted')
     root = Path(root)
@@ -107,7 +109,7 @@ def check_weekly(root, deployed_manifest, resolver=resolve_source, force=False, 
     shorthand = {key: value for key, value in frozen.items() if key != 'documentationContentHash'}
     return {'action': 'refresh_needed' if reasons else 'skip', 'reasons': reasons,
             'processFilesChanged': changed, 'documentationRevision': revision, 'head': git(root, 'rev-parse', 'HEAD'),
-            'startedEpoch': started, 'deadlineEpoch': deadline, 'budgetSeconds': 21600,
+            'startedEpoch': started, 'deadlineEpoch': deadline, 'budgetSeconds': RUN_BUDGET_SECONDS,
             'refreshVersions': [version for version in policies if version in refresh], 'selections': selections,
             'refKind': selection['kind'], 'ref': selection['ref'], **shorthand,
             **({'sourceMetadataIssues': metadata_issues} if metadata_issues else {})}
@@ -126,14 +128,14 @@ def main(argv=None):
             raise ValueError('Invalid run start time')
         if args.site_url not in SITE_URLS:
             raise ValueError('Unsupported documentation site')
-        if time.time() >= started + 21600:
+        if time.time() >= started + RUN_BUDGET_SECONDS:
             raise TimeoutError('Weekly run budget exhausted')
         manifest = json.loads(read_public(args.site_url + '/docs-manifest.json')[1])
         result = check_weekly(args.root, manifest, resolver=resolve_source,
                               force=args.force, started_at=started)
     except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as error:
         print(json.dumps({'action': 'error', 'reason': 'weekly_check_failed',
-                          'detail': str(error), 'startedEpoch': started, 'deadlineEpoch': started + 21600}))
+                          'detail': str(error), 'startedEpoch': started, 'deadlineEpoch': started + RUN_BUDGET_SECONDS}))
         raise SystemExit(1)
     print(json.dumps(result))
 

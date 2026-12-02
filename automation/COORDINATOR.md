@@ -26,7 +26,7 @@ On a refresh, follow the `WEEKLY.md` rendered preview step for each built candid
 
 ## Dedicated newcomer reading gate
 
-After candidate generation and independent factual review, and before publication, run a distinct fresh PUBLIC NEWCOMER under `automation/skills/newcomer-review.md`. This is actual rendered reading, not SDK execution, a human study or an expanded review panel. The coordinator owns a verified current production build/server from S, rejects a busy port and cleans only its verified owned process tree with closure readback. Never capture an old, unknown or another task's server. Keep the two-concurrent-worker cap by serializing the separate author, factual and newcomer tasks; preserve the original deadline and two shared repair rounds.
+After candidate generation and independent factual review, and before publication, run a distinct fresh PUBLIC NEWCOMER under `automation/skills/newcomer-review.md`. This is actual rendered reading, not SDK execution, a human study or an expanded review panel. The coordinator owns a verified current production build/server from S, rejects a busy port and cleans only its verified owned process tree with closure readback. Never capture an old, unknown or another task's server. Keep the two-concurrent-worker cap by serializing the separate author, factual and newcomer tasks; use the same deadline and shared repair allowance as every other role.
 
 Use the already-verified preview for the exact candidate. When making a new current-build capture from S, W is the absolute private task-owned preview/evidence root (3000 is the example owned port):
 
@@ -68,7 +68,11 @@ On refreshed tracks, use the verified owned listener to capture served existing 
 
 ## Shared review feedback loop
 
-For every review in the existing weekly workflow, separate a material blocker from a minor suggestion. Follow `WEEKLY.md` and `automation/review_repair.py`: use the bounded second early repair only when fresh review reports improvement and material issues remain; keep a reader repair available and collect all independent safe reader findings on frozen bytes before spending it. Batch grounded fixes in generation inputs, including a reusable prevention change for material generated-doc defects, and advance when fresh review verifies the changed candidate. Do not resubmit unchanged or non-improving drafts, reset the repair budget, skip the exact final validators, or patch generated prose. A failed draft is not a failed run until no safe repair or verification is available within the original budget.
+A new weekly run has at most 15 material repair rounds shared across all roles and tracks. Use at most 13 for early findings; reserve at least two for reader feedback. Readers may use any unused rounds. Follow `WEEKLY.md` and `automation/review_repair.py`: batch independent findings on the frozen candidate, distinguish material blockers from suggestions and fix the source-grounded generation inputs, including reusable prevention. Stop immediately on unchanged failed bytes. If two successive repairs fail to resolve the same material blocker, stop even if other findings improved. Never reset the counters, patch generated prose or skip final independent approvals on the exact candidate.
+
+## Budget accounting for every run
+
+Allow eight hours (28800 seconds) from the original start through publication checks and cleanup. The planning allocations in seconds are generation/build 3600, independent review 10800, correction/retest 12600 and final QA/publication 1800. They are not additional deadlines. Stop if the remaining time cannot cover required checks. Keep the local report even on no-change: distinguish elapsed wall-clock time from overlapping worker time, mark missing observations unknown, and separate time pressure from tooling, access or quality blockers. Do not extend existing runs or start the separate deferred walkthrough/test implementation budget.
 
 ## For each agreed increment
 

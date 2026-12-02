@@ -172,15 +172,18 @@ class WeeklyCheckTests(unittest.TestCase):
         self.assertEqual((root / 'content/docs/coming-soon.json').read_bytes(), before)
         self.assertEqual(self.git(root, 'status', '--porcelain'), '')
 
-    def test_fixed_six_hour_budget_cannot_be_reset_by_an_expired_check(self):
+    def test_eight_hour_budget_uses_original_start_and_expires_at_the_boundary(self):
         root, module, manifest = self.fixture()
         from unittest.mock import patch
         with patch.object(module.time, 'time', return_value=100000):
             result = module.check_weekly(root, manifest, resolver=lambda *args: COMMIT)
             self.assertEqual(result['startedEpoch'], 100000)
-            self.assertEqual(result['deadlineEpoch'] - result['startedEpoch'], 21600)
+            self.assertEqual(result['budgetSeconds'], 28800)
+            self.assertEqual(result['deadlineEpoch'] - result['startedEpoch'], 28800)
+            older = module.check_weekly(root, manifest, resolver=lambda *args: COMMIT, started_at=71201)
+            self.assertEqual(older['deadlineEpoch'], 100001)
             with self.assertRaisesRegex(TimeoutError, 'budget'):
-                module.check_weekly(root, manifest, resolver=lambda *args: self.fail('Expired check reached upstream'), started_at=78399)
+                module.check_weekly(root, manifest, resolver=lambda *args: self.fail('Expired check reached upstream'), started_at=71200)
 
     def test_cli_reports_real_decision_and_rejects_unknown_site(self):
         root, module, manifest = self.fixture()
@@ -769,10 +772,10 @@ class WeeklyCheckTests(unittest.TestCase):
         doc = (SCRIPT.parents[1] / 'automation/WEEKLY.md').read_text()
         loop = doc.split('### Shared feedback and repair loop', 1)[1].split('### Dedicated newcomer', 1)[0]
         self.assertIn('`reserved=true`', loop)
-        self.assertIn('standard run permits two shared rounds', loop)
-        self.assertIn('second early round is available only on changed bytes', loop)
-        self.assertIn('at least one prior material issue cleared, blockers remain, and there is time', loop)
-        self.assertIn('one reader repair remains available (three rounds total)', loop)
+        self.assertIn('15 shared repair rounds', loop)
+        self.assertIn('at most 13 early', loop)
+        self.assertIn('at least two for reader feedback', loop)
+        self.assertIn('two unsuccessful attempts at the same material issue', loop)
         self.assertIn('repair the current blueprint/mapping and the reusable input', loop)
         self.assertIn('collecting useful feedback', loop)
         self.assertIn('Do not treat a failing review as a passing predecessor', loop)

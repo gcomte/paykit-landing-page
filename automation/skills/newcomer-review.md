@@ -1,6 +1,6 @@
 # Newcomer reader — reading only
 
-This is a dedicated PUBLIC NEWCOMER role in the current small workflow, not the author, factual/code reviewer, an editorial/security/visual panel, SDK walkthrough or human user-study certification. Use a fresh task context and the exact real dispatch ID supplied by the coordinator as `reviewerTaskId`. It must differ from both actual author and factual reviewer IDs; never invent identities. Run sequentially when needed to preserve the two-concurrent-worker cap, original six-hour deadline and two shared repair rounds.
+This is a dedicated PUBLIC NEWCOMER role in the current small workflow, not the author, factual/code reviewer, an editorial/security/visual panel, SDK walkthrough or human user-study certification. Use a fresh task context and the exact real dispatch ID supplied by the coordinator as `reviewerTaskId`. It must differ from both actual author and factual reviewer IDs; never invent identities. Your review uses the same eight-hour deadline and shared repair allowance as all other roles. Run sequentially when needed to stay within the two-worker cap.
 
 ## Inputs and boundary
 

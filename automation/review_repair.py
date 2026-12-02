@@ -19,9 +19,9 @@ READERS = ('newcomer', 'editorial', 'security-privacy', 'failure-recovery',
            'usability-accessibility', 'visual-design', 'diagram-review')
 READER_PERSPECTIVES = {**{role: role for role in READERS},
                        'diagram-review': 'diagram-accuracy-usefulness'}
-STANDARD_REPAIRS = 2
-MAX_EARLY_REPAIRS = 2
-MAX_REPAIRS = 3  # Only two early repairs can unlock the extra total slot.
+RUN_SECONDS = 28800
+MAX_REPAIRS = 15
+MAX_EARLY_REPAIRS = MAX_REPAIRS - 2  # A reader-only run can use the whole shared allowance.
 FINAL_RESERVE_SECONDS = 1800
 SHA = re.compile(r'[0-9a-f]{64}')
 KEY = re.compile(r'[a-z0-9][a-z0-9.-]{0,95}')
@@ -311,7 +311,7 @@ def decide(gate, packet, history, head, candidate, gate_hash, now, work, policy_
     start, deadline = gate.get('startedEpoch'), gate.get('deadlineEpoch')
     if not isinstance(start, (int, float)) or isinstance(start, bool) or not isinstance(deadline, (int, float)):
         raise ValueError('invalid original run deadline')
-    check(math.isfinite(start) and 0 <= start <= now and deadline == start + 21600, 'invalid original run deadline')
+    check(math.isfinite(start) and 0 <= start <= now and deadline == start + RUN_SECONDS, 'invalid original run deadline')
     phase = packet.get('phase')
     process_review = packet.get('processReviewRequired')
     check(phase in ('early', 'readers') and type(process_review) is bool, 'invalid feedback phase or process-review flag')
@@ -319,7 +319,8 @@ def decide(gate, packet, history, head, candidate, gate_hash, now, work, policy_
     check(isinstance(history, list) and len(history) <= MAX_REPAIRS, 'invalid repair journal')
     prior = set()
     early_used = 0
-    had_reader_repair = False
+    attempts = {}  # Stable track/issue key -> reservations since last verified clearance.
+    reader_issues = set()
     for row in history:
         check(isinstance(row, dict) and row.get('gate') == gate_hash and is_sha(row.get('candidate'))
               and row.get('phase') in ('early', 'readers') and row['candidate'] not in prior,
@@ -328,15 +329,18 @@ def decide(gate, packet, history, head, candidate, gate_hash, now, work, policy_
         check(isinstance(keys, list) and keys and all(isinstance(x, str) for x in keys)
               and len(keys) == len(set(keys)), 'invalid journal issue keys')
         if row['phase'] == 'early':
-            check(not had_reader_repair and early_used < MAX_EARLY_REPAIRS,
-                  'early repairs must precede reader repairs and cannot exceed their phase limit')
+            check(early_used < MAX_EARLY_REPAIRS, 'early repair journal exceeds its phase limit')
             early_used += 1
         else:
-            had_reader_repair = True
+            # This complete batch includes the early gates AND every reader. An
+            # intervening early-only batch cannot clear an unobserved reader issue.
+            reader_issues = set(keys)
+        for cleared in attempts.keys() - set(keys) - reader_issues:
+            del attempts[cleared]
+        for key in keys:
+            attempts[key] = attempts.get(key, 0) + 1
+            check(attempts[key] <= 2, 'journal reserved a third attempt at a still-material issue')
         prior.add(row['candidate'])
-
-    repair_limit = MAX_REPAIRS if early_used == MAX_EARLY_REPAIRS else STANDARD_REPAIRS
-    check(len(history) <= repair_limit, 'repair journal exceeds the allowed total')
 
     decisions = {'candidate': candidate, 'phase': phase, 'repairsUsed': len(history),
                  'remainingSeconds': max(0, int(deadline - now))}
@@ -411,17 +415,16 @@ def decide(gate, packet, history, head, candidate, gate_hash, now, work, policy_
         return result('stop', 'required_evidence_unavailable')
     if not important:
         return result('continue', 'ready_for_reader_feedback' if phase == 'early' else 'run_all_final_publication_gates')
-    if len(history) >= repair_limit:
+    if len(history) >= MAX_REPAIRS:
         return result('stop', 'repair_limit_reached')
-    if phase == 'early' and had_reader_repair:
-        return result('stop', 'early_repair_after_reader_feedback_not_allowed')
     if phase == 'early' and early_used >= MAX_EARLY_REPAIRS:
-        return result('stop', 'last_repair_reserved_for_reader_feedback')
+        return result('stop', 'remaining_repairs_reserved_for_reader_feedback')
     if deadline - now <= FINAL_RESERVE_SECONDS:
         return result('stop', 'insufficient_repair_time_before_final_checks')
-    keys = {row['key'] for row in important}
-    if history and set(history[-1]['issues']) <= keys:
-        return result('stop', 'no_previously_addressed_material_issue_cleared')
+    stalled = [row['key'] for row in important if attempts.get(row['key'], 0) >= 2]
+    if stalled:
+        decisions['unresolvedAfterTwoRepairs'] = stalled
+        return result('stop', 'same_material_issue_after_two_repairs')
     return result('repair', 'batch_material_findings_only')
 
 
@@ -434,6 +437,16 @@ def locked_journal(path, reserve):
         fcntl.flock(file, fcntl.LOCK_EX if reserve else fcntl.LOCK_SH)
         file.seek(0)
         yield file
+
+
+def reservation_files(work):
+    """Return the complete, canonical receipt sequence in numeric round order."""
+    found = set(work.glob('review-repair-reservation-*.json'))
+    reason = 'repair journal and immutable reservation receipts disagree'
+    check(len(found) <= MAX_REPAIRS, reason)
+    slots = [work / f'review-repair-reservation-{n}.json' for n in range(1, len(found) + 1)]
+    check(set(slots) == found and all(not p.is_symlink() and p.is_file() for p in slots), reason)
+    return slots
 
 
 def journal_records(text, label):
@@ -501,10 +514,9 @@ def main():
                         anchors = journal_records(marker.read(), 'repair anchor')
                     check(anchors and anchors[0] == {**header, 'journalDevice': st.st_dev, 'journalInode': st.st_ino}
                           and anchors[1:] == history, 'repair journal replacement or rollback disagrees with its anchor')
-                    for i in range(MAX_REPAIRS):
-                        slot = work / f'review-repair-reservation-{i+1}.json'
-                        check(not slot.is_symlink() and (slot.is_file() and parse(slot.read_bytes()) == history[i]
-                              if i < len(history) else not slot.exists()), 'repair journal and immutable reservation receipts disagree')
+                    slots = reservation_files(work)
+                    check(len(slots) == len(history) and all(parse(slot.read_bytes()) == entry for slot, entry in zip(slots, history)),
+                          'repair journal and immutable reservation receipts disagree')
                     out = decide(gate, packet, history, head, candidate, gate_hash, time.time(), work, policy_edit, a.root.resolve())
                     if a.reserve and out['action'] == 'repair':
                         check(snapshot(a.root) == (head, candidate, policy_edit), 'candidate changed before reserving its repair')

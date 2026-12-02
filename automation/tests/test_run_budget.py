@@ -35,11 +35,12 @@ class RunBudgetTests(unittest.TestCase):
             self.assertGreaterEqual(report['wallClockSeconds'], 0)
             self.assertIn('failed', (runs[0] / 'budget-report.txt').read_text())
 
-    def test_new_run_freezes_six_hour_policy_without_renewing_old_runs(self):
+    def test_new_run_freezes_eight_hour_policy_without_renewing_old_runs(self):
         cfg = p.read_json(CONFIG)
-        self.assertEqual(cfg['limits']['runtimeSeconds'], 21600)
+        self.assertEqual(cfg['limits']['runtimeSeconds'], 28800)
+        self.assertEqual(cfg['budget']['implementationCheckpointSeconds'], 14400)
         expected = {'generation_build': 3600, 'independent_review': 10800,
-                    'correction_retest': 5400, 'exports_qa_deploy': 1800}
+                    'correction_retest': 12600, 'exports_qa_deploy': 1800}
         self.assertEqual(cfg['budget']['phasePlanningSeconds'], expected)
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -56,9 +57,9 @@ class RunBudgetTests(unittest.TestCase):
             new = next(path for path in runs if path.name != old['id'])
             record = p.read_json(new / 'run.json')
             report = p.read_json(new / 'budget-report.json')
-            self.assertEqual(record['deadline'] - record['started'], 21600)
+            self.assertEqual(record['deadline'] - record['started'], 28800)
             self.assertEqual(report['policySnapshot'], cfg['budget'])
-            self.assertEqual(report['runCapSeconds'], 21600)
+            self.assertEqual(report['runCapSeconds'], 28800)
             self.assertEqual(p.read_json(cache / ('expired-' + old['id']) / 'owner.json')['deadline'], 3600)
             cfg['budget']['phasePlanningSeconds']['generation_build'] = 1
             p.save_json(config, cfg)
@@ -110,7 +111,7 @@ class RunBudgetTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             cache = Path(directory) / '.automation'
             cfg = p.read_json(CONFIG)
-            record = p.acquire_lease(cache, duration=21600, budget_policy=cfg['budget'])
+            record = p.acquire_lease(cache, budget_policy=cfg['budget'])
             result = p.execute_stage(record['id'], 'generate',
                 lambda: p.bounded_process([sys.executable, '-c', "print('observed fixture')"],
                     cwd=directory, run_id=record['id'], cache=cache, check=True), cache)
@@ -193,7 +194,7 @@ class RunBudgetTests(unittest.TestCase):
         self.assertTrue(hasattr(p, 'budget_start'), 'coordinator API must bracket actual delegated work')
         with tempfile.TemporaryDirectory() as directory:
             cache = Path(directory) / '.automation'
-            record = p.acquire_lease(cache, duration=21600, budget_policy=p.read_json(CONFIG)['budget'])
+            record = p.acquire_lease(cache, budget_policy=p.read_json(CONFIG)['budget'])
             children = [subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(.18)']) for _ in range(2)]
             try:
                 observations = [p.budget_start(record['id'], 'independent_review', 'fixture-reviewer',
@@ -212,7 +213,7 @@ class RunBudgetTests(unittest.TestCase):
                 self.assertLess(report['phases']['independent_review']['elapsedSeconds'], report['aggregateAgentSeconds'])
                 self.assertGreater(workers[0]['overrunSeconds'], 0)
                 self.assertEqual(report['deadline'], record['deadline'])
-                self.assertEqual(report['runCapSeconds'], 21600)
+                self.assertEqual(report['runCapSeconds'], 28800)
             finally:
                 for child in children:
                     if child.poll() is None:
@@ -223,7 +224,7 @@ class RunBudgetTests(unittest.TestCase):
         self.assertTrue(hasattr(p, 'budget_assess'), 'coordinator must record explicit allocation assessments')
         with tempfile.TemporaryDirectory() as directory:
             cache = Path(directory) / '.automation'
-            record = p.acquire_lease(cache, duration=21600, budget_policy=p.read_json(CONFIG)['budget'])
+            record = p.acquire_lease(cache, budget_policy=p.read_json(CONFIG)['budget'])
             observation = p.budget_start(record['id'], 'independent_review', 'fixture-reviewer', 'fixture-task-1', cache=cache)
             time_limited = {'moreAllocationUseful': 'yes', 'constraint': 'time',
                 'remainingCoverage': 'Two fixture edge cases not checked', 'evidence': ['fixture/check.log: timeout'],
@@ -261,7 +262,7 @@ class RunBudgetTests(unittest.TestCase):
             for name in ('pipeline.py', 'run_budget.py'):
                 shutil.copy2(Path(__file__).parents[1] / name, automation / name)
             cache = root / '.automation'
-            record = p.acquire_lease(cache, duration=21600, budget_policy=p.read_json(CONFIG)['budget'])
+            record = p.acquire_lease(cache, budget_policy=p.read_json(CONFIG)['budget'])
             def cli(*args):
                 return subprocess.run([sys.executable, str(automation / 'pipeline.py'), *args],
                     cwd=root, capture_output=True, text=True)
@@ -294,18 +295,17 @@ class RunBudgetTests(unittest.TestCase):
             self.assertTrue(all(row['elapsedSeconds'] is None and row['allocatedSeconds'] is None for row in unavailable['phases'].values()))
 
     def test_expiry_and_reclaim_preserve_partial_unknown_work_without_new_defaults(self):
-        import time
-        with tempfile.TemporaryDirectory() as directory:
+        with tempfile.TemporaryDirectory() as directory, patch.object(p.time, 'time', return_value=100) as clock:
             cache = Path(directory) / '.automation'
-            old = p.acquire_lease(cache, duration=.04)
+            old = p.acquire_lease(cache, duration=21600)
             observation = p.budget_start(old['id'], 'independent_review', 'fixture-reviewer', 'fixture-open-task', cache=cache)
-            time.sleep(.05)
+            clock.return_value = old['deadline']
             expired = p.budget_report(old['id'], cache)
             self.assertEqual(expired['outcome'], 'expired', 'report must expose expired lease even before reclaim')
             self.assertIsNone(expired['workers'][0]['elapsedSeconds'])
             self.assertEqual(expired['workers'][0]['status'], 'unknown')
             self.assertIsNone(expired['policySnapshot'])
-            new = p.acquire_lease(cache, duration=21600, budget_policy=p.read_json(CONFIG)['budget'])
+            new = p.acquire_lease(cache, budget_policy=p.read_json(CONFIG)['budget'])
             report = p.budget_report(old['id'], cache)
             self.assertEqual(report['outcome'], 'expired-reclaimed')
             self.assertGreaterEqual(report['endedAt'], old['deadline'])
@@ -321,7 +321,7 @@ class RunBudgetTests(unittest.TestCase):
     def test_interrupted_stage_persists_failure_and_requires_accounted_repair(self):
         with tempfile.TemporaryDirectory() as directory:
             cache = Path(directory) / '.automation'
-            record = p.acquire_lease(cache, duration=21600, budget_policy=p.read_json(CONFIG)['budget'])
+            record = p.acquire_lease(cache, budget_policy=p.read_json(CONFIG)['budget'])
             interruption = KeyboardInterrupt('fixture coordinator interrupted')
             def interrupted():
                 raise interruption
@@ -340,7 +340,7 @@ class RunBudgetTests(unittest.TestCase):
     def test_success_finalization_reports_after_checkpoint_without_any_new_acceptance_guard(self):
         with tempfile.TemporaryDirectory() as directory:
             cache = Path(directory) / '.automation'
-            record = p.acquire_lease(cache, duration=21600, budget_policy=p.read_json(CONFIG)['budget'])
+            record = p.acquire_lease(cache, budget_policy=p.read_json(CONFIG)['budget'])
             checkpoint = cache / 'last-success.json'
             p.save_json(checkpoint, {'fixture': 'previous'})
             real_guard = p.guard_run
@@ -374,14 +374,14 @@ class RunBudgetTests(unittest.TestCase):
                     yield
             started = time.time()
             with patch.object(p, 'state_lock', side_effect=queued):
-                record = p.acquire_lease(cache, duration=21600, budget_policy=p.read_json(CONFIG)['budget'])
+                record = p.acquire_lease(cache, budget_policy=p.read_json(CONFIG)['budget'])
             p.finalize_success(record['id'], {'fixture': 'local checkpoint, not deployment'}, cache)
             report = p.budget_report(record['id'], cache)
             self.assertLess(record['started'] - started, .02, 'lease admission must include lock queue, not renew after waiting')
             self.assertGreaterEqual(report['admissionQueueSeconds'], .04)
             self.assertGreaterEqual(report['wallClockSeconds'], report['admissionQueueSeconds'])
             self.assertGreater(report['unattributedWallSeconds'], .03)
-            self.assertEqual(record['deadline'], record['started'] + 21600)
+            self.assertEqual(record['deadline'], record['started'] + 28800)
             self.assertGreater(report['phases']['exports_qa_deploy']['elapsedSeconds'], 0)
 
     def test_public_entrypoints_observe_work_without_changing_their_acceptance_actions(self):
@@ -389,7 +389,7 @@ class RunBudgetTests(unittest.TestCase):
             with self.subTest(entry=name), tempfile.TemporaryDirectory() as directory:
                 cache = Path(directory) / '.automation'
                 with patch.object(p, 'CACHE', cache):
-                    record = p.acquire_lease(cache, duration=21600, budget_policy=p.read_json(CONFIG)['budget'])
+                    record = p.acquire_lease(cache, budget_policy=p.read_json(CONFIG)['budget'])
                     marker = []
                     expected = {'gitCommit': 'fixture-unit-sha', 'deploymentUrl': 'https://fixture.invalid'} if name == 'verify_publication' else 'actual fixture action'
                     def action(run_id):
@@ -416,7 +416,7 @@ class RunBudgetTests(unittest.TestCase):
     def test_repair_retest_work_uses_correction_phase_without_resetting_the_shared_cap(self):
         with tempfile.TemporaryDirectory() as directory:
             cache = Path(directory) / '.automation'
-            record = p.acquire_lease(cache, duration=21600, budget_policy=p.read_json(CONFIG)['budget'])
+            record = p.acquire_lease(cache, budget_policy=p.read_json(CONFIG)['budget'])
             with self.assertRaisesRegex(ValueError, 'fixture failure'):
                 p.execute_stage(record['id'], 'generate', lambda: (_ for _ in ()).throw(ValueError('fixture failure')), cache)
             p.request_repair(record['id'], 'fixture correction', cache)
@@ -458,7 +458,7 @@ class RunBudgetTests(unittest.TestCase):
                 self.assertIn('budgetSummary', no_change, 'no-change must inform measured usage, not only point at a file')
                 self.assertEqual(set(no_change['budgetSummary']['phases']), set(p.read_json(CONFIG)['budget']['phasePlanningSeconds']))
                 self.assertGreater(no_change['budgetSummary']['wallClockSeconds'], 0)
-                record = p.acquire_lease(cache, duration=21600, budget_policy=p.read_json(CONFIG)['budget'])
+                record = p.acquire_lease(cache, budget_policy=p.read_json(CONFIG)['budget'])
                 output = io.StringIO()
                 with patch.object(sys, 'argv', ['pipeline.py', 'fail', '--run', record['id'], '--reason', 'fixture only']), \
                      contextlib.redirect_stdout(output), contextlib.redirect_stderr(io.StringIO()):
@@ -507,7 +507,7 @@ class RunBudgetTests(unittest.TestCase):
     def test_explicit_unknown_outcome_is_not_invented_as_completed(self):
         with tempfile.TemporaryDirectory() as directory:
             cache = Path(directory) / '.automation'
-            record = p.acquire_lease(cache, duration=21600, budget_policy=p.read_json(CONFIG)['budget'])
+            record = p.acquire_lease(cache, budget_policy=p.read_json(CONFIG)['budget'])
             observation = p.budget_start(record['id'], 'independent_review', 'fixture-reviewer', 'fixture-unknown-task', cache=cache)
             p.budget_finish(record['id'], observation, 'unknown', cache=cache)
             report = p.budget_report(record['id'], cache)
@@ -519,7 +519,7 @@ class RunBudgetTests(unittest.TestCase):
     def test_coordinator_and_stage_durations_are_visible_in_both_report_formats(self):
         with tempfile.TemporaryDirectory() as directory:
             cache = Path(directory) / '.automation'
-            record = p.acquire_lease(cache, duration=21600, budget_policy=p.read_json(CONFIG)['budget'])
+            record = p.acquire_lease(cache, budget_policy=p.read_json(CONFIG)['budget'])
             observation = p.budget_start(record['id'], 'generation_build', 'fixture-coordinator', 'fixture-coordinator-task',
                                          allocation=10, kind='coordinator', cache=cache)
             p.execute_stage(record['id'], 'generate', lambda: 'fixture work', cache)
@@ -533,11 +533,11 @@ class RunBudgetTests(unittest.TestCase):
             self.assertIn('Stage generate', text)
             self.assertGreaterEqual(report['aggregateAgentSeconds'], report['observations'][1]['elapsedSeconds'])
 
-    def test_new_direct_leases_default_to_six_hours_but_missing_allocations_remain_unknown(self):
+    def test_new_direct_leases_default_to_eight_hours_but_missing_allocations_remain_unknown(self):
         with tempfile.TemporaryDirectory() as directory:
             cache = Path(directory) / '.automation'
             record = p.acquire_lease(cache)
-            self.assertEqual(record['deadline'] - record['started'], 21600)
+            self.assertEqual(record['deadline'] - record['started'], 28800)
             report = p.budget_report(record['id'], cache)
             self.assertIsNone(report['policySnapshot'])
             self.assertTrue(all(row['allocatedSeconds'] is None for row in report['phases'].values()))
@@ -551,7 +551,7 @@ class RunBudgetTests(unittest.TestCase):
     def test_reporting_ack_failure_does_not_replace_the_actual_stage_failure(self):
         with tempfile.TemporaryDirectory() as directory:
             cache = Path(directory) / '.automation'
-            record = p.acquire_lease(cache, duration=21600, budget_policy=p.read_json(CONFIG)['budget'])
+            record = p.acquire_lease(cache, budget_policy=p.read_json(CONFIG)['budget'])
             module = p.budget_module()
             finish = module.finish
             original = ValueError('actual fixture validation failure')
@@ -583,7 +583,7 @@ class RunBudgetTests(unittest.TestCase):
                     with self.assertRaisesRegex(ValueError, 'fixture access blocker'):
                         p.begin_run(p.argparse.Namespace(reuse_candidate=False))
                 self.assertIn('generation_build', stderr.getvalue(), 'failed begin must inform usage as well as save files')
-                record = p.acquire_lease(cache, duration=21600, budget_policy=p.read_json(CONFIG)['budget'])
+                record = p.acquire_lease(cache, budget_policy=p.read_json(CONFIG)['budget'])
                 checkpoint = {'gitCommit': 'fixture-only-sha', 'deploymentUrl': 'https://fixture.invalid'}
                 def verified(run_id):
                     p.finalize_success(run_id, checkpoint, cache)
@@ -599,7 +599,7 @@ class RunBudgetTests(unittest.TestCase):
     def test_coordinator_finish_requires_explicit_outcome_and_returns_measured_duration(self):
         with tempfile.TemporaryDirectory() as directory:
             cache = Path(directory) / '.automation'
-            record = p.acquire_lease(cache, duration=21600, budget_policy=p.read_json(CONFIG)['budget'])
+            record = p.acquire_lease(cache, budget_policy=p.read_json(CONFIG)['budget'])
             observation = p.budget_start(record['id'], 'independent_review', 'fixture-role', 'fixture-task', cache=cache)
             with self.assertRaisesRegex(ValueError, 'outcome|status'):
                 p.budget_finish(record['id'], observation, cache=cache)
@@ -617,7 +617,7 @@ class RunBudgetTests(unittest.TestCase):
         for key, value in cases:
             with self.subTest(key=key, value=value), tempfile.TemporaryDirectory() as directory:
                 cache = Path(directory) / '.automation'
-                record = p.acquire_lease(cache, duration=21600, budget_policy=p.read_json(CONFIG)['budget'])
+                record = p.acquire_lease(cache, budget_policy=p.read_json(CONFIG)['budget'])
                 with self.assertRaises(ValueError):
                     p.budget_start(record['id'], cache=cache, **{**base, key: value})
                 self.assertEqual(p.budget_report(record['id'], cache)['observations'], [])
@@ -651,7 +651,7 @@ class RunBudgetTests(unittest.TestCase):
         self.assertIn('started_at', inspect.signature(p.budget_start).parameters)
         with tempfile.TemporaryDirectory() as directory:
             cache = Path(directory) / '.automation'
-            record = p.acquire_lease(cache, duration=21600, budget_policy=p.read_json(CONFIG)['budget'])
+            record = p.acquire_lease(cache, budget_policy=p.read_json(CONFIG)['budget'])
             observed = time.time()
             child = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(.08)'])
             try:
@@ -691,12 +691,12 @@ class RunBudgetTests(unittest.TestCase):
     def test_reports_expose_run_remaining_budget_and_explicitly_grant_no_approval(self):
         with tempfile.TemporaryDirectory() as directory:
             cache = Path(directory) / '.automation'
-            record = p.acquire_lease(cache, duration=21600, budget_policy=p.read_json(CONFIG)['budget'])
+            record = p.acquire_lease(cache, budget_policy=p.read_json(CONFIG)['budget'])
             p.release_lease(record['id'], 'failed', cache=cache)
             report = p.budget_report(record['id'], cache)
             self.assertIn('publicationApprovalGranted', report)
             self.assertIs(report['publicationApprovalGranted'], False)
-            self.assertAlmostEqual(report['runRemainingSeconds'], 21600 - report['wallClockSeconds'])
+            self.assertAlmostEqual(report['runRemainingSeconds'], 28800 - report['wallClockSeconds'])
             self.assertEqual(report['runOverrunSeconds'], 0)
             self.assertIn('bracketed', report['agentTimingScope'])
             self.assertIn('never grants publication approval', (cache / 'runs' / record['id'] / 'budget-report.txt').read_text())

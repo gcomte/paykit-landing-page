@@ -285,7 +285,7 @@ def inputs(a, packet_path):
     frozen = {'work': str(w), 'root': str(a.root), 'head': head, 'candidate': candidate, 'qaPacket': packet_binding,
               'gate': binding(w/'gate.json', w), 'selections': gate['selections'], 'deadlineEpoch': gate['deadlineEpoch'],
               'repairFiles': [binding(p,w) for p in (w/'review-repairs.jsonl', w/'review-repairs-anchor.jsonl',
-                                                      *sorted(w.glob('review-repair-reservation-*.json')))],
+                                                      *repair.reservation_files(w))],
               'policy': {r: sha256(regular(a.root/f'automation/skills/{p}.md')) for r,p in POLICY.items()},
               'sourceRoot': str(source_root), 'sourceHandoff': handoff, 'sources': sources, 'captures': packet['captures']}
     return frozen, packet

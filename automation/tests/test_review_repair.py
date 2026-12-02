@@ -13,6 +13,19 @@ READERS = ('newcomer', 'editorial', 'security-privacy', 'failure-recovery', 'usa
 EARLY = ('factual', 'qa', 'process')
 
 
+class WeeklyBudgetConsistencyTests(unittest.TestCase):
+    def test_gate_repair_journal_and_config_use_the_same_budget(self):
+        from unittest.mock import patch
+        with patch.object(sys, 'path', [str(SCRIPT.parent), *sys.path]):
+            import review_repair
+            import weekly_check
+        config = json.loads((SCRIPT.parent / 'config.json').read_bytes())
+        self.assertEqual(config['limits']['runtimeSeconds'], weekly_check.RUN_BUDGET_SECONDS)
+        self.assertEqual(review_repair.RUN_SECONDS, weekly_check.RUN_BUDGET_SECONDS)
+        self.assertEqual(review_repair.MAX_REPAIRS, config['limits']['repairRounds'])
+        self.assertEqual(review_repair.FINAL_RESERVE_SECONDS, config['budget']['phasePlanningSeconds']['exports_qa_deploy'])
+
+
 class ReviewRepairTests(unittest.TestCase):
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
@@ -25,12 +38,12 @@ class ReviewRepairTests(unittest.TestCase):
         self.git('init', '-q')
         self.git('add', 'draft.md')
         self.git('-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid', 'commit', '-qm', 'fixture baseline')
-        self.start = (time.time() - 21600 + 600 if self._testMethodName == 'test_deadline_reserve_and_no_change_scope'
+        self.start = (time.time() - 28800 + 600 if self._testMethodName == 'test_deadline_reserve_and_no_change_scope'
                       else time.time() - 1)
         changed = [] if self._testMethodName == 'test_real_process_edit_requires_process_review' else ['automation/WEEKLY.md']
         self.gate = self.w / 'gate.json'
         self.gate_data = {'action': 'refresh_needed', 'head': self.git('rev-parse', 'HEAD').strip(),
-                          'startedEpoch': self.start, 'deadlineEpoch': self.start + 21600,
+                          'startedEpoch': self.start, 'deadlineEpoch': self.start + 28800,
                           'refreshVersions': ['coming-soon'], 'processFilesChanged': changed,
                           'selections': {'coming-soon': {'sourceCommit': 'b' * 40}}}
         self.gate.write_text(json.dumps(self.gate_data))
@@ -209,41 +222,55 @@ class ReviewRepairTests(unittest.TestCase):
         self.assertNotIn('reserved', fixed)
         self.assertEqual(self.reserved(), 2)
 
-    def test_improving_factual_draft_can_get_one_more_repair_and_keep_reader_slot(self):
-        wallet = self.note('wallet-uses-shared-storage-requires-key')
-        pos = self.note('pos-needs-payment-requests')
-        one = self.run_plan(self.reports('early', {'factual': [wallet, pos, self.note('publish-order')]}), reserve=True)
-        self.assertEqual((one['action'], one['repairsUsed'], one['reserved']), ('repair', 1, True))
-        self.doc.write_text('First draft corrects publication order.\n')
-        two = self.run_plan(self.reports('early', {'factual': [wallet, pos]}), reserve=True)
-        self.assertEqual((two['action'], two['repairsUsed'], two['reserved']), ('repair', 2, True))
-        self.doc.write_text('Second draft corrects both SDK prerequisites.\n')
-        stop = self.run_plan(self.reports('early', {'factual': [self.note('still-missing-fact')]}), reserve=True)
-        self.assertEqual(stop['reason'], 'last_repair_reserved_for_reader_feedback')
-        self.assertEqual(self.reserved(), 2)
-        self.assertEqual(self.run_plan(self.reports('early'))['reason'], 'ready_for_reader_feedback')
-        third = self.run_plan(self.reports('readers', {'editorial': [self.note('reader-clarity')]}), reserve=True)
-        self.assertEqual((third['action'], third['repairsUsed'], third['reserved']), ('repair', 3, True))
-        self.doc.write_text('Final draft corrects the reader finding.\n')
-        self.assertEqual(self.run_plan(self.reports('readers', {'editorial': [self.note('new-issue')]}), reserve=True)['reason'],
-                         'repair_limit_reached')
-        self.assertEqual(self.run_plan(self.reports('readers'))['reason'], 'run_all_final_publication_gates')
-        self.assertEqual(self.reserved(), 3)
+    def reserve_revision(self, phase, issue, number):
+        role = 'factual' if phase == 'early' else 'editorial'
+        packet = self.reports(phase, {role: [self.note(issue)]})
+        result = self.run_plan(packet, reserve=True)
+        self.assertEqual((result['action'], result.get('reserved'), result['repairsUsed']), ('repair', True, number))
+        slot = self.w / f'review-repair-reservation-{number}.json'
+        self.assertEqual(json.loads(slot.read_bytes()), json.loads(self.journal.read_text().splitlines()[number]))
+        self.doc.write_text(f'Revision after addressing {issue} in round {number}.\n')
+        return packet
 
-    def test_unchanged_factual_blocker_cannot_use_an_extra_early_round(self):
-        finding = {'factual': [self.note('wallet-needs-key')]}
-        self.assertTrue(self.run_plan(self.reports('early', finding), reserve=True)['reserved'])
-        self.doc.write_text('Different draft with the same missing prerequisite.\n')
-        result = self.run_plan(self.reports('early', finding), reserve=True)
-        self.assertEqual(result['reason'], 'no_previously_addressed_material_issue_cleared')
-        self.assertEqual(self.reserved(), 1)
+    def test_thirteen_early_then_two_reader_repairs_must_requalify_the_final_bytes(self):
+        for n in range(1, 14):
+            self.reserve_revision('early', f'fact-{n}', n)
+        for n in (14, 15):
+            stale = self.reserve_revision('readers', f'reader-{n}', n)
+        self.assertEqual(self.reserved(), 15)
+        self.assertIn('different candidate bytes', self.run_plan(stale, ok=False)['reason'])
+        before = self.reports('readers', auto_admit=False)
+        self.assertIn('missing or mismatched early admission', self.run_plan(before, ok=False)['reason'])
+        missing = self.run_plan(self.reports('readers', drop=('visual-design',)))
+        self.assertEqual(missing['action'], 'collect_feedback')
+        passed = self.run_plan(self.reports('readers'), reserve=True)
+        self.assertEqual((passed['action'], passed['reason']), ('continue', 'run_all_final_publication_gates'))
+        self.assertNotIn('reserved', passed)
+        self.assertEqual(self.reserved(), 15)
 
-    def test_reader_feedback_cannot_unlock_extra_early_round(self):
-        self.assertTrue(self.run_plan(self.reports('readers', {'editorial': [self.note('scope')]}), reserve=True)['reserved'])
-        self.doc.write_text('Reader correction reveals an early issue.\n')
-        result = self.run_plan(self.reports('early', {'factual': [self.note('new-fact')]}), reserve=True)
-        self.assertEqual(result['reason'], 'early_repair_after_reader_feedback_not_allowed')
-        self.assertEqual(self.reserved(), 1)
+    def test_two_failed_attempts_at_one_still_material_key_stop_despite_progress_elsewhere(self):
+        finding = self.note('wallet-needs-key')
+        for n in (1, 2):
+            packet = self.reports('early', {'factual': [finding, self.note(f'other-{n}')]})
+            self.assertTrue(self.run_plan(packet, reserve=True)['reserved'])
+            self.doc.write_text(f'Resolved other-{n}, wallet prerequisite still wrong.\n')
+        # A different reviewer/wording and newly diagnosed issues do not reset this key.
+        packet = self.reports('early', {'process': [{**finding, 'recommendation': 'State the missing prerequisite.'},
+                                                   self.note('new')]})
+        decision = self.run_plan(packet, reserve=True)
+        self.assertEqual((decision['action'], decision['reason'], self.reserved()),
+                         ('stop', 'same_material_issue_after_two_repairs', 2))
+        self.assertEqual(decision['unresolvedAfterTwoRepairs'], ['coming-soon:wallet-needs-key'])
+
+    def test_reader_repair_can_reveal_early_feedback_without_spending_protected_reader_slots(self):
+        self.reserve_revision('readers', 'reader-feedback', 1)
+        for n in range(2, 15):
+            self.reserve_revision('early', f'new-fact-{n}', n)
+        packet = self.reports('early', {'factual': [self.note('still-early')]})
+        result = self.run_plan(packet, reserve=True)
+        self.assertEqual((result['action'], result['reason'], self.reserved()),
+                         ('stop', 'remaining_repairs_reserved_for_reader_feedback', 14))
+        self.assertFalse((self.w / 'review-repair-reservation-15.json').exists())
 
     def test_every_reader_can_contribute_material_feedback(self):
         changes = {role: [self.note('material-' + role)] for role in READERS}
@@ -257,21 +284,19 @@ class ReviewRepairTests(unittest.TestCase):
         self.assertEqual(len(data['backlog']), len(READERS))
         self.assertEqual(self.reserved(), 0)
 
-    def test_same_material_issue_with_unrelated_edit_is_not_progress(self):
-        finding = {'editorial': [self.note('scope')]}
-        self.assertTrue(self.run_plan(self.reports('readers', finding), reserve=True)['reserved'])
-        self.doc.write_text('Unrelated minor wording change.\n')
-        held = self.run_plan(self.reports('readers', finding), reserve=True)
-        self.assertEqual(held['reason'], 'no_previously_addressed_material_issue_cleared')
-        self.assertEqual(self.reserved(), 1)
+    def test_changed_draft_can_retry_one_unsuccessful_reader_fix_but_not_two(self):
+        self.reserve_revision('readers', 'scope', 1)
+        self.reserve_revision('readers', 'scope', 2)
+        held = self.run_plan(self.reports('readers', {'editorial': [self.note('scope')]}), reserve=True)
+        self.assertEqual((held['reason'], self.reserved()), ('same_material_issue_after_two_repairs', 2))
 
-    def test_no_retry_after_shared_round_limit(self):
-        self.run_plan(self.reports('readers', {'editorial': [self.note('one')]}), reserve=True)
-        self.doc.write_text('Fix one applied.\n')
-        self.run_plan(self.reports('readers', {'editorial': [self.note('two')]}), reserve=True)
-        self.doc.write_text('Fix two applied.\n')
-        self.assertEqual(self.run_plan(self.reports('readers', {'editorial': [self.note('three')]}), reserve=True)['reason'],
-                         'repair_limit_reached')
+    def test_reader_only_run_can_use_fifteen_shared_rounds_but_not_sixteen(self):
+        for n in range(1, 16):
+            self.reserve_revision('readers', f'reader-{n}', n)
+        packet = self.reports('readers', {'editorial': [self.note('still-material')]})
+        decision = self.run_plan(packet, reserve=True)
+        self.assertEqual((decision['action'], decision['reason'], self.reserved()), ('stop', 'repair_limit_reached', 15))
+        self.assertFalse((self.w / 'review-repair-reservation-16.json').exists())
 
     def test_unavailable_evidence_and_early_blockers_do_not_promote(self):
         p = self.reports('readers')
@@ -296,6 +321,49 @@ class ReviewRepairTests(unittest.TestCase):
         self.doc.write_text('Different bytes.\n')
         self.assertEqual(self.run_plan(self.reports('readers', auto_admit=False), ok=False)['action'], 'error')
 
+    def test_gate_with_six_hour_or_renewed_deadline_does_not_authorize_repairs(self):
+        packet = {'phase': 'early', 'candidate': self.fingerprint(), 'processReviewRequired': False, 'reports': []}
+        for deadline in (self.start + 21600, self.start + 28801):
+            # Even a newly initialized journal for the supplied gate is not proof
+            # that its absolute deadline matches this run's start and policy.
+            with tempfile.TemporaryDirectory() as tmp:
+                work = Path(tmp)
+                gate, journal = work / 'gate.json', work / 'review-repairs.jsonl'
+                gate.write_text(json.dumps({**self.gate_data, 'deadlineEpoch': deadline}))
+                self.cli('--gate', gate, '--journal', journal, '--initialize')
+                feedback = work / 'feedback.json'
+                feedback.write_text(json.dumps(packet))
+                result = self.cli('--gate', gate, '--journal', journal, '--feedback', feedback, '--reserve', ok=False)
+                self.assertIn('invalid original run deadline', result['reason'])
+                self.assertEqual(len(journal.read_text().splitlines()), 1)
+
+    def test_repairs_recheck_original_clock_and_cannot_restart_a_spent_journal(self):
+        from contextlib import redirect_stdout
+        from io import StringIO
+        from unittest.mock import patch
+
+        self.reserve_revision('early', 'first', 1)
+        packet = self.reports('early', {'factual': [self.note('second')]})
+        self.feedback.write_text(json.dumps(packet))
+        argv = [str(SCRIPT), '--root', str(self.site), '--gate', str(self.gate), '--journal', str(self.journal),
+                '--feedback', str(self.feedback), '--reserve']
+        with patch.object(sys, 'path', [str(SCRIPT.parent), *sys.path]), patch.object(sys, 'argv', argv):
+            import review_repair
+            # Only simulate passage of time. Reopen the real journal, gate and
+            # evidence on each invocation, with no new start time or sleep.
+            for elapsed, reason in ((28800 - 1800, 'insufficient_repair_time_before_final_checks'),
+                                    (28800, 'run_deadline_reached')):
+                output = StringIO()
+                with patch.object(time, 'time', return_value=self.start + elapsed), redirect_stdout(output):
+                    review_repair.main()
+                decision = json.loads(output.getvalue())
+                self.assertEqual((decision['action'], decision['reason'], self.reserved()), ('stop', reason, 1))
+        restart = {**self.gate_data, 'startedEpoch': self.start + 1, 'deadlineEpoch': self.start + 1 + 28800}
+        self.gate.write_text(json.dumps(restart))
+        self.assertIn('stale original repair journal header', self.run_plan(packet, reserve=True, ok=False)['reason'])
+        self.cli('--gate', self.gate, '--journal', self.journal, '--initialize', ok=False)
+        self.assertEqual(self.reserved(), 1)
+
     def test_deadline_reserve_and_no_change_scope(self):
         held = self.run_plan(self.reports('readers', {'editorial': [self.note('one')]}), reserve=True)
         self.assertEqual(held['reason'], 'insufficient_repair_time_before_final_checks')
@@ -313,13 +381,29 @@ class ReviewRepairTests(unittest.TestCase):
         self.assertNotEqual(self.fingerprint(), prior)
 
 
-    def test_no_progress_across_early_and_reader_phases(self):
-        self.run_plan(self.reports('early', {'factual': [self.note('scope')]}), reserve=True)
-        self.doc.write_text('Changed bytes, original scope problem still present.\n')
-        self.assertEqual(self.run_plan(self.reports('early'))['action'], 'continue')
-        result = self.run_plan(self.reports('readers', {'editorial': [self.note('scope')]}), reserve=True)
-        self.assertEqual(result['reason'], 'no_previously_addressed_material_issue_cleared')
-        self.assertEqual(self.reserved(), 1)
+    def test_still_material_key_is_shared_across_phases(self):
+        self.reserve_revision('early', 'scope', 1)
+        self.reserve_revision('readers', 'scope', 2)
+        packet = self.reports('early', {'factual': [self.note('scope')]})
+        self.assertEqual(self.run_plan(packet, reserve=True)['reason'], 'same_material_issue_after_two_repairs')
+        self.assertEqual(self.reserved(), 2)
+
+    def test_unreached_reader_is_not_evidence_a_reader_issue_cleared(self):
+        self.reserve_revision('readers', 'scope', 1)
+        self.reserve_revision('early', 'other-fact', 2)
+        self.reserve_revision('readers', 'scope', 3)
+        self.reserve_revision('early', 'different-fact', 4)
+        packet = self.reports('readers', {'diagram-review': [self.note('scope')]})
+        self.assertEqual(self.run_plan(packet, reserve=True)['reason'], 'same_material_issue_after_two_repairs')
+        self.assertEqual(self.reserved(), 4)
+
+    def test_confirmed_clearance_is_not_a_lifetime_failure_for_a_later_regression(self):
+        self.reserve_revision('readers', 'scope', 1)
+        self.reserve_revision('readers', 'scope', 2)
+        # Full new review: scope no longer material. A later scope regression
+        # does not mean the second repair above was unsuccessful.
+        self.reserve_revision('readers', 'other', 3)
+        self.reserve_revision('readers', 'scope', 4)
 
     def test_journal_cannot_be_replaced_truncated_or_reinitialized(self):
         header = self.journal.read_text()
@@ -500,6 +584,18 @@ class ReviewRepairTests(unittest.TestCase):
         current = self.reports('readers')
         current['captures']['coming-soon']['visual'] = prior['captures']['coming-soon']['visual']
         self.assertIn('visual capture is not bound', self.run_plan(current, ok=False)['reason'])
+
+    def test_out_of_range_or_noncanonical_reservation_files_do_not_replay(self):
+        packet = self.reports('early', {'qa': [self.note('one')]})
+        for suffix in ('16', '01'):
+            with self.subTest(suffix=suffix):
+                orphan = self.w / f'review-repair-reservation-{suffix}.json'
+                orphan.write_text('{}\n')
+                result = self.run_plan(packet, reserve=True, ok=False)
+                self.assertIn('reservation receipts disagree', result['reason'])
+                self.assertEqual(self.reserved(), 0)
+                orphan.unlink()
+        self.assertTrue(self.run_plan(packet, reserve=True)['reserved'])
 
     def test_journal_inode_and_anchor_prevent_coordinated_partial_rollback(self):
         pristine = self.journal.read_bytes()
