@@ -6,6 +6,10 @@ Production URL: [paykit.to](https://paykit.to).
 
 The design uses graphite surfaces, Geist typography, serif title accents, and orange highlights. The introduction includes a click-to-load video. The five-state payment animation explains payment options, registration, choosing a contact, discovering a shared rail, and direct wallet payment. Its copy and profiles stay in server components; the client controller handles playback. Visitors can select steps or pause. Autoplay runs while the scene is visible and respects reduced-motion preferences.
 
+## Documentation generation
+
+The site renders both the Released and Coming soon docs from the generated snapshots in [`content/docs/`](content/docs/). Hermes checks weekly for changes and regenerates only the tracks that need a refresh. See the [automation README](automation/README.md) for the generation and review process and the [weekly runbook](automation/WEEKLY.md) for the scheduled workflow.
+
 ## Run locally
 
 Use Node.js 22 or newer. No environment variables or preview password are required.
