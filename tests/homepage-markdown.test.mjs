@@ -4,7 +4,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { createRequire } from "node:module";
-import ts from "typescript";
+import { transpileFixture } from "./transpile-fixture.mjs";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { marked } from "marked";
@@ -17,9 +17,7 @@ export async function homepageLoader(overrides = {}, transform = (_file, source)
   const base = sourceLoader(overrides, transform);
   const file = path.resolve("components/docs/DocsTeaser.tsx");
   const module = { exports: {} };
-  const code = ts.transpileModule(transform(file, readFileSync(file, "utf8")), {
-    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true },
-  }).outputText;
+  const code = transpileFixture(file, transform(file, readFileSync(file, "utf8")));
   const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
   await new AsyncFunction("require", "module", "exports", code)((name) => {
     if (name === "server-only" || name.endsWith(".module.css")) return {};

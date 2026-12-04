@@ -467,7 +467,8 @@ class WeeklyCheckTests(unittest.TestCase):
                 resolved = next((candidate.resolve() for candidate in candidates if candidate.is_file()), None)
                 self.assertIsNotNone(resolved, name)
                 pending.append(resolved)
-        checks = [source_root / "tests/homepage-markdown.test.mjs", source_root / "tests/homepage-markdown-observe.py"]
+        checks = [source_root / name for name in (
+            "tests/homepage-markdown.test.mjs", "tests/homepage-markdown-observe.py", "tests/transpile-fixture.mjs")]
         for file in checks:
             self.assertTrue(file.is_file(), str(file))
         for file in sorted(producers | set(checks)):

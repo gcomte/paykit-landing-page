@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
-import ts from 'typescript';
+import { transpileFixture } from './transpile-fixture.mjs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { spawnSync } from 'node:child_process';
@@ -19,9 +19,7 @@ function sourceLoader(overrides = {}) {
     if (modules.has(file)) return modules.get(file).exports;
     const module = { exports: {} };
     modules.set(file, module);
-    const code = ts.transpileModule(readFileSync(file, 'utf8'), {
-      compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true },
-    }).outputText;
+    const code = transpileFixture(file, readFileSync(file, 'utf8'));
     new Function('require', 'module', 'exports', code)((name) => {
       if (Object.hasOwn(overrides, name)) return overrides[name];
       if (name === 'server-only' || name.endsWith('.module.css')) return {};
@@ -206,9 +204,7 @@ test('the actual landing React tree remains free of documentation footer metadat
   // async module wrapper instead of replacing the landing's documentation tree.
   const teaserPath = path.resolve('components/docs/DocsTeaser.tsx');
   const teaserModule = { exports: {} };
-  const teaserCode = ts.transpileModule(readFileSync(teaserPath, 'utf8'), {
-    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true },
-  }).outputText;
+  const teaserCode = transpileFixture(teaserPath, readFileSync(teaserPath, 'utf8'));
   const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
   await new AsyncFunction('require', 'module', 'exports', teaserCode)((name) => {
     if (name === 'server-only' || name.endsWith('.module.css')) return {};

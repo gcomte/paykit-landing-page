@@ -12,7 +12,7 @@ The site renders both the Released and Coming soon docs from the generated snaps
 
 ## Run locally
 
-Use Node.js 22 or newer. No environment variables or preview password are required.
+Use Node.js 22.12 or newer. No environment variables or preview password are required.
 
 ```sh
 npm ci

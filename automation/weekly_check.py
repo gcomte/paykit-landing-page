@@ -37,7 +37,7 @@ PROCESS_INPUTS = [
     'components/Features.tsx', 'components/Interactions.tsx', 'components/interactionContent.ts',
     'components/PaymentIllustration.tsx', 'components/PaymentStoryController.tsx',
     'components/PaymentStory.module.css', 'lib/conference.mjs',
-    'tests/homepage-markdown.test.mjs', 'tests/homepage-markdown-observe.py',
+    'tests/homepage-markdown.test.mjs', 'tests/homepage-markdown-observe.py', 'tests/transpile-fixture.mjs',
     'tsconfig.json', 'next.config.ts', 'postcss.config.mjs', 'playwright.config.ts',
     'tests/browser/landing-docs.spec.ts', 'public/docs-examples/coming-soon',
     'tests/docs-*.test.mjs', 'tests/browser/docs*.spec.ts', 'tests/resources-policy.test.mjs',
