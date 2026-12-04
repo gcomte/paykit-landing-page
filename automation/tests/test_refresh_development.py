@@ -71,6 +71,17 @@ class DevelopmentRefreshTests(unittest.TestCase):
         self.assertTrue(result['changedFiles'])
 
 
+    def test_snapshot_copy_refuses_before_writing_outputs(self):
+        root, sources, module = self.fixture()
+        path = root / 'automation/blueprints/coming-soon.json'
+        blueprint = json.loads(path.read_bytes())
+        blueprint['pages'][1]['sections'][0]['title'] = 'Use one source snapshot'
+        path.write_text(json.dumps(blueprint))
+        before = {p: p.read_bytes() for p in root.rglob('*') if p.is_file()}
+        with self.assertRaisesRegex(ValueError, 'components/sections/0/title'):
+            module.refresh_development(root, sources)
+        self.assertEqual(before, {p: p.read_bytes() for p in root.rglob('*') if p.is_file()})
+
     def test_wrong_source_refuses_without_touching_outputs(self):
         root, sources, module = self.fixture()
         path = root / 'automation/blueprints/coming-soon.json'

@@ -10,6 +10,7 @@ import json
 import math
 from pathlib import Path
 import re
+import subprocess
 import tarfile
 import time
 import tomllib
@@ -173,6 +174,11 @@ def refresh_development(root, sources, *, version='coming-soon', cargo_bin=None,
     for page in blueprint['pages']:
         if any(not s.get('evidence') or not set(s['evidence']) <= evidence_ids for s in page['sections']):
             raise ValueError('Evidence is missing for a documentation section')
+    # Reject editorial coverage before resolving dependencies or writing any candidate files.
+    copy_check = subprocess.run(['node', str(Path(__file__).with_name('check-article-copy.mjs')), '--stdin'],
+        input=encode({'version': metadata, 'pages': blueprint['pages']}), capture_output=True, timeout=30)
+    if copy_check.returncode:
+        raise ValueError(copy_check.stderr.decode() or 'Article copy check failed')
     plan = lock_plan(sources, index, previous, metadata, version, cargo_bin, deadline)
     outputs, resolved = example_outputs(root, version, metadata, plan, cargo_bin, deadline, bound)
     warning = next(((i, line) for i, line in enumerate((sources / 'README.md').read_text().splitlines(), 1)

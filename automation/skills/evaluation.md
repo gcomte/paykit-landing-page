@@ -1,5 +1,7 @@
 # Independent evaluation — v2
 
+`docs-article-copy-no-source-coverage`: Keep documentation coverage in the existing “Covers Paykit …” sidebar footer. In either track, do not announce the selected Paykit snapshot, release, branch, tag or commit in article headings, prose, lists, link labels, diagram text or captions. Describe behavior and prerequisites directly. Retain immutable source link destinations, evidence, machine-readable catalogue metadata, technical compatibility requirements and exact runnable dependency pins. Check the author blueprint and the generated articles before publishing.
+
 The separate editorial clarity gate in `WEEKLY.md` and `editorial-review.md` is active for regenerated candidates. It supplements, never replaces, factual review and newcomer discovery. The existing first-action and plain-language checks below still apply in factual/evidence review where relevant; their earlier wording does not defer the new standalone editorial perspective.
 
 Current operative flow is ../WEEKLY.md: weekly Sunday 05:00 UTC, newest published release selection, generated glossary and Resources, independent factual/code review and proportionate software/browser QA. Historical full-pipeline CLI/lease/four-walkthrough examples below are reference only; SDK execution/playground setup remains deferred, and the coordinating agent still uses a model on no-change.

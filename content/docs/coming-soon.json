@@ -286,19 +286,6 @@
           ]
         },
         {
-          "id": "snapshot",
-          "title": "Use one source snapshot",
-          "evidence": [
-            "coming-soon-lib-package",
-            "coming-soon-sdk-package",
-            "coming-soon-ffi-package",
-            "coming-soon-resources-ffi-building"
-          ],
-          "paragraphs": [
-            "These pages cover the published prerelease v0.1.1-rc9 at commit 0b9c63d25dbd0cd5e7cf6ec577bc170732d350be. The paykit-lib, paykit-sdk and paykit-ffi manifests all declare 0.1.1-rc9. Use the exact Git revision shown in each demo. The tag alone does not establish registry-package or generated mobile-binding availability."
-          ]
-        },
-        {
           "id": "path",
           "title": "From a demo to an application",
           "evidence": [
@@ -348,7 +335,7 @@
           "href": "https://github.com/pubky/paykit-rs/blob/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be/paykit-sdk/src/domain/adapters/mod.rs"
         },
         {
-          "label": "Official integration skill — v0.1.1-rc9 source-tagged prerelease",
+          "label": "Official integration skill",
           "href": "https://github.com/pubky/paykit-rs/blob/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be/skills/paykit/SKILL.md"
         }
       ]
@@ -446,7 +433,7 @@
             "For sync_public_endpoints, the receiving-details callback supplies this App ID’s complete desired public set in the management scope. Omitting a managed identifier requests its removal; an empty set requests removal of them all. If a receiving backend is not ready, return an error instead of an incomplete set. Even on the first sync, check each desired identifier in EndpointSyncReport.published, each omitted managed identifier in .removed, and both groups in .failed. Ok(report) alone does not confirm the outcome for any one identifier. A .published entry can mean the remote payload already matched; a .removed entry can mean the endpoint was already absent. Report the reconciled state, not a new write or deletion.",
             "Before delegating Paykit access or publishing private app capabilities, the identity authorizer establishes the matching signed Noise key authorization. For initial setup, the authorizer calls publish_paykit_noise_key_authorization with the current Paykit key, the Pubky identity secret and a live PAYKIT_AUTHORIZER_SESSION_CAPABILITIES session. A matching current record serves the whole identity; do not republish it for each app. Give an ordinary delegated app only its PAYKIT_SESSION_CAPABILITIES session and the current Paykit secret, never the Pubky identity secret or write access to the authority path.",
             "A public-only registry entry does not itself require an initialized Noise key. But the PubkySharedStateStorage provider needs a live session with PAYKIT_SESSION_CAPABILITIES and the identity-wide Paykit key, even for public-only publication or sync. When the runtime session supplies that key, publication checks it against the signed authorization. A direct public library lookup needs neither the shared backing nor this key.",
-            "On a fresh backing, initialize the SDK. No backup means no restore. If restoring an authorized backup, check eligibility in Boundaries and restore before app publication or endpoint sync. Each participating app then republishes its own entry before new app-attributed work; follow the ordinary restore steps there to relink reported peers before resuming their private work. A refusal is not permission to erase state. To enroll, call publish_paykit_app with a live session and the PaykitApp record for your configured App ID. RC9 refreshes identity and publishes within one storage operation, not one rollback boundary."
+            "On a fresh backing, initialize the SDK. No backup means no restore. If restoring an authorized backup, check eligibility in Boundaries and restore before app publication or endpoint sync. Each participating app then republishes its own entry before new app-attributed work; follow the ordinary restore steps there to relink reported peers before resuming their private work. A refusal is not permission to erase state. To enroll, call publish_paykit_app with a live session and the PaykitApp record for your configured App ID. The SDK refreshes identity and publishes within one storage operation, not one rollback boundary."
           ],
           "links": [
             {
@@ -503,12 +490,12 @@
           ],
           "paragraphs": [
             "The tutorials use paykit-lib to expose a small protocol outcome. A stateful Rust app can integrate paykit-sdk for durable coordination workflows. Swift/Kotlin integrations use the source-matched FFI surface; these pages do not claim a tested mobile build.",
-            "In RC9, Pubky clients created by the bindings use HTTP PKARR relays for identity records, including on local testnets. The clients do not connect directly to the DHT (distributed hash table) for these records. When publishing a record, the client still waits for the relay."
+            "Pubky clients created by the bindings use HTTP PKARR relays for identity records, including on local testnets. The clients do not connect directly to the DHT (distributed hash table) for these records. When publishing a record, the client still waits for the relay."
           ]
         },
         {
           "id": "implemented-development",
-          "title": "Implemented in the v0.1.1-rc9 snapshot",
+          "title": "Read requests and track issued receipts",
           "evidence": [
             "coming-soon-read-helper",
             "coming-soon-read-helper-code",
@@ -543,8 +530,8 @@
             "The receipt issuance view derives AccessSent from a recorded send or the peer’s Delivery Confirmation for the matching Receipt Access. It derives AccessFailed for an invalid or recovery-required message when publication is not established. The stored issuance remains AccessQueued. The mobile bindings expose the derived status, updated_at and last_error. These fields do not say that the peer read the receipt or that payment settled."
           ],
           "list": [
-            "RC9 profile routing: fetch_pubky_profile prefers /pub/social/v1/profile.json and tries the legacy pubky.app profile only when it is absent, not after a read error. Profile publication follows the identity's migration flag. Apps editing the shared profile must add PUBKY_APP_PROFILE_SESSION_CAPABILITIES, including migration-flag read access; these are separate from Paykit session scopes.",
-            "RC9 reservation-backed list sync: after restart, an unchanged list with the same unexpired reservations can reuse its sent outbound record when the peer is Linked, stored link state still matches, and the send was more than five minutes after the peer's last link change or private receive. If the sent record cannot be reused, the SDK can queue a replacement and try to send it. An in-progress Encrypted Link handshake can leave it queued for later; the report separates queue failures from delivery failures. Timestamp-based reuse alone is not reported in acknowledged: this runtime did not witness that publication."
+            "Profile routing: fetch_pubky_profile prefers /pub/social/v1/profile.json and tries the legacy pubky.app profile only when it is absent, not after a read error. Profile publication follows the identity's migration flag. Apps editing the shared profile must add PUBKY_APP_PROFILE_SESSION_CAPABILITIES, including migration-flag read access; these are separate from Paykit session scopes.",
+            "Reservation-backed list sync: after restart, an unchanged list with the same unexpired reservations can reuse its sent outbound record when the peer is Linked, stored link state still matches, and the send was more than five minutes after the peer's last link change or private receive. If the sent record cannot be reused, the SDK can queue a replacement and try to send it. An in-progress Encrypted Link handshake can leave it queued for later; the report separates queue failures from delivery failures. Timestamp-based reuse alone is not reported in acknowledged: this runtime did not witness that publication."
           ],
           "links": [
             {
@@ -588,23 +575,23 @@
           "href": "https://github.com/pubky/paykit-rs/blob/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be/paykit-ffi/src/receipts/mod.rs"
         },
         {
-          "label": "RC9 app publication implementation",
+          "label": "App publication implementation",
           "href": "https://github.com/pubky/paykit-rs/blob/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be/paykit-sdk/src/runtime/app_registry.rs#L310-L388"
         },
         {
-          "label": "RC9 FFI client network routing",
+          "label": "FFI client network routing",
           "href": "https://github.com/pubky/paykit-rs/blob/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be/paykit-ffi/src/session.rs#L1044-L1070"
         },
         {
-          "label": "RC9 Pubky profile read routing",
+          "label": "Pubky profile read routing",
           "href": "https://github.com/pubky/paykit-rs/blob/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be/paykit-sdk/src/runtime/profiles.rs#L258-L291"
         },
         {
-          "label": "RC9 migration-aware profile publication",
+          "label": "Migration-aware profile publication",
           "href": "https://github.com/pubky/paykit-rs/blob/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be/paykit-sdk/src/runtime/pubky_app_profile.rs#L62-L116"
         },
         {
-          "label": "RC9 reservation-backed list sync and restart reuse",
+          "label": "Reservation-backed list sync and restart reuse",
           "href": "https://github.com/pubky/paykit-rs/blob/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be/paykit-sdk/src/runtime/private_lists.rs#L422-L451"
         }
       ]
@@ -983,7 +970,7 @@
             "The wallet demo uses an in-memory endpoint map, not live discovery. Its payload is deliberately not a payable invoice.",
             "The point-of-sale demo validates and parses local terms. It opens no encrypted link, negotiates no conversion and settles no order.",
             "Decimal/asset syntax validation does not establish asset precision, an exchange rate, economic correctness or counterparty capability.",
-            "The pinned implementation and test sources were inspected, not executed for this refresh. No SDK, demo, mobile-binding or live-network run is claimed; these pages are not a security audit or proof of your deployment."
+            "The examples do not verify an SDK, mobile binding or live network deployment. They are not a security audit."
           ],
           "links": [
             {
@@ -1005,7 +992,7 @@
           ],
           "paragraphs": [
             "The specs/v0.2 folder is a review candidate for a redesigned transport and coordination model. Its README says the design is not frozen, adds no code and leaves v0.1 as the current protocol.",
-            "Do not read those proposed guarantees into this development snapshot. The source-pinned demos and the implemented SDK remain the basis of these pages; there is no shipping promise for the redesign."
+            "Do not rely on the proposed guarantees when integrating the SDK. There is no shipping promise for the redesign."
           ]
         }
       ],
@@ -1023,7 +1010,7 @@
           "href": "https://github.com/pubky/paykit-rs/blob/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be/paykit-sdk/src/runtime/noise_key_authorization.rs"
         },
         {
-          "label": "Official integration skill — v0.1.1-rc9 source-tagged prerelease",
+          "label": "Official integration skill",
           "href": "https://github.com/pubky/paykit-rs/blob/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be/skills/paykit/SKILL.md"
         },
         {
@@ -1067,7 +1054,7 @@
           ],
           "links": [
             {
-              "label": "Download the wallet demo for this version",
+              "label": "Download the wallet demo",
               "href": "/docs-examples/coming-soon/paykit-wallet-coming-soon.tar.gz"
             }
           ]
@@ -1083,7 +1070,7 @@
           ],
           "paragraphs": [
             "After extraction, check for Cargo.toml, Cargo.lock, rust-toolchain.toml and src/main.rs. Run the downloaded demo as a unit rather than copying the code blocks.",
-            "The manifest pins paykit-lib to Git revision 0b9c63d25dbd0cd5e7cf6ec577bc170732d350be, the source selected for v0.1.1-rc9. Keep this exact source pin rather than substituting a registry dependency or floating branch.",
+            "Keep the paykit-lib Git dependency in the demo’s Cargo.toml. Do not replace it with a registry dependency or a floating branch.",
             "Run these commands in order from the directory holding the archive. Keep Cargo.lock and use --locked. In the extracted directory, check that rust-toolchain.toml selects Rust 1.91.1 before running Cargo."
           ],
           "code": [
@@ -1115,7 +1102,7 @@
           "code": [
             {
               "language": "toml",
-              "caption": "Exact dependency source for this snapshot.",
+              "caption": "Demo dependency in Cargo.toml.",
               "code": "[package]\nname = \"paykit-wallet-demo\"\nversion = \"0.0.0\"\nedition = \"2021\"\nrust-version = \"1.91.1\"\n\n[workspace]\nresolver = \"3\"\n\n[dependencies]\npaykit-lib = { git = \"https://github.com/pubky/paykit-rs\", rev = \"0b9c63d25dbd0cd5e7cf6ec577bc170732d350be\" }\n"
             },
             {
@@ -1173,7 +1160,7 @@
             "coming-soon-adapter-selection"
           ],
           "list": [
-            "tar reports a missing file: download this version's archive first, keep its filename unchanged and run extraction from the download directory.",
+            "tar reports a missing file: download the linked archive first, keep its filename unchanged and run extraction from the download directory.",
             "cargo or rustup is missing, or Rust 1.91.1 cannot be selected: install/repair rustup, then rerun inside the extracted directory so rust-toolchain.toml is discovered.",
             "If Cargo reports a missing C compiler, linker or other native build tool, check your platform’s setup for the tool named in the error, then retry. If a dependency or toolchain download fails, check your internet connection; payment credentials are not needed.",
             "Cargo says the lock file needs updating: use a fresh extraction and cargo run --locked. Do not delete the lock, loosen the version or switch to a floating branch to make the demo pass.",
@@ -1362,7 +1349,7 @@
           "href": "https://github.com/pubky/paykit-rs/blob/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be/paykit-lib/src/tests/payment_endpoint.rs"
         },
         {
-          "label": "Official integration skill — v0.1.1-rc9 source-tagged prerelease",
+          "label": "Official integration skill",
           "href": "https://github.com/pubky/paykit-rs/blob/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be/skills/paykit/SKILL.md"
         }
       ]
@@ -1415,7 +1402,7 @@
           ],
           "links": [
             {
-              "label": "Download the point-of-sale demo for this version",
+              "label": "Download the point-of-sale demo",
               "href": "/docs-examples/coming-soon/paykit-point-of-sale-coming-soon.tar.gz"
             }
           ]
@@ -1444,7 +1431,7 @@
           ],
           "paragraphs": [
             "After extraction, check for Cargo.toml, Cargo.lock, rust-toolchain.toml and src/main.rs. Run the downloaded demo as a unit rather than copying the code blocks.",
-            "The manifest pins paykit-lib to Git revision 0b9c63d25dbd0cd5e7cf6ec577bc170732d350be, the source selected for v0.1.1-rc9. Keep this exact source pin rather than substituting a registry dependency or floating branch.",
+            "Keep the paykit-lib Git dependency in the demo’s Cargo.toml. Do not replace it with a registry dependency or a floating branch.",
             "Run these commands in order from the directory holding the archive. Keep Cargo.lock and use --locked. In the extracted directory, check that rust-toolchain.toml selects Rust 1.91.1 before running Cargo."
           ],
           "code": [
@@ -1490,7 +1477,7 @@
           "code": [
             {
               "language": "toml",
-              "caption": "Exact dependency source for this snapshot.",
+              "caption": "Demo dependency in Cargo.toml.",
               "code": "[package]\nname = \"paykit-point-of-sale-demo\"\nversion = \"0.0.0\"\nedition = \"2021\"\nrust-version = \"1.91.1\"\n\n[workspace]\nresolver = \"3\"\n\n[dependencies]\npaykit-lib = { git = \"https://github.com/pubky/paykit-rs\", rev = \"0b9c63d25dbd0cd5e7cf6ec577bc170732d350be\" }\n"
             },
             {
@@ -1587,7 +1574,7 @@
             "coming-soon-redacted-error-context"
           ],
           "list": [
-            "tar reports a missing file: download this version's archive first, keep its filename unchanged and run extraction from the download directory.",
+            "tar reports a missing file: download the linked archive first, keep its filename unchanged and run extraction from the download directory.",
             "cargo or rustup is missing, or Rust 1.91.1 cannot be selected: install/repair rustup, then rerun inside the extracted directory so rust-toolchain.toml is discovered.",
             "If Cargo reports a missing C compiler, linker or other native build tool, check your platform’s setup for the tool named in the error, then retry. If a dependency or toolchain download fails, check your internet connection; payment credentials are not needed.",
             "Cargo says the lock file needs updating: use a fresh extraction and cargo run --locked. Do not delete the lock, loosen the version or switch to a floating branch to make the demo pass.",
@@ -1756,7 +1743,7 @@
           "href": "https://github.com/pubky/paykit-rs/blob/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be/paykit-sdk/src/runtime/payment_requests.rs"
         },
         {
-          "label": "Official integration skill — v0.1.1-rc9 source-tagged prerelease",
+          "label": "Official integration skill",
           "href": "https://github.com/pubky/paykit-rs/blob/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be/skills/paykit/SKILL.md"
         }
       ]
@@ -1764,7 +1751,7 @@
     {
       "slug": "glossary",
       "title": "Glossary",
-      "description": "Key terms for reading this version's wallet, point-of-sale and payment-coordination guides.",
+      "description": "Key terms for reading the wallet, point-of-sale and payment-coordination guides.",
       "group": "Reference",
       "kind": "reference",
       "sections": [
@@ -1925,7 +1912,7 @@
           ],
           "links": [
             {
-              "label": "Read the snapshot-specific receipt behavior",
+              "label": "Read how receipt delivery status works",
               "href": "/docs/coming-soon/components#implemented-development"
             }
           ]
@@ -2329,7 +2316,7 @@
       "title": "Resources",
       "group": "Reference",
       "kind": "reference",
-      "description": "Version-pinned upstream reading for choosing an integration layer and checking application responsibilities.",
+      "description": "Upstream guides for choosing an integration layer and checking application responsibilities.",
       "sections": [
         {
           "id": "protocol-overview",
@@ -2343,7 +2330,7 @@
           ],
           "links": [
             {
-              "label": "Repository overview — v0.1.1-rc9",
+              "label": "Repository overview",
               "href": "https://github.com/pubky/paykit-rs/blob/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be/README.md"
             },
             {
@@ -2356,7 +2343,7 @@
           "id": "rust-library",
           "title": "Use the stateless Rust library",
           "paragraphs": [
-            "The library README covers stateless Rust protocol helpers and caller-owned Pubky sessions, keys and timeouts. For this RC9 snapshot, check your dependency pin rather than copying the README's 0.1.0 quick-start dependency."
+            "The library README covers stateless Rust protocol helpers and caller-owned Pubky sessions, keys and timeouts. If you are running the demo, keep the dependency in its Cargo.toml rather than copying the README’s quick-start dependency."
           ],
           "evidence": [
             "coming-soon-resources-library-scope",
@@ -2365,7 +2352,7 @@
           ],
           "links": [
             {
-              "label": "Library README — v0.1.1-rc9",
+              "label": "Library README",
               "href": "https://github.com/pubky/paykit-rs/blob/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be/paykit-lib/README.md"
             }
           ]
@@ -2382,7 +2369,7 @@
           ],
           "links": [
             {
-              "label": "SDK README — v0.1.1-rc9",
+              "label": "SDK README",
               "href": "https://github.com/pubky/paykit-rs/blob/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be/paykit-sdk/README.md"
             },
             {
@@ -2404,7 +2391,7 @@
           ],
           "links": [
             {
-              "label": "Mobile binding README — v0.1.1-rc9",
+              "label": "Mobile binding README",
               "href": "https://github.com/pubky/paykit-rs/blob/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be/paykit-ffi/README.md"
             }
           ]
@@ -2421,7 +2408,7 @@
           ],
           "links": [
             {
-              "label": "Official upstream Paykit skill — v0.1.1-rc9",
+              "label": "Official upstream Paykit skill",
               "href": "https://github.com/pubky/paykit-rs/blob/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be/skills/paykit/SKILL.md"
             }
           ]
@@ -2443,7 +2430,7 @@
           ],
           "links": [
             {
-              "label": "Shared-state storage contract — v0.1.1-rc9",
+              "label": "Shared-state storage contract",
               "href": "https://github.com/pubky/paykit-rs/blob/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be/paykit-sdk/src/storage/pubky_shared.rs"
             },
             {
@@ -2454,16 +2441,16 @@
         },
         {
           "id": "change-history",
-          "title": "Compare the snapshot's change history",
+          "title": "Check the changelog before upgrading",
           "paragraphs": [
-            "Use the pinned changelog to compare recorded changes when planning an update. Read its Unreleased section as snapshot notes, not a promise that every entry is a separately shipped release."
+            "Use the changelog to compare changes when planning an update. An entry under Unreleased does not mean the change has shipped."
           ],
           "evidence": [
             "coming-soon-resources-changelog"
           ],
           "links": [
             {
-              "label": "Snapshot changelog — v0.1.1-rc9",
+              "label": "Changelog",
               "href": "https://github.com/pubky/paykit-rs/blob/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be/CHANGELOG.md"
             }
           ]
@@ -2471,15 +2458,15 @@
       ],
       "sourceLinks": [
         {
-          "label": "Protocol overview — v0.1.1-rc9",
+          "label": "Protocol overview",
           "href": "https://github.com/pubky/paykit-rs/blob/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be/README.md"
         },
         {
-          "label": "Stateful Rust integration — v0.1.1-rc9",
+          "label": "Stateful Rust integration",
           "href": "https://github.com/pubky/paykit-rs/blob/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be/paykit-sdk/README.md"
         },
         {
-          "label": "Official integration skill — v0.1.1-rc9",
+          "label": "Official integration skill",
           "href": "https://github.com/pubky/paykit-rs/blob/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be/skills/paykit/SKILL.md"
         }
       ]
