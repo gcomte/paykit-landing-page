@@ -232,18 +232,20 @@
       "sections": [
         {
           "id": "purpose",
-          "title": "Coordinate a payment, not custody it",
+          "title": "Coordinate a payment without moving funds",
           "evidence": [
             "coming-soon-lib-scope",
             "coming-soon-adapter-boundary",
             "coming-soon-scope-policy",
             "coming-soon-skill-link",
             "coming-soon-payload-list",
-            "coming-soon-glossary-endpoint-pair"
+            "coming-soon-glossary-endpoint-pair",
+            "coming-soon-resources-overview",
+            "coming-soon-resources-vocabulary"
           ],
           "paragraphs": [
             "Paykit helps applications discover how a counterparty can receive payment and exchange payment-related messages over Pubky. A payment endpoint pairs an endpoint-type identifier with its receiving-detail payload; a rail is the payment system your application uses to act on it.",
-            "Paykit is not a wallet balance or settlement service. Your application retains funds, user authorization, rail execution and settlement checks. Start with a local demo before adding identity, storage or network access."
+            "Your application handles funds, authorizes the payment, executes it on the rail and checks whether it settled. Start with a local demo before adding identity, storage or network access."
           ],
           "links": [
             {
@@ -266,7 +268,10 @@
             "coming-soon-ffi",
             "coming-soon-ffi-package",
             "coming-soon-storage-contract",
-            "coming-soon-resources-ffi-surface"
+            "coming-soon-resources-ffi-surface",
+            "coming-soon-resources-library-callers",
+            "coming-soon-resources-sdk-state",
+            "coming-soon-resources-ffi-building"
           ],
           "list": [
             "paykit-lib: validated values, app-scoped public discovery and private protocol helpers. You manage sessions and durable state when using this layer directly.",
@@ -286,10 +291,11 @@
           "evidence": [
             "coming-soon-lib-package",
             "coming-soon-sdk-package",
-            "coming-soon-ffi-package"
+            "coming-soon-ffi-package",
+            "coming-soon-resources-ffi-building"
           ],
           "paragraphs": [
-            "These development pages use the source-tagged prerelease v0.1.1-rc9 at commit 0b9c63d25dbd0cd5e7cf6ec577bc170732d350be. The paykit-lib, paykit-sdk and paykit-ffi manifests all declare 0.1.1-rc9. The tutorials use an exact Git revision, not a floating branch. A source tag does not establish registry-package or generated mobile-binding availability."
+            "These pages cover the published prerelease v0.1.1-rc9 at commit 0b9c63d25dbd0cd5e7cf6ec577bc170732d350be. The paykit-lib, paykit-sdk and paykit-ffi manifests all declare 0.1.1-rc9. Use the exact Git revision shown in each demo. The tag alone does not establish registry-package or generated mobile-binding availability."
           ]
         },
         {
@@ -299,7 +305,21 @@
             "coming-soon-endpoint-read",
             "coming-soon-request-send",
             "coming-soon-adapter-boundary",
-            "coming-soon-shared-state"
+            "coming-soon-shared-state",
+            "coming-soon-app-scope",
+            "coming-soon-endpoint-id",
+            "coming-soon-payload-list",
+            "coming-soon-terms",
+            "coming-soon-terms-build",
+            "coming-soon-amount-construction",
+            "coming-soon-amount-test",
+            "coming-soon-request-construction",
+            "coming-soon-serialize",
+            "coming-soon-parse",
+            "coming-soon-parsed-access",
+            "coming-soon-roundtrip-test",
+            "coming-soon-resources-overview",
+            "coming-soon-noise-publish"
           ],
           "list": [
             "Wallet outcome: choose a known endpoint type and handle no shared rail without sending money.",
@@ -349,7 +369,9 @@
             "coming-soon-endpoint-read",
             "coming-soon-endpoint-write",
             "coming-soon-public-io",
-            "coming-soon-adapter-boundary"
+            "coming-soon-adapter-boundary",
+            "coming-soon-resources-sdk-state",
+            "coming-soon-lib-scope"
           ],
           "paragraphs": [
             "The SDK adds durable coordination around the library. Pubky supplies the network/storage backend; the payment rail is a separate application integration."
@@ -388,7 +410,30 @@
             "coming-soon-endpoint-sync-report-removal-error",
             "coming-soon-endpoint-sync-report-return",
             "coming-soon-backup-restore-session-contract",
-            "coming-soon-backup-restore-session-gates"
+            "coming-soon-backup-restore-session-gates",
+            "coming-soon-sync-desired-write",
+            "coming-soon-sync-return",
+            "coming-soon-shared-access-check",
+            "coming-soon-shared-access-operation",
+            "coming-soon-public-only-registry",
+            "coming-soon-publication-registry-check",
+            "coming-soon-publication-key-present",
+            "coming-soon-local-authorization-check",
+            "coming-soon-local-authorization-missing",
+            "coming-soon-noise-publish",
+            "coming-soon-endpoint-read",
+            "coming-soon-resources-sdk-inputs",
+            "coming-soon-sync-matching-revision",
+            "coming-soon-delegation-order-and-grants",
+            "coming-soon-identity-key-implementation",
+            "coming-soon-noise-validate",
+            "coming-soon-shared-state",
+            "coming-soon-deployment-gcs-object-storage",
+            "coming-soon-shared-state-backend-repair",
+            "coming-soon-normal-restore-app-reactivation",
+            "coming-soon-normal-restore-report-peers",
+            "coming-soon-receipt-access-same-peer-link-recovery",
+            "coming-soon-normal-restore-binding-contract"
           ],
           "list": [
             "StorageAdapter: commits SDK mutations atomically and preserves ordering. Apps sharing a Pubky identity must share the same logical durable state.",
@@ -396,10 +441,12 @@
             "PaymentAdapter: supplies receiving details, candidate selection and payment targets. It does not execute payments or validate settlement for you."
           ],
           "paragraphs": [
-            "A Pubky public key identifies the shared identity. The App ID names one app within that identity for attribution; it is not another identity or a handshake key. For live private communication, supply authenticated Pubky access and matching identity-wide Paykit key material.",
+            "A Pubky public key identifies the shared identity. The App ID names one app within that identity for attribution; it is not another identity or a handshake key. For live private communication, you need authenticated Pubky access and matching identity-wide Paykit key material. Before the first live use of PubkySharedStateStorage, verify the deployment against “A production shared-state prerequisite” in Boundaries. Do not initialize with this adapter on an unverified backend.",
             "Atomicity applies to each storage transaction, not the whole multi-transaction operation: later failure does not roll back earlier commits. A storage operation must not call SDK methods or wait on spawned tasks that access the same storage. Session creation, persistence, capability renewal and identity-wide key distribution remain application responsibilities.",
-            "When your app calls sync_public_endpoints, its receiving-details callback must return this App ID’s complete desired public set in the configured management scope. Omitting a managed identifier attempts removal; an intentionally empty set attempts to withdraw all endpoints in that scope. Ok(report) alone does not confirm withdrawal: check EndpointSyncReport.removed and .failed for the old identifiers. If any receiving backend is not ready, return an error from the callback rather than an empty or partial set.",
-            "App enrollment is explicit: with an active Pubky session, call publish_paykit_app with the configured app’s PaykitApp record to add or replace it in the identity-wide registry. In RC9, initial identity refresh and publication share one SDK storage operation; earlier commits can still survive a later error. Fresh setup needs no restore. If you intend to restore an authorized backup, check the linked session and backing requirements, then restore before publishing the app or syncing endpoints. A restore refusal is not permission to erase state."
+            "For sync_public_endpoints, the receiving-details callback supplies this App ID’s complete desired public set in the management scope. Omitting a managed identifier requests its removal; an empty set requests removal of them all. If a receiving backend is not ready, return an error instead of an incomplete set. Even on the first sync, check each desired identifier in EndpointSyncReport.published, each omitted managed identifier in .removed, and both groups in .failed. Ok(report) alone does not confirm the outcome for any one identifier. A .published entry can mean the remote payload already matched; a .removed entry can mean the endpoint was already absent. Report the reconciled state, not a new write or deletion.",
+            "Before delegating Paykit access or publishing private app capabilities, the identity authorizer establishes the matching signed Noise key authorization. For initial setup, the authorizer calls publish_paykit_noise_key_authorization with the current Paykit key, the Pubky identity secret and a live PAYKIT_AUTHORIZER_SESSION_CAPABILITIES session. A matching current record serves the whole identity; do not republish it for each app. Give an ordinary delegated app only its PAYKIT_SESSION_CAPABILITIES session and the current Paykit secret, never the Pubky identity secret or write access to the authority path.",
+            "A public-only registry entry does not itself require an initialized Noise key. But the PubkySharedStateStorage provider needs a live session with PAYKIT_SESSION_CAPABILITIES and the identity-wide Paykit key, even for public-only publication or sync. When the runtime session supplies that key, publication checks it against the signed authorization. A direct public library lookup needs neither the shared backing nor this key.",
+            "On a fresh backing, initialize the SDK. No backup means no restore. If restoring an authorized backup, check eligibility in Boundaries and restore before app publication or endpoint sync. Each participating app then republishes its own entry before new app-attributed work; follow the ordinary restore steps there to relink reported peers before resuming their private work. A refusal is not permission to erase state. To enroll, call publish_paykit_app with a live session and the PaykitApp record for your configured App ID. RC9 refreshes identity and publishes within one storage operation, not one rollback boundary."
           ],
           "links": [
             {
@@ -423,7 +470,11 @@
             "coming-soon-scope-policy",
             "coming-soon-noise-publish",
             "coming-soon-noise-pin",
-            "coming-soon-noise-validate"
+            "coming-soon-noise-validate",
+            "coming-soon-public-io",
+            "coming-soon-wallet-endpoint-payload-diagnostics",
+            "coming-soon-glossary-shared-identity",
+            "coming-soon-private-authorization-setup"
           ],
           "paragraphs": [
             "A Paykit App ID identifies which app owns a public endpoint and attributes private messages. Public endpoints live under /pub/paykit/v0/apps/{app_id}/endpoints/. Do not place secrets or private order details there.",
@@ -445,7 +496,10 @@
             "coming-soon-lib-package",
             "coming-soon-sdk-package",
             "coming-soon-rc9-ffi-network-contract",
-            "coming-soon-rc9-ffi-network-code"
+            "coming-soon-rc9-ffi-network-code",
+            "coming-soon-lib-scope",
+            "coming-soon-resources-sdk-state",
+            "coming-soon-resources-ffi-surface"
           ],
           "paragraphs": [
             "The tutorials use paykit-lib to expose a small protocol outcome. A stateful Rust app can integrate paykit-sdk for durable coordination workflows. Swift/Kotlin integrations use the source-matched FFI surface; these pages do not claim a tested mobile build.",
@@ -479,17 +533,24 @@
             "coming-soon-receipt-delivery-test",
             "coming-soon-adapter-boundary",
             "coming-soon-rc9-private-list-replacement-queue",
-            "coming-soon-rc9-private-list-outbound-outcomes"
+            "coming-soon-rc9-private-list-outbound-outcomes",
+            "coming-soon-claim-for-preparation"
           ],
           "paragraphs": [
             "The SDK includes read_payment_requests for one counterparty. In a bounded storage operation with a live session, it lists records only if identity status is initialized, the capability is PrivateLinkCapable, and the identity matches any expected identity you passed. If any of these checks fail, a successful result contains no request records; storage or session errors still propagate. Without a live session, it reads only locally available identity metadata and returns no request records. The upstream signed-out test covers that last case.",
-            "This read does not authorize payment or make later proof submission idempotent. Do not cache its result for payment checks or reuse it across a mutation. Earlier transaction commits survive a later error; only the documented outer-lock SharedStateBusy acquisition failure is a safe retry point, not every failure. This helper is not used by the local demos and is not a claim about the released API.",
+            "Do not cache this read for payment checks or reuse it across a mutation. It neither authorizes payment nor makes proof submission idempotent. Earlier transaction commits survive a later error. Only a SharedStateBusy error while acquiring the outer shared-storage lock is the documented safe retry here. For a received request, lookup is not a preparation claim: use the guarded payer step in the wallet guide.",
             "For receipt history, issued_receipt reads and decrypts a locally issued receipt, including metadata, before Receipt Access delivery. Another app sharing the identity can read it; missing records return NotFound and blocked counterparties return Policy. This is local SDK state access, not proof that a peer received the receipt or that payment settled.",
-            "Receipt issuance views derive AccessSent and AccessFailed from the matching outbound Receipt Access message; the durable issuance record remains AccessQueued. The FFI exposes these statuses and delivery-aware updated_at and last_error fields. These are source-inspected SDK/binding behaviors, not mobile or network tests performed by these tutorials."
+            "The receipt issuance view derives AccessSent from a recorded send or the peer’s Delivery Confirmation for the matching Receipt Access. It derives AccessFailed for an invalid or recovery-required message when publication is not established. The stored issuance remains AccessQueued. The mobile bindings expose the derived status, updated_at and last_error. These fields do not say that the peer read the receipt or that payment settled."
           ],
           "list": [
             "RC9 profile routing: fetch_pubky_profile prefers /pub/social/v1/profile.json and tries the legacy pubky.app profile only when it is absent, not after a read error. Profile publication follows the identity's migration flag. Apps editing the shared profile must add PUBKY_APP_PROFILE_SESSION_CAPABILITIES, including migration-flag read access; these are separate from Paykit session scopes.",
             "RC9 reservation-backed list sync: after restart, an unchanged list with the same unexpired reservations can reuse its sent outbound record when the peer is Linked, stored link state still matches, and the send was more than five minutes after the peer's last link change or private receive. If the sent record cannot be reused, the SDK can queue a replacement and try to send it. An in-progress Encrypted Link handshake can leave it queued for later; the report separates queue failures from delivery failures. Timestamp-based reuse alone is not reported in acknowledged: this runtime did not witness that publication."
+          ],
+          "links": [
+            {
+              "label": "Payer wallet: guarded claim and acceptance",
+              "href": "/docs/coming-soon/wallets#integrate"
+            }
           ]
         }
       ],
@@ -564,7 +625,9 @@
             "coming-soon-endpoint-read",
             "coming-soon-payload-list",
             "coming-soon-adapter-selection",
-            "coming-soon-adapter-boundary"
+            "coming-soon-adapter-boundary",
+            "coming-soon-public-path",
+            "coming-soon-glossary-endpoint-pair"
           ],
           "paragraphs": [
             "For public discovery, the payee publishes app-scoped receiving details and the payer reads that app's PaymentList. The endpoint identifier says which method the payload describes; the payload wrapper does not validate an invoice or make it payable.",
@@ -593,16 +656,31 @@
             "coming-soon-noise-validate",
             "coming-soon-adapter-boundary",
             "coming-soon-skill-link",
-            "coming-soon-private-request-rejection"
+            "coming-soon-private-request-rejection",
+            "coming-soon-idempotent-propose",
+            "coming-soon-claim-for-preparation",
+            "coming-soon-claim-app-capabilities",
+            "coming-soon-active-app-gate",
+            "coming-soon-request-app-gate",
+            "coming-soon-claim-one-owner",
+            "coming-soon-claim-display-check",
+            "coming-soon-accept-displayed-proposal",
+            "coming-soon-accept-transaction",
+            "coming-soon-claim-guard-enforcement",
+            "coming-soon-accounting-handoff"
           ],
           "paragraphs": [
-            "For request-based coordination, establish an authorized Encrypted Link first. The payee proposes an amount, asset, reference and accepted payment methods. The payer reviews the request and can accept or reject it; low-level callers must enforce the sender roles.",
-            "Only the application can authorize a financial action. Its rail integration executes the payment and checks the outcome. The point-of-sale demo stops before sending any private message."
+            "For a private request, the payee sends terms over an authorized Encrypted Link: an amount and asset, a payment reference and the accepted endpoint types. The payer reviews the proposal and can accept or reject it. Low-level library callers enforce these sender roles. An SDK proposal is queued locally first; it is not sent by retrying creation.",
+            "For a received SDK request, looking up eligible endpoints is not a preparation claim. One active payer app with payment_requests and outgoing_payments can hold the shared claim. Before preparing payment, use claim_payment_request_for_preparation with the payee key and request ID. Compare the returned proposal stream item ID, terms and applicable billing-period state with what was approved. If still Proposed, queue acceptance successfully against the displayed proposal stream item ID before execution. Claim and acceptance are not financial authorization. The app authorizes, executes and verifies the rail payment; the local point-of-sale demo stops before sending any message."
           ],
           "links": [
             {
               "label": "Try a local request round trip",
               "href": "/docs/coming-soon/point-of-sale"
+            },
+            {
+              "label": "Rust SDK: claim a received request before preparation",
+              "href": "https://github.com/pubky/paykit-rs/blob/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be/paykit-sdk/src/runtime/payment_requests.rs#L352-L366"
             }
           ],
           "diagram": {
@@ -630,14 +708,40 @@
             "coming-soon-receipt-delivery-test",
             "coming-soon-glossary-proposal-dedup-code",
             "coming-soon-request-proposal-local-result",
-            "coming-soon-backup-restore-link-trust"
+            "coming-soon-backup-restore-link-trust",
+            "coming-soon-receipt-access-invalid-prepared-send",
+            "coming-soon-receipt-access-same-peer-link-recovery",
+            "coming-soon-receipt-access-requeue-existing",
+            "coming-soon-receipt-access-normal-outbound-queue",
+            "coming-soon-receipt-access-read-same-issuance",
+            "coming-soon-redacted-error-context",
+            "coming-soon-followup-authorized-read-outbound-by-peer",
+            "coming-soon-followup-advance-stored-handshake-on-poll",
+            "coming-soon-proposal-record-ids",
+            "coming-soon-proposal-send-result",
+            "coming-soon-proposal-report-requeue",
+            "coming-soon-proposal-send-empty",
+            "coming-soon-recovery-live-session-probe",
+            "coming-soon-recovery-authorized-write",
+            "coming-soon-link-session-authorized-keys",
+            "coming-soon-recovery-queue-writable",
+            "coming-soon-identity-session-keys"
           ],
           "list": [
             "Accepted means acceptance is recorded locally, not that funds moved.",
             "ProofSubmitted means a Payment Proof is recorded locally for a one-time request. Validate method-specific evidence and the actual rail result before marking an order paid.",
-            "A queued proposal is local intent, not confirmed delivery. Before the first propose_payment_request_with_id call, persist the caller-supplied Payment Request ID with the counterparty and exact original terms. Retry the same logical request with those values as the same creating app and identity. The proposal’s returned Event ID and outbound message ID are separate identifiers, not retry inputs.",
+            "A queued proposal is local intent. Before the first propose_payment_request_with_id call, persist the caller-supplied Payment Request ID, counterparty and exact original terms. A matching retry as the same creating app and identity can return the original proposal identifiers; it does not send the message. Drive process_outbound_private_messages with the payer’s Pubky public key and compare proposal_outbound_message_id with the report’s sent IDs. A match reports publication, not peer processing, acceptance or payment. The proposal Event ID and outbound message ID are not retry inputs.",
             "Proposal idempotency depends on retained shared Event Message history, not a permanent independent ID registry. Deleting state or restoring a backup from before creation loses that protection; reconcile external order and execution records before recreating a request or executing payment.",
-            "AccessSent means Receipt Access was published, not that the peer read it. AccessFailed means delivery stopped without automatic retry because the outbound message is invalid or the link needs recovery. A retryable delivery error may leave AccessQueued with last_error set. None of these statuses verifies settlement."
+            "A retryable delivery error can leave Receipt Access queued with last_error set. Failed means the last storage or queueing attempt failed. AccessSent means publication was established by a recorded send or by the peer’s Delivery Confirmation for the matching access message, even if the original send was uncertain. Neither establishes that the peer read the receipt or that payment settled.",
+            "AccessFailed means Receipt Access delivery stopped without automatic retry. Check the same local issuance and its peer state; neither last_error nor the peer state alone tells you whether link recovery is appropriate. An authorized Rust operator with read-only access to the same backing can match the issuance’s outbound message ID, counterparty and Receipt Access kind to its outbound record. RecoveryRequired on that message identifies the link-recovery case; Invalid means stop and hand off. If the match or status cannot be established, stop. The read-only operator’s role ends with this classification.",
+            "For a confirmed RecoveryRequired Receipt Access on an unblocked peer, hand off to the authorized app operator. The app’s runtime needs a live private-link-capable session, matching identity-wide Paykit key material and write access to the same durable state. At handoff, the operator identifies the same counterparty’s Pubky public key, a bounded advance count and the original matched issuance whose Receipt Access status the runtime will reread after queue processing. The runtime calls ensure_link_with_peer with that key and count. While Linking, advance that peer’s stored handshake on the next bounded poll; rereading receipt status does not advance it. A completed link can requeue the existing RecoveryRequired Receipt Access if the issuing app is still registered and not retired. The runtime processes the existing queue with process_outbound_private_messages for that peer, then rereads the same issuance. Requeueing is not a delivery guarantee.",
+            "If the message is invalid, the cause is unclear, the peer is blocked or recovery is refused, stop and hand off to the app operator. Share only a sanitized failure category, SDK version and status, not raw identifiers or errors. Do not reissue the receipt or retry the payment to recover Receipt Access."
+          ],
+          "links": [
+            {
+              "label": "Rust SDK: start or advance Encrypted Link recovery for the same peer",
+              "href": "https://github.com/pubky/paykit-rs/blob/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be/paykit-sdk/src/runtime/encrypted_links.rs#L669-L688"
+            }
           ]
         },
         {
@@ -660,12 +764,24 @@
             "coming-soon-wallet-bound-request-private-resolver",
             "coming-soon-private-resolution-wait-fields",
             "coming-soon-private-list-freshness-implementation",
-            "coming-soon-pos-encrypted-link-recovery-reference"
+            "coming-soon-pos-encrypted-link-recovery-reference",
+            "coming-soon-resolver-origin-check",
+            "coming-soon-resolver-auth-view",
+            "coming-soon-resolver-uses-origin-set",
+            "coming-soon-wallet-private-bound-resolution-branch",
+            "coming-soon-bound-private-result",
+            "coming-soon-followup-list-consumption-all-and-bound-guard",
+            "coming-soon-wallet-private-list-consumption",
+            "coming-soon-direct-intake-peers",
+            "coming-soon-direct-intake-check",
+            "coming-soon-private-ready-blocked-policy",
+            "coming-soon-private-cached-peer-readiness",
+            "coming-soon-private-cached-blocked-policy"
           ],
           "paragraphs": [
-            "Public and private resolution are separate paths. A missing or recovering private link is not permission to expose a private payment through a public fallback. Request-bound endpoints further constrain the permitted destination; do not silently replace them.",
-            "Your app decides when a private list has been used. Before submitting a payment that uses up the list, save the payable result’s private_payment_list_version. Recheck with the same lookup and scope: same SDK state and peer, and the same Payment Request ID and any required App ID and endpoint constraints if the original lookup was request-scoped. Pass the saved value as after_private_payment_list_version. Bound request endpoints replace list discovery and have no list version.",
-            "WaitingForUpdatedPaymentList means the resolver found no newer list and returned no payable endpoints. Check state separately: RecoveryPending can accompany that status. Address the private refresh or link problem before rechecking; if the peer is marked RecoveryRequired, follow the Encrypted Link recovery reference below. After recovery, or when only waiting, repeat the original lookup with the saved version if your app decides to recheck. A live resolver can attempt direct receive itself, so separate intake is not required before every recheck. The Rust intake supervisor’s owner drains buffered work instead of directly receiving for a peer the supervisor owns; the supervisor lifecycle is not exposed in the mobile bindings. A live resolver recheck can still report PrivateIntakeModeConflict after a buffered drain if it attempts direct receive; handle that as an intake-mode error, not as an empty list. Do not resend the payment or switch to public discovery.",
+            "Public and private resolution are separate. A missing or recovering private link is not permission to fall back to public discovery. For bound request endpoints, the SDK checks the proposing app’s request authorization separately from the designated endpoint owner’s private_payments authorization in the payer’s current view. A blocked peer causes a Policy error in both live and cached resolution, before the SDK considers bound endpoints. If a valid request reaches the bound-endpoint check but private use is disallowed there or the endpoint owner lacks authorization, the call succeeds with NoEndpoint: no payable endpoints, no list version and no adapter selection. Do not select substitute endpoints.",
+            "For either list-based private resolver, serialize the handoff per peer. Before payment submission, durably record the payable result’s private_payment_list_version as consumed. Using any one endpoint consumes that entire version. Keep it consumed through pending or uncertain execution. Recheck with the saved token as after_private_payment_list_version in the same SDK state for the same peer; keep the same request ID, required App ID and endpoint constraints on request lookups. Bound endpoints bypass list discovery; keep the per-request execution guard even though there is no list version.",
+            "WaitingForUpdatedPaymentList means no newer applicable list was found: there are no payable endpoints. Also inspect the separate state; it may be RecoveryPending. If the peer is marked RecoveryRequired, use the linked recovery guidance. When rechecking, use the original lookup and saved token. The live resolver may try direct receive itself; a separate intake step is not always needed. Rust direct polling conflicts for a supervisor-owned peer or one with packets still buffered, not for every unrelated peer. Drain buffered work through the owner. A drain does not guarantee that a later live resolver avoids PrivateIntakeModeConflict; handle that as an error, not an empty list. Swift and Kotlin use polling: do not run it alongside a Rust supervisor on the same identity backing. That integration rule is broader than Rust’s per-peer runtime check. Do not resend payment or switch to public discovery.",
             "For received requests, resolve_public_payment_request returns Policy for a blocked counterparty and rechecks the block around public-provider and adapter calls. Plain resolve_public_contact_payment deliberately ignores Linked Peer state. Calls already in flight are not recalled, and reads inside one App's Payment List are not interrupted; do not treat this as cancellation of every public read."
           ],
           "links": [
@@ -730,7 +846,13 @@
             "coming-soon-serialize",
             "coming-soon-parse",
             "coming-soon-adapter-boundary",
-            "coming-soon-scope-policy"
+            "coming-soon-scope-policy",
+            "coming-soon-resources-overview",
+            "coming-soon-payload-list",
+            "coming-soon-skill-link",
+            "coming-soon-proof",
+            "coming-soon-receipt-status",
+            "coming-soon-receipt-status-code"
           ],
           "list": [
             "Paykit: validated protocol values, endpoint discovery, typed message encoding/decoding and SDK state coordination.",
@@ -751,10 +873,14 @@
             "coming-soon-skill-privacy",
             "coming-soon-shared-state",
             "coming-soon-identity-public-key",
-            "coming-soon-glossary-shared-identity"
+            "coming-soon-glossary-shared-identity",
+            "coming-soon-glossary-app-id",
+            "coming-soon-shared-state-backend-repair",
+            "coming-soon-backup-export-encrypt-before-transfer",
+            "coming-soon-backup-export-plain-runtime"
           ],
           "paragraphs": [
-            "Public endpoint payloads are public text. Private message raw_json and SDK backup/state exports are sensitive plaintext in the application, even when the transport or live shared-state resource is encrypted. Keep them out of logs and protect exported backups.",
+            "Public endpoint payloads are public text. Private message raw_json and SDK backup/state exports are sensitive plaintext in the application, even when the transport or live shared-state resource is encrypted. Keep them out of logs. The application must encrypt the plaintext returned by export_backup_state before storing or transporting it.",
             "Use identity-signed Noise key authorization and retained peer pins for private links. Registry metadata alone is not that authorization. The Pubky public key identifies the shared identity; an App ID attributes activity to an app within it, not a separate trust boundary. Authorized apps with shared identity keys and write access share private state.",
             "Live-state encryption does not conceal resource existence, size or update timing, and does not prevent homeserver replay."
           ]
@@ -773,12 +899,44 @@
             "coming-soon-sdk-publish-and-sync-setup",
             "coming-soon-sdk-sync",
             "coming-soon-backup-restore-session-contract",
-            "coming-soon-backup-restore-session-gates"
+            "coming-soon-backup-restore-session-gates",
+            "coming-soon-backup-shared-recovery-retry-contract",
+            "coming-soon-backup-shared-recovery-commit-order",
+            "coming-soon-backup-shared-recovery-preserve-replacement",
+            "coming-soon-redacted-error-context",
+            "coming-soon-followup-recovery-retry-key-sources",
+            "coming-soon-followup-recovery-storage-original-key",
+            "coming-soon-session-key-ownership",
+            "coming-soon-shared-access-check",
+            "coming-soon-shared-access-operation",
+            "coming-soon-public-only-registry",
+            "coming-soon-publication-registry-check",
+            "coming-soon-publication-key-present",
+            "coming-soon-local-authorization-check",
+            "coming-soon-local-authorization-missing",
+            "coming-soon-private-authorization-setup",
+            "coming-soon-endpoint-read",
+            "coming-soon-delegation-order-and-grants",
+            "coming-soon-noise-publish",
+            "coming-soon-identity-key-implementation",
+            "coming-soon-noise-validate",
+            "coming-soon-normal-restore-app-reactivation",
+            "coming-soon-normal-restore-report-peers",
+            "coming-soon-receipt-access-same-peer-link-recovery",
+            "coming-soon-normal-restore-queued-exception",
+            "coming-soon-normal-restore-binding-contract",
+            "coming-soon-followup-advance-stored-handshake-on-poll",
+            "coming-soon-pos-handshake-completed-checkpoint"
           ],
           "paragraphs": [
-            "If you deploy PubkySharedStateStorage, verify that every serving homeserver uses the GCS (Google Cloud Storage) object-storage backend, not filesystem storage. Homeserver 0.16.2 is the minimum; use a newer version only if it preserves the same storage guarantees. Paykit does not check the server version or storage backend for you. A newer Rust dependency or WebDAV-lock support does not establish compatibility. This homeserver/GCS requirement is specific to this adapter, not every SDK storage adapter.",
+            "Before first use of PubkySharedStateStorage, verify the deployment; do not proceed on an unverified backend. Its provider needs a live session with PAYKIT_SESSION_CAPABILITIES and the identity-wide Paykit key even for a public-only app. Before delegating those credentials, the identity authorizer must establish the matching signed Noise key authorization; an already-current match needs no new publication. The session and key are a shared-storage requirement, not a prerequisite for direct public library reads. Verify that every serving homeserver uses GCS (Google Cloud Storage), not filesystem storage. Homeserver 0.16.2 is the minimum; newer versions must preserve the same storage guarantees. Neither the client version nor WebDAV-lock support establishes compatibility. Paykit does not verify the server version or backend for you. These deployment requirements do not apply to every SDK storage adapter.",
             "Drain pre-upgrade writes before rollout. Do not serve traffic from mixed homeserver versions. All participating writers must use lock tokens. Separate device-local blobs do not satisfy the shared-identity contract. Failed or unconfirmed state publication can leave recovery pending; never replace a failed load with empty state just to proceed.",
-            "Fresh setup without a backup needs no restore. To restore an authorized backup, initialize an eligible backing that is empty apart from permitted identity setup, then restore before publishing the app or syncing its public endpoints. Normal restore refuses unexpired peer-link or Paykit App operation leases. An identity-scoped backup needs an active Pubky session for the same identity with PAYKIT_SESSION_CAPABILITIES. If the backup contains private state, that session must also be PrivateLinkCapable. A refusal is not permission to erase state. Do not attempt ordinary restore over an already published identity using PubkySharedStateStorage; its separate shared-state recovery is for missing or corrupt state. Use RequireRecovery for an old or uncertain backup, and reconcile payments made since export before paying again."
+            "Fresh setup without a backup needs no restore. To restore an authorized backup, initialize an eligible backing that is empty apart from permitted identity setup, then restore before publishing the app or syncing its public endpoints. Normal restore refuses unexpired peer-link or Paykit App operation leases. An identity-scoped backup needs an active Pubky session for the same identity with PAYKIT_SESSION_CAPABILITIES. If the backup contains private state, that session must also be PrivateLinkCapable. A refusal is not permission to erase state. Do not attempt ordinary restore over an already published identity using PubkySharedStateStorage.",
+            "For an old or uncertain backup, choose RequireRecovery: ordinary restore discards the saved Encrypted Link and handshake snapshots under this policy. After any ordinary restore, each participating app must republish its own App Registry entry before creating new app-attributed work. With RequireRecovery, use the restore report’s recovery_required_peers: for each listed peer, call ensure_link_with_peer with that peer’s Pubky public key and a bounded number of advances. If the report is Linking, advance the stored handshake on later bounded polls; resume that peer’s private work only once the replacement link is Linked. App-attributed queued messages need both their app’s republication and the replacement peer link; Delivery Confirmations do not need app republication. Reconcile payment accounting against payments made since export before paying again.",
+            "Privileged recovery is not ordinary restore. An authorized operator can replace missing shared state, or corrupt state with a readable current-generation header, while the App Registry still identifies the current key. Recovery requires an active PAYKIT_AUTHORIZER_SESSION_CAPABILITIES session, the Pubky identity secret and the existing protected signed authorization. Before the first attempt, verify that the trusted backup matches this identity. Retain that exact original backup and the original current Paykit key. Derive its next-generation successor from the Pubky identity secret and persist the successor securely. Both the SDK runtime’s session provider and shared storage’s live session must supply the original current Paykit key. Pass the saved backup and the persisted successor to recover_shared_state_from_backup(backup, replacement_key); the current key is not a call argument.",
+            "Recovery commits replacement state, then updates the App Registry, then publishes the replacement signed authorization. A later failure does not roll back earlier commits. If state has committed but either publication fails or is unconfirmed, retry with the exact original backup and the same persisted successor as arguments. Both the runtime and shared-storage sessions must still supply the original current Paykit key; do not switch either to the successor while publication is incomplete. Reusing identical inputs is the caller’s responsibility. The retry preserves valid replacement state, including later progress by other apps; do not reset it.",
+            "Only after recovery succeeds, distribute the persisted successor to authorized apps. Relink affected peers and reconcile payments made since the backup before resuming payment execution.",
+            "If the original inputs or eligibility cannot be established, or the SDK refuses recovery, pause private work and hand off to the authorized operator. Outside that workflow, share only the failed phase, a redacted failure category and the SDK version."
           ],
           "links": [
             {
@@ -786,12 +944,16 @@
               "href": "https://github.com/pubky/paykit-rs/blob/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be/paykit-sdk/README.md#L637-L649"
             },
             {
-              "label": "SDK backup eligibility, link policy and recovery",
-              "href": "https://github.com/pubky/paykit-rs/blob/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be/paykit-sdk/README.md#L751-L803"
+              "label": "Rust SDK: privileged shared-state recovery prerequisites and same-input retry",
+              "href": "https://github.com/pubky/paykit-rs/blob/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be/specs/paykit-sdk.md#L1911-L1933"
             },
             {
               "label": "Rust SDK: restore_backup_state session and capability requirements",
               "href": "https://github.com/pubky/paykit-rs/blob/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be/paykit-sdk/src/runtime/backup.rs#L19-L57"
+            },
+            {
+              "label": "Shared storage: session scopes and identity-wide Paykit key",
+              "href": "https://github.com/pubky/paykit-rs/blob/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be/paykit-sdk/src/storage/pubky_shared.rs#L133-L139"
             }
           ]
         },
@@ -803,7 +965,19 @@
             "coming-soon-payload-list",
             "coming-soon-roundtrip-test",
             "coming-soon-endpoint-test",
-            "coming-soon-adapter-boundary"
+            "coming-soon-adapter-boundary",
+            "coming-soon-app-scope",
+            "coming-soon-endpoint-id",
+            "coming-soon-terms",
+            "coming-soon-terms-build",
+            "coming-soon-amount-construction",
+            "coming-soon-amount-test",
+            "coming-soon-request-construction",
+            "coming-soon-serialize",
+            "coming-soon-parse",
+            "coming-soon-parsed-access",
+            "coming-soon-request-send",
+            "coming-soon-idempotent-propose"
           ],
           "list": [
             "The wallet demo uses an in-memory endpoint map, not live discovery. Its payload is deliberately not a payable invoice.",
@@ -872,7 +1046,8 @@
             "coming-soon-app-scope",
             "coming-soon-endpoint-id",
             "coming-soon-payload-list",
-            "coming-soon-adapter-boundary"
+            "coming-soon-adapter-boundary",
+            "coming-soon-skill-link"
           ],
           "paragraphs": [
             "Choose a known endpoint type from an in-memory PaymentList and handle an unsupported method without sending a payment.",
@@ -886,7 +1061,7 @@
             "coming-soon-lib-package"
           ],
           "list": [
-            "Install Rust through rustup so the included rust-toolchain.toml can select Rust 1.91.1. The shell commands below assume a terminal with tar.",
+            "Install rustup and have Rust 1.91.1 available for the demo. Use a shell with tar.",
             "Have internet access if the Rust toolchain, dependencies or exact Git revision need to be downloaded.",
             "Start in an empty working directory. Use the link below to download the archive into that directory; keep its filename unchanged."
           ],
@@ -907,9 +1082,9 @@
             "coming-soon-payload-list"
           ],
           "paragraphs": [
-            "The archive contains Cargo.toml, Cargo.lock, rust-toolchain.toml and src/main.rs; no separately copied code is needed.",
+            "After extraction, check for Cargo.toml, Cargo.lock, rust-toolchain.toml and src/main.rs. Run the downloaded demo as a unit rather than copying the code blocks.",
             "The manifest pins paykit-lib to Git revision 0b9c63d25dbd0cd5e7cf6ec577bc170732d350be, the source selected for v0.1.1-rc9. Keep this exact source pin rather than substituting a registry dependency or floating branch.",
-            "Run these commands in order from the directory holding the downloaded archive. Keep Cargo.lock and use --locked; the toolchain file selects the pinned compiler."
+            "Run these commands in order from the directory holding the archive. Keep Cargo.lock and use --locked. In the extracted directory, check that rust-toolchain.toml selects Rust 1.91.1 before running Cargo."
           ],
           "code": [
             {
@@ -926,7 +1101,13 @@
             "coming-soon-app-scope",
             "coming-soon-endpoint-id",
             "coming-soon-payload-list",
-            "coming-soon-lib-package"
+            "coming-soon-lib-package",
+            "coming-soon-lib-app-export",
+            "coming-soon-lib-demo-exports",
+            "coming-soon-adapter-selection",
+            "coming-soon-adapter-boundary",
+            "coming-soon-demo-app-id-validation",
+            "coming-soon-glossary-endpoint-type"
           ],
           "paragraphs": [
             "The choose function is application-owned selection policy, not an automatic Paykit rail selector. It checks a known method against the local map, asserts no match for an unsupported rail, and rejects an unsafe identifier."
@@ -986,7 +1167,10 @@
             "coming-soon-app-scope",
             "coming-soon-endpoint-id",
             "coming-soon-payload-list",
-            "coming-soon-skill-privacy"
+            "coming-soon-skill-privacy",
+            "coming-soon-issue-routing",
+            "coming-soon-redacted-error-context",
+            "coming-soon-adapter-selection"
           ],
           "list": [
             "tar reports a missing file: download this version's archive first, keep its filename unchanged and run extraction from the download directory.",
@@ -995,7 +1179,7 @@
             "Cargo says the lock file needs updating: use a fresh extraction and cargo run --locked. Do not delete the lock, loosen the version or switch to a floating branch to make the demo pass.",
             "No shared rail in your own data: compare the exact endpoint identifiers with your supported set. A wrapped payload is not proof that your backend can pay it.",
             "An assertion fails or stdout differs: note the error and the demo archive version, then retry a clean extraction. Do not use real funds or credentials to repair a local demo.",
-            "If the error persists after a clean extraction, use the public upstream Paykit issue tracker for a reproducible Paykit-related problem. Share only the demo archive name/version and a short redacted error. Note if it appears to be a documentation or packaging problem rather than an SDK error. Do not post keys, session data, backups, private messages, endpoint payloads or payment details."
+            "If a non-sensitive Paykit problem persists after a clean extraction, use the upstream issue tracker. Include the demo archive name/version and a short redacted error; say if the failure looks like documentation or packaging. Keep keys, session data, backups, messages, endpoint payloads and payment details out of the report. Do not report security vulnerabilities in public issues."
           ],
           "links": [
             {
@@ -1059,20 +1243,68 @@
             "coming-soon-private-resolution-wait-fields",
             "coming-soon-private-resolution-direct-receive",
             "coming-soon-payment-resolution-status-contract",
-            "coming-soon-shared-state-backend-repair"
+            "coming-soon-shared-state-backend-repair",
+            "coming-soon-wallet-endpoint-payload-diagnostics",
+            "coming-soon-wallet-private-list-consumption",
+            "coming-soon-wallet-private-bound-resolution-branch",
+            "coming-soon-followup-list-consumption-all-and-bound-guard",
+            "coming-soon-claim-for-preparation",
+            "coming-soon-resolver-origin-check",
+            "coming-soon-resolver-auth-view",
+            "coming-soon-resolver-uses-origin-set",
+            "coming-soon-bound-private-result",
+            "coming-soon-claim-app-capabilities",
+            "coming-soon-active-app-gate",
+            "coming-soon-request-app-gate",
+            "coming-soon-claim-one-owner",
+            "coming-soon-claim-display-check",
+            "coming-soon-accept-displayed-proposal",
+            "coming-soon-accept-transaction",
+            "coming-soon-claim-guard-enforcement",
+            "coming-soon-accounting-handoff",
+            "coming-soon-session-key-ownership",
+            "coming-soon-shared-access-check",
+            "coming-soon-shared-access-operation",
+            "coming-soon-public-only-registry",
+            "coming-soon-publication-registry-check",
+            "coming-soon-publication-key-present",
+            "coming-soon-local-authorization-check",
+            "coming-soon-local-authorization-missing",
+            "coming-soon-private-authorization-setup",
+            "coming-soon-noise-publish",
+            "coming-soon-sync-desired-write",
+            "coming-soon-sync-return",
+            "coming-soon-skill-link",
+            "coming-soon-client-public-handle",
+            "coming-soon-sync-matching-revision",
+            "coming-soon-private-resolver-cached-or-live",
+            "coming-soon-private-ready-blocked-policy",
+            "coming-soon-private-cached-peer-readiness",
+            "coming-soon-private-cached-blocked-policy",
+            "coming-soon-delegation-order-and-grants",
+            "coming-soon-identity-key-implementation",
+            "coming-soon-noise-validate",
+            "coming-soon-normal-restore-app-reactivation",
+            "coming-soon-normal-restore-report-peers",
+            "coming-soon-receipt-access-same-peer-link-recovery",
+            "coming-soon-identity-session-keys",
+            "coming-soon-normal-restore-binding-contract"
           ],
           "list": [
-            "Direct read-only lookup with paykit-lib: call get_payment_list with the PublicStorage handle from your Pubky client (public_storage()), the payee’s Pubky public key, and the App ID of the app that published the receiving details. The public key identifies the payee’s Pubky identity; the App ID selects one app’s list under that key. Keep client timeouts and fetch budgets explicit.",
+            "Direct read-only lookup with paykit-lib: call get_payment_list with the PublicStorage handle from your Pubky client (public_storage()), the payee’s Pubky public key, and the App ID of the app that published the receiving details. The public key identifies the payee’s Pubky identity; the App ID selects one app’s list under that key. Keep client timeouts and fetch budgets explicit. For diagnostics, use endpoint counts or redacted summaries. Do not print raw receiving payloads or send them to logs or telemetry.",
             "If you only have the payee’s Pubky public key, call `get_paykit_app_registry` with `PublicStorage` and that key to see registered App IDs before your app chooses which App ID to pass to `get_payment_list`. The registry may be absent or list several apps; a registration or default doesn’t guarantee a usable endpoint. A registry default is a preference, not a way to identify the intended checkout.",
-            "For standalone contact lookup with paykit-sdk, use resolve_public_contact_payment for public endpoints or resolve_private_contact_payment for private lists. Pass the payee’s Pubky public key (PubkyPublicKey) and optional amount context. For a first private-list lookup with no consumed version, pass None for after_private_payment_list_version; for a recheck, use the saved token in the same scope. Follow the linked guidance to check both the private result’s status and recovery state and avoid mixing intake modes.",
-            "For an actionable received Payment Request, pass the payee’s Pubky public key (PubkyPublicKey) and the received Payment Request ID (&PaymentRequestId) to a request-aware resolver. If the request has no bound endpoints, explicitly choose a mode: resolve_public_payment_request for public endpoints or resolve_private_payment_request for private lists. For the private-list path, pass None for after_private_payment_list_version if you have no consumed version, or the saved version when rechecking the same request. Both resolvers apply the request’s accepted endpoint identifiers and any required payee App ID before adapter selection. If the request has bound endpoints, use resolve_private_payment_request with None for the list token: only the specified endpoints are eligible, and they have no list version. Do not substitute another endpoint, switch automatically to public discovery after a private failure, or treat resolution as payment execution.",
-            "To publish your own endpoints, construct paykit-sdk with suitable storage, a live-session provider and your payment adapter. With a fresh setup and no backup, skip restore. If you are restoring an authorized backup, check session and backing eligibility in Boundaries, then restore before publishing the app or syncing its endpoints; do not erase state because restore is refused. With a live Pubky session, enroll with publish_paykit_app using the app’s PaykitApp record. Call sync_public_endpoints after your adapter can supply this App ID’s complete desired public set in the applicable management scope. Omitted managed identifiers (all of them for an intentionally empty set) are candidates for removal. Check EndpointSyncReport.removed and .failed before treating the old endpoints as withdrawn; Ok(report) alone is not enough.",
-            "Replace the demo payload and lookup policy with rail-specific target validation, user authorization, durable execution intent and settlement checks. Apps sharing an identity need one logical durable backing. If you choose PubkySharedStateStorage, check its homeserver, storage-backend and rollout requirements in Boundaries before deployment."
+            "For standalone contact lookup with paykit-sdk, use resolve_public_contact_payment for public endpoints or resolve_private_contact_payment for private lists. Pass the payee’s Pubky public key (PubkyPublicKey) and optional amount context. For a first private-list lookup with no consumed version, pass None for after_private_payment_list_version.",
+            "For a received request, look up destinations with the payee’s Pubky public key (PubkyPublicKey) and the received Payment Request ID (&PaymentRequestId). With no bound endpoints, choose resolve_public_payment_request or resolve_private_payment_request; for a first private-list lookup, pass None for after_private_payment_list_version. The resolvers filter by accepted endpoint identifiers and any required payee App ID before adapter selection. Neither lookup reserves the request for this wallet.",
+            "If the terms bind endpoints, use resolve_private_payment_request with None for the list token. The proposing app must be authorized for payment_requests. Separately, the designated endpoint owner must have private_payments in the payer’s current authorization view. A blocked peer causes a Policy error before endpoint selection, on both the live and cached resolution paths. If the validated request reaches the bound-endpoint check but private use is disallowed there or the owner lacks authorization, the call succeeds with NoEndpoint, no payable endpoints and no list version, without calling the adapter. Do not try another list, app or public endpoint. Keep a per-request execution guard; the list-version guard does not apply.",
+            "Before preparing payment for a received request, call claim_payment_request_for_preparation with the payee’s Pubky public key and received request ID. Only one payer app on the identity can hold this claim; it must be active with payment_requests and outgoing_payments. Compare the returned proposal_stream_item_id, terms and applicable billing-period state with the proposal the user approved. Stop if they differ. If it is still Proposed, successfully queue accept_payment_request with the payee key, request ID and the proposal stream item ID displayed for approval—not a newly read ID. Neither claim nor acceptance authorizes a payment. Keep the app’s authorization and execution checks; the accounting workflow also requires a reservation and a fresh execution handoff.",
+            "For either private-list resolver, serialize consumption per peer: durably save the payable result’s private_payment_list_version before submitting payment. Using one endpoint consumes the whole version. Keep it consumed through pending or uncertain execution. Recheck with the saved value as after_private_payment_list_version on the same SDK state and peer; for requests, keep the same request ID, required App ID and endpoint constraints. See Flows for waiting, recovery and intake-mode conflicts.",
+            "To publish your own endpoints, complete the applicable deployment and delegation checks above before initializing the SDK with your storage, live-session provider and payment adapter. With PubkySharedStateStorage, even a public-only app needs a live Paykit-scoped session (PAYKIT_SESSION_CAPABILITIES) and the identity-wide Paykit key. If the runtime session supplies that key, publication checks its matching signed Noise authorization. A public-only registry entry does not itself require a Noise key. Skip restore on a fresh setup without a backup. If intentionally restoring an authorized backup, follow the ordinary restore steps in Boundaries: restore before app publication or sync, then have each participating app republish its own entry before new app-attributed work. Relink the peers listed in the restore report before resuming their private work. Do not erase state on refusal.",
+            "Enroll with publish_paykit_app using a live session and your configured app’s PaykitApp record. Call sync_public_endpoints only when the adapter can return the complete desired set in scope. Omitted managed identifiers, including every managed identifier for an intentional empty set, are removal candidates. Check desired identifiers in EndpointSyncReport.published, omitted managed identifiers in .removed, and both in .failed. Ok(report) alone does not confirm any one endpoint’s state. Report the state for each identifier, not that this sync changed it: .published can mean the remote payload already matched, and .removed can mean the endpoint was already absent. Validate targets, obtain user authorization and check settlement in your own rail integration."
           ],
           "links": [
             {
-              "label": "Public payment lookup: get_payment_list example and inputs",
-              "href": "https://github.com/pubky/paykit-rs/blob/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be/paykit-lib/src/payment_endpoint.rs#L254-L298"
+              "label": "Public payment lookup: get_payment_list signature and implementation",
+              "href": "https://github.com/pubky/paykit-rs/blob/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be/paykit-lib/src/payment_endpoint.rs#L284-L298"
             },
             {
               "label": "Public App Registry lookup: get_paykit_app_registry",
@@ -1091,13 +1323,24 @@
               "href": "/docs/coming-soon/components"
             },
             {
-              "label": "Review trust and production prerequisites",
-              "href": "/docs/coming-soon/boundaries"
+              "label": "Boundaries: shared-storage deployment and ordinary restore",
+              "href": "/docs/coming-soon/boundaries#deployment"
             },
             {
               "label": "Recheck the same private list without mixing intake modes",
               "href": "/docs/coming-soon/flows#fallback"
+            },
+            {
+              "label": "Rust SDK: claim a received request before preparing payment",
+              "href": "https://github.com/pubky/paykit-rs/blob/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be/paykit-sdk/src/runtime/payment_requests.rs#L352-L366"
+            },
+            {
+              "label": "Rust SDK: signed authorization when the session supplies a Paykit key",
+              "href": "https://github.com/pubky/paykit-rs/blob/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be/paykit-sdk/src/runtime/app_registry.rs#L853-L871"
             }
+          ],
+          "paragraphs": [
+            "The direct paykit-lib public lookups below need no Paykit secret or shared backing. For SDK work with PubkySharedStateStorage, first verify the deployment against “A production shared-state prerequisite” in Boundaries; do not use an unverified backend. Before delegating Paykit access or publishing private app capabilities, the identity authorizer establishes the matching signed Noise key authorization. For initial setup, the authorizer calls publish_paykit_noise_key_authorization with the current Paykit key, Pubky identity secret and a live PAYKIT_AUTHORIZER_SESSION_CAPABILITIES session. No new publication is needed for an app if that identity-wide record already matches. Give the delegated app only its PAYKIT_SESSION_CAPABILITIES session and current Paykit secret, not the Pubky identity secret or authority-path write access."
           ]
         }
       ],
@@ -1151,7 +1394,8 @@
             "coming-soon-parsed-access",
             "coming-soon-private-message",
             "coming-soon-roundtrip-test",
-            "coming-soon-adapter-boundary"
+            "coming-soon-adapter-boundary",
+            "coming-soon-skill-link"
           ],
           "paragraphs": [
             "Build one-time payment request terms and assert that serialization and parsing preserve the typed event and request ID.",
@@ -1165,7 +1409,7 @@
             "coming-soon-lib-package"
           ],
           "list": [
-            "Install Rust through rustup so the included rust-toolchain.toml can select Rust 1.91.1. The shell commands below assume a terminal with tar.",
+            "Install rustup and have Rust 1.91.1 available for the demo. Use a shell with tar.",
             "Have internet access if the Rust toolchain, dependencies or exact Git revision need to be downloaded.",
             "Start in an empty working directory. Use the link below to download the archive into that directory; keep its filename unchanged."
           ],
@@ -1199,9 +1443,9 @@
             "coming-soon-roundtrip-test"
           ],
           "paragraphs": [
-            "The archive contains Cargo.toml, Cargo.lock, rust-toolchain.toml and src/main.rs; no separately copied code is needed.",
+            "After extraction, check for Cargo.toml, Cargo.lock, rust-toolchain.toml and src/main.rs. Run the downloaded demo as a unit rather than copying the code blocks.",
             "The manifest pins paykit-lib to Git revision 0b9c63d25dbd0cd5e7cf6ec577bc170732d350be, the source selected for v0.1.1-rc9. Keep this exact source pin rather than substituting a registry dependency or floating branch.",
-            "Run these commands in order from the directory holding the downloaded archive. Keep Cargo.lock and use --locked; the toolchain file selects the pinned compiler."
+            "Run these commands in order from the directory holding the archive. Keep Cargo.lock and use --locked. In the extracted directory, check that rust-toolchain.toml selects Rust 1.91.1 before running Cargo."
           ],
           "code": [
             {
@@ -1231,7 +1475,14 @@
             "coming-soon-parsed-access",
             "coming-soon-private-message",
             "coming-soon-roundtrip-test",
-            "coming-soon-lib-package"
+            "coming-soon-lib-package",
+            "coming-soon-lib-app-export",
+            "coming-soon-lib-private-export",
+            "coming-soon-lib-event-export",
+            "coming-soon-lib-demo-exports",
+            "coming-soon-demo-app-id-validation",
+            "coming-soon-glossary-endpoint-type",
+            "coming-soon-glossary-reference-in-terms"
           ],
           "paragraphs": [
             "The example amount 10.00 usd is protocol data, not a Lightning invoice or conversion quote. The demo rejects ten as an amount, builds a one-time request, serializes it, then supplies that JSON to a local receive item and checks the parsed event and request ID."
@@ -1331,7 +1582,9 @@
             "coming-soon-private-message",
             "coming-soon-roundtrip-test",
             "coming-soon-malformed-test",
-            "coming-soon-skill-privacy"
+            "coming-soon-skill-privacy",
+            "coming-soon-issue-routing",
+            "coming-soon-redacted-error-context"
           ],
           "list": [
             "tar reports a missing file: download this version's archive first, keep its filename unchanged and run extraction from the download directory.",
@@ -1340,7 +1593,7 @@
             "Cargo says the lock file needs updating: use a fresh extraction and cargo run --locked. Do not delete the lock, loosen the version or switch to a floating branch to make the demo pass.",
             "The request parser returns None: it is not a recognized request-event kind. A recognized result with is_valid false still needs rejection/error handling; dispatch alone does not validate its body.",
             "An assertion fails or stdout differs: note the error and the demo archive version, then retry a clean extraction. Do not use real funds or credentials to repair a local demo.",
-            "If the error persists after a clean extraction, use the public upstream Paykit issue tracker for a reproducible Paykit-related problem. Share only the demo archive name/version and a short redacted error. Note if it appears to be a documentation or packaging problem rather than an SDK error. Do not post keys, session data, backups, private messages, endpoint payloads or payment details."
+            "If a non-sensitive Paykit problem persists after a clean extraction, use the upstream issue tracker. Include the demo archive name/version and a short redacted error; say if the failure looks like documentation or packaging. Keep keys, session data, backups, messages, endpoint payloads and payment details out of the report. Do not report security vulnerabilities in public issues."
           ],
           "links": [
             {
@@ -1390,14 +1643,56 @@
             "coming-soon-request-proposal-local-result",
             "coming-soon-sdk-sync",
             "coming-soon-backup-restore-session-contract",
-            "coming-soon-backup-restore-session-gates"
+            "coming-soon-backup-restore-session-gates",
+            "coming-soon-wallet-registry-app-ids",
+            "coming-soon-registry-capability-fields",
+            "coming-soon-registry-publish-and-activate",
+            "coming-soon-active-app-gate",
+            "coming-soon-request-app-gate",
+            "coming-soon-proposal-transaction-checks",
+            "coming-soon-proposal-private-ready",
+            "coming-soon-proposal-small-first",
+            "coming-soon-proposal-record-ids",
+            "coming-soon-receipt-access-normal-outbound-queue",
+            "coming-soon-proposal-send-result",
+            "coming-soon-proposal-report-requeue",
+            "coming-soon-proposal-send-empty",
+            "coming-soon-claim-for-preparation",
+            "coming-soon-claim-app-capabilities",
+            "coming-soon-claim-one-owner",
+            "coming-soon-claim-display-check",
+            "coming-soon-accept-displayed-proposal",
+            "coming-soon-accept-transaction",
+            "coming-soon-claim-guard-enforcement",
+            "coming-soon-accounting-handoff",
+            "coming-soon-public-resolution",
+            "coming-soon-proof",
+            "coming-soon-skill-link",
+            "coming-soon-delegation-order-and-grants",
+            "coming-soon-identity-key-implementation",
+            "coming-soon-publication-key-present",
+            "coming-soon-local-authorization-check",
+            "coming-soon-shared-state",
+            "coming-soon-deployment-gcs-object-storage",
+            "coming-soon-shared-state-backend-repair",
+            "coming-soon-shared-access-operation",
+            "coming-soon-normal-restore-app-reactivation",
+            "coming-soon-normal-restore-report-peers",
+            "coming-soon-receipt-access-same-peer-link-recovery",
+            "coming-soon-manual-link-peer-participation",
+            "coming-soon-manual-link-peer-authorization",
+            "coming-soon-link-session-authorized-keys",
+            "coming-soon-identity-session-keys",
+            "coming-soon-publication-registry-check",
+            "coming-soon-normal-restore-binding-contract"
           ],
           "list": [
-            "Use paykit-sdk with authenticated Pubky access, durable state and your payment adapter. Fresh setup needs no restore. If you intend to restore an authorized backup, check session and backing eligibility in Boundaries, then restore before app publication or public endpoint sync. A restore refusal is not permission to erase state. For private app capabilities, have the identity authorizer publish signed Noise key authorization before your app calls publish_paykit_app with its PaykitApp record.",
-            "If your Rust app initiates an Encrypted Link, call initiate_link_with_peer with the counterparty’s Pubky public key (PubkyPublicKey), not an App ID or a Noise key. Use advance_link_handshake for that same peer. A successful report with state LinkedPeerState::Linked means the handshake is complete locally. If your app polls manually, it decides how long to wait. A successful Linking report is still pending; if your app keeps polling, call advance_link_handshake again for the same peer on the next poll. Handle errors separately. If the SDK marks the peer RecoveryRequired, follow the recovery reference below. Link completion does not establish request delivery.",
-            "Before the first propose_payment_request_with_id call, generate and persist the caller-supplied Payment Request ID (PaymentRequestId), the payer’s Pubky public key (PubkyPublicKey) and the exact original PaymentRequestTerms, including the order reference. Retry the same logical request with those inputs as the same creating app and identity, with retained shared Event Message history. The returned proposal Event ID and outbound message ID are not the ID you pass. After state deletion or a restore from before creation, reconcile order and execution records first; the saved ID alone does not prevent duplicates. Never reuse the demo’s fixed ID across real orders.",
+            "Before delegating Paykit access or publishing private app capabilities, the identity authorizer establishes the matching signed Noise key authorization. For initial setup, the authorizer calls publish_paykit_noise_key_authorization with the current Paykit key, Pubky identity secret and a live PAYKIT_AUTHORIZER_SESSION_CAPABILITIES session. If the identity-wide record already matches, no new authority write is needed for this POS. Give the ordinary POS app only its PAYKIT_SESSION_CAPABILITIES session and current Paykit secret, never the Pubky identity secret or authority-path write access. Use paykit-sdk with durable state and a payment adapter. Fresh setup needs no restore. If restoring an authorized backup, follow the ordinary restore steps in Boundaries before app publication or endpoint sync: after restore, each participating app must republish its own entry before new app-attributed work. Relink the peers listed in the restore report before resuming their private work. A refusal is not permission to erase state. Enable PaykitAppCapabilities.payment_requests in the PaykitApp record and pass it to publish_paykit_app. Check the returned registry entry under your configured App ID: it must advertise payment_requests, and the SDK app must be registered and not retired. The App ID, private_payments and the Pubky session’s grant scopes do not substitute for this feature.",
+            "For a new manual Encrypted Link, coordinate with the payer’s runtime before initiating: both runtimes need private-capable live access and key material matching their own current signed Noise key authorizations. Each must be able to fetch and verify the other identity’s authorization; a payer public key alone is not enough. The payee calls initiate_link_with_peer with the payer’s Pubky public key (PubkyPublicKey), not an App ID or a Noise key. The payer responds with accept_link_with_peer using the payee’s Pubky public key. Each runtime calls advance_link_handshake with the other identity’s Pubky public key to advance its own stored handshake. A successful Linking report is still pending: local polling alone cannot replace the peer’s response. Each app decides how long to wait and, if it keeps polling, advances the same peer’s handshake on the next poll. Handle errors separately; for RecoveryRequired, follow the recovery reference below. A successful LinkedPeerState::Linked report means completion locally, not proposal delivery, acceptance or payment. Do not start a fresh handshake for an already active link or add a manual accept to an automatically managed handshake.",
+            "Before proposing, verify the configured payee app is still published, not retired, and advertises payment_requests. A successful proposal also requires the current payee identity, a private-link-capable session and a ready link to the payer; a rejection can occur earlier, for example on message size. Before the first propose_payment_request_with_id call, persist the caller-supplied Payment Request ID, the payer’s Pubky public key and the exact original PaymentRequestTerms, including the order reference. Reuse those inputs as the same creating app and identity for the same logical request. Never reuse the demo’s fixed ID for another order. After deletion or restore from before creation, reconcile order and execution records; the ID alone cannot replace the lost Event Message history.",
+            "The returned proposal_event_id identifies the proposal event; proposal_outbound_message_id identifies its queued message. Neither is the request ID to reuse. To send, have the app drive process_outbound_private_messages with the payer’s Pubky public key. Match the proposal’s outbound message ID to an entry in the report’s sent list to see whether this call reports that message as sent. A successful batch need not include this proposal. Retrying creation does not send; publication does not prove receipt, consent or payment.",
             "Define your own asset precision and conversion policy. The example usd amount and Lightning method do not establish conversion support or a payable destination.",
-            "Track local queue and request state separately from delivery and payment state. The payer uses request-constrained resolution; acceptance or ProofSubmitted is not permission for the merchant to release goods.",
+            "On the payer side, use request-aware resolution for lookup and the wallet guide’s guarded claim before preparation. Bind any required acceptance to the approved proposal. Acceptance or ProofSubmitted is not permission for the merchant to release goods.",
             "Bind method-specific proof to the order and request, and independently validate the rail outcome before marking an order paid."
           ],
           "links": [
@@ -1420,10 +1715,22 @@
             {
               "label": "Swift and Kotlin: set up and advance private links",
               "href": "https://github.com/pubky/paykit-rs/blob/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be/paykit-ffi/README.md#private-links-and-stream-processing"
+            },
+            {
+              "label": "Rust SDK: send the queued proposal to its payer",
+              "href": "https://github.com/pubky/paykit-rs/blob/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be/paykit-sdk/src/runtime/outbound_private.rs#L199-L209"
+            },
+            {
+              "label": "Payer wallet: claim the approved proposal before preparation",
+              "href": "/docs/coming-soon/wallets#integrate"
+            },
+            {
+              "label": "Boundaries: shared-storage deployment and ordinary restore",
+              "href": "/docs/coming-soon/boundaries#deployment"
             }
           ],
           "paragraphs": [
-            "Start with the Boundaries prerequisite below, then work through this checklist on non-production infrastructure before adding funds."
+            "Read the Boundaries prerequisite below, then work through this checklist on non-production infrastructure. If using PubkySharedStateStorage, verify its deployment against “A production shared-state prerequisite” there before first use; do not proceed on an unverified backend. Use no real funds or live payment targets."
           ]
         }
       ],
@@ -1465,13 +1772,15 @@
           "id": "accepted",
           "title": "Accepted",
           "paragraphs": [
-            "The SDK request state indicating that an acceptance is recorded in local history. It can appear while the acceptance message is still queued; it does not establish peer delivery or that a payment happened."
+            "Acceptance is recorded in local request history. The acceptance message can still be queued. For a received request that is still Proposed, the payer app must hold the shared claim and queue acceptance against the proposal stream item the user approved. Neither the claim nor Accepted establishes delivery, financial authorization or payment."
           ],
           "evidence": [
             "coming-soon-glossary-request-states",
             "coming-soon-glossary-acceptance-reducer",
             "coming-soon-glossary-acceptance-pending-test",
-            "coming-soon-glossary-financial-boundary"
+            "coming-soon-glossary-financial-boundary",
+            "coming-soon-accept-displayed-proposal",
+            "coming-soon-claim-for-preparation"
           ],
           "links": [
             {
@@ -1543,11 +1852,25 @@
           "id": "idempotent-proposal",
           "title": "Idempotent proposal",
           "paragraphs": [
-            "A matching retry of propose_payment_request_with_id returns the original proposal identifiers without queuing a second proposal. Before the first call, persist the caller-supplied Payment Request ID with the counterparty and exact original terms. Reuse those inputs for the same logical request as the same creating app and identity. The returned Event ID and outbound message ID are not retry inputs. The protection depends on retained Event Message history; deleting state or restoring a backup from before creation loses it. Current session, app-capability and link checks still apply, and success describes local queue state, not payment authorization or confirmed delivery."
+            "A matching retry of propose_payment_request_with_id returns the original proposal identifiers without queuing a duplicate. Persist the caller-supplied Payment Request ID, counterparty and exact terms before the first call; reuse them as the same app and identity. The returned Event ID and outbound message ID are not retry inputs. Deleting shared Event Message history or restoring from before creation loses this protection. Success requires current session, identity, request-capable app and link checks. It is local queue state, not sending: match the outbound ID to the per-payer send report before reporting publication."
           ],
           "evidence": [
             "coming-soon-glossary-idempotent-proposal",
-            "coming-soon-glossary-proposal-dedup-code"
+            "coming-soon-glossary-proposal-dedup-code",
+            "coming-soon-idempotent-propose",
+            "coming-soon-request-proposal-local-result",
+            "coming-soon-proposal-record-ids",
+            "coming-soon-receipt-access-normal-outbound-queue",
+            "coming-soon-proposal-send-result",
+            "coming-soon-registry-capability-fields",
+            "coming-soon-registry-publish-and-activate",
+            "coming-soon-active-app-gate",
+            "coming-soon-request-app-gate",
+            "coming-soon-proposal-transaction-checks",
+            "coming-soon-proposal-private-ready",
+            "coming-soon-proposal-small-first",
+            "coming-soon-proposal-report-requeue",
+            "coming-soon-proposal-send-empty"
           ],
           "links": [
             {
@@ -1560,7 +1883,7 @@
           "id": "identity",
           "title": "Identity",
           "paragraphs": [
-            "Here, a Paykit identity is the shared Paykit context of a Pubky public-key identity: its apps share private links and SDK state. An App ID names an application within that context, not a new identity. Establishing or advancing Encrypted Links requires live authenticated Pubky access and matching identity-wide Paykit key material. The Paykit secret is derived from the Pubky secret and may be supplied separately to delegated apps; it is not the Pubky secret itself."
+            "Here, a Paykit identity is the shared Paykit context of a Pubky public-key identity: its apps share private links and SDK state. An App ID names an application within that context, not a new identity. Establishing or advancing Encrypted Links requires live authenticated Pubky access and matching identity-wide Paykit key material. The current Paykit secret is derived from the Pubky identity secret; the two are not the same. Before delegating access or publishing private app capabilities, the identity authorizer establishes the matching signed Noise key authorization using those keys and a live authorizer-scoped session. An existing match is enough for another app. The delegated app receives only its ordinary Paykit-scoped session and the current Paykit secret, never the Pubky identity secret or authority-path write access."
           ],
           "evidence": [
             "coming-soon-identity-public-key",
@@ -1569,12 +1892,23 @@
             "coming-soon-identity-key-implementation",
             "coming-soon-glossary-shared-identity",
             "coming-soon-glossary-app-id",
-            "coming-soon-session-key-ownership"
+            "coming-soon-session-key-ownership",
+            "coming-soon-delegation-order-and-grants",
+            "coming-soon-private-authorization-setup",
+            "coming-soon-noise-publish",
+            "coming-soon-publication-key-present",
+            "coming-soon-local-authorization-check",
+            "coming-soon-noise-validate",
+            "coming-soon-publication-registry-check"
           ],
           "links": [
             {
               "label": "Understand app ownership without private isolation",
               "href": "/docs/coming-soon/components#public-private"
+            },
+            {
+              "label": "Components: authorizer setup and ordinary app enrollment",
+              "href": "/docs/coming-soon/components#adapters"
             }
           ]
         },
@@ -1600,7 +1934,7 @@
           "id": "payment-adapter",
           "title": "Payment adapter",
           "paragraphs": [
-            "The application-supplied SDK boundary for method-specific receiving details, endpoint selection and payment-target construction. Financial execution, proof validation and settlement checks remain application or adapter responsibilities. For sync_public_endpoints, return the complete desired public set for the app in the applicable management scope; omissions (including an intentional empty set) attempt removal. Check EndpointSyncReport.removed and .failed before treating endpoints as withdrawn. Return an error if a receiving backend is unavailable, not an incomplete set."
+            "Your app implements PaymentAdapter to supply public and private receiving details, select payable endpoints in preferred order and build method-specific payment targets. An adapter that reserves private receiving details must also support cancellation. Returning a target does not send a payment. Your app executes the payment on the rail and verifies method-specific proof and settlement; these are not PaymentAdapter callbacks. For public sync, return the complete desired set in scope, or an error if a backend is not ready. An omitted managed identifier is a removal request; an empty set requests removal of them all. Check desired identifiers in EndpointSyncReport.published, omitted managed identifiers in .removed, and both in .failed. These entries report per-identifier outcomes, not proof of a new write or deletion. For example, .published can include a remote payload that already matched, and .removed can include an endpoint that was already absent."
           ],
           "evidence": [
             "coming-soon-glossary-payment-adapter",
@@ -1612,7 +1946,11 @@
             "coming-soon-endpoint-sync-report-absence",
             "coming-soon-endpoint-sync-report-removal-ok",
             "coming-soon-endpoint-sync-report-removal-error",
-            "coming-soon-endpoint-sync-report-return"
+            "coming-soon-endpoint-sync-report-return",
+            "coming-soon-sdk-sync",
+            "coming-soon-sync-desired-write",
+            "coming-soon-sync-return",
+            "coming-soon-sync-matching-revision"
           ],
           "links": [
             {
@@ -1718,7 +2056,7 @@
           "id": "payment-proof",
           "title": "Payment proof",
           "paragraphs": [
-            "A request-correlated message carrying a payment reference, the app and endpoint type used, and a method-specific proof object. The application or payment adapter must validate the evidence and rail outcome; receiving this message alone does not establish settlement."
+            "A request-correlated message carrying a payment reference, the app and endpoint type used, and a method-specific proof object. The integrating app must verify the method-specific evidence and check the rail outcome; receiving this message alone does not establish settlement."
           ],
           "evidence": [
             "coming-soon-glossary-proof-fields",
@@ -1753,17 +2091,25 @@
           "id": "payment-request",
           "title": "Payment request",
           "paragraphs": [
-            "A payee-initiated private proposal asking a payer to pay according to supplied terms. It combines request and event identifiers with those terms and is sent over an Encrypted Link; low-level callers must enforce sender roles. It coordinates the request, not the financial execution."
+            "A payee’s private proposal asking a payer to pay on specified terms. It has a request ID and a distinct event ID. The low-level send uses an Encrypted Link; the caller enforces sender roles. In the SDK, looking up a received request is not claiming it for preparation. The payer uses the guarded claim and checks the approved proposal and billing period before preparing; neither the claim nor a queued acceptance authorizes financial execution."
           ],
           "evidence": [
             "coming-soon-glossary-request-roles",
             "coming-soon-glossary-request-shape",
-            "coming-soon-glossary-financial-boundary"
+            "coming-soon-glossary-financial-boundary",
+            "coming-soon-request-send",
+            "coming-soon-claim-for-preparation",
+            "coming-soon-claim-display-check",
+            "coming-soon-accept-displayed-proposal"
           ],
           "links": [
             {
               "label": "Follow private request coordination",
               "href": "/docs/coming-soon/flows#private"
+            },
+            {
+              "label": "Prepare a received request in a payer wallet",
+              "href": "/docs/coming-soon/wallets#integrate"
             }
           ]
         },
@@ -1790,12 +2136,23 @@
           "id": "payment-request-terms",
           "title": "Payment request terms",
           "paragraphs": [
-            "The payee's requested amount, payment reference and accepted endpoint types, with optional constraints such as recurrence or an endpoint binding. Complete terms must pass builder validation; bound endpoints require a payee App ID and forbid fallback outside the supplied endpoint map."
+            "The requested amount, reference and accepted endpoint types, plus any optional recurrence or destination constraints. The builder validates the complete terms. Bound endpoints require a payee App ID. In private resolution the proposing app needs request authorization; the designated owner must separately be authorized for private_payments in the payer’s current view. Live and cached peer checks reject a blocked peer with a Policy error before bound endpoints are considered. If the bound-endpoint check is reached but private use is disallowed or the designated owner lacks authorization, the call succeeds with NoEndpoint, no payable endpoints and no list version before adapter selection. There is no fallback."
           ],
           "evidence": [
             "coming-soon-glossary-request-terms",
             "coming-soon-glossary-terms-validation",
-            "coming-soon-glossary-bound-endpoints"
+            "coming-soon-glossary-bound-endpoints",
+            "coming-soon-resolver-origin-check",
+            "coming-soon-resolver-auth-view",
+            "coming-soon-resolver-uses-origin-set",
+            "coming-soon-wallet-private-bound-resolution-branch",
+            "coming-soon-bound-private-result",
+            "coming-soon-bound-endpoints",
+            "coming-soon-followup-list-consumption-all-and-bound-guard",
+            "coming-soon-private-resolver-cached-or-live",
+            "coming-soon-private-ready-blocked-policy",
+            "coming-soon-private-cached-peer-readiness",
+            "coming-soon-private-cached-blocked-policy"
           ],
           "links": [
             {
@@ -1825,7 +2182,7 @@
           "id": "private-payment-list",
           "title": "Private payment list",
           "paragraphs": [
-            "An app-attributed message carrying a complete endpoint map over an established Encrypted Link, not a patch. The SDK’s local list freshness token is distinct from the message version. When rechecking a consumed list, retain the original lookup scope and saved token. Check recovery state even if the result is waiting for a newer list. Private resolution does not fall back to public endpoints; follow the linked guidance for recovery and receive-mode conflicts."
+            "A complete, app-attributed map of endpoints shared over an Encrypted Link, not a patch. Its message version is not the SDK’s local freshness token. Using one endpoint consumes the whole returned list version. Serialize that handoff per peer, persist the token before submission and keep it through pending or uncertain execution. Recheck within the same lookup scope; waiting for a newer list is not the same as recovery or an intake-mode error. There is no public fallback."
           ],
           "evidence": [
             "coming-soon-glossary-private-list",
@@ -1837,7 +2194,9 @@
             "coming-soon-private-resolution-direct-receive",
             "coming-soon-private-resolution-live-refresh",
             "coming-soon-private-resolution-wait-fields",
-            "coming-soon-private-list-freshness-implementation"
+            "coming-soon-private-list-freshness-implementation",
+            "coming-soon-wallet-private-list-consumption",
+            "coming-soon-followup-list-consumption-all-and-bound-guard"
           ],
           "links": [
             {
@@ -1886,7 +2245,7 @@
           "id": "receipt-delivery-status",
           "title": "Receipt delivery status",
           "paragraphs": [
-            "The SDK issuance view tracks delivery of Receipt Access, the message that lets a counterparty retrieve and decrypt an encrypted receipt: locally queued, published (AccessSent), or stopped without automatic retry (AccessFailed). Sent and failed statuses are derived from the matching outbound message while the durable issuance record remains AccessQueued; a retryable delivery error can leave the view queued with an error. Publication is not proof that the peer read the receipt or that payment settled."
+            "The issuance view tells the issuer what happened to Receipt Access, the message the peer needs to retrieve and decrypt the receipt. AccessQueued is locally queued. AccessSent means a recorded send or the peer’s Delivery Confirmation established publication; it does not mean the peer read the receipt or that payment settled. AccessFailed means delivery stopped without automatic retry. Both derived statuses leave the stored issuance AccessQueued. A retryable error can leave the view queued with an error."
           ],
           "evidence": [
             "coming-soon-glossary-receipt-states",
@@ -1906,14 +2265,17 @@
           "id": "shared-state",
           "title": "Shared state",
           "paragraphs": [
-            "The one logical SDK state backing used by apps sharing a Pubky identity. If you deploy PubkySharedStateStorage, it encrypts this state and requires independently verified Homeserver 0.16.2 or newer with GCS storage on every serving instance and lock tokens for participating writers. These deployment requirements are specific to PubkySharedStateStorage, not all storage adapters. Check the linked rollout rules before deploying; mixed serving versions are unsupported. Encryption does not hide resource existence, size or update timing, or prevent homeserver replay."
+            "The one logical SDK state shared by apps on a Pubky identity. PubkySharedStateStorage encrypts it using identity-wide Paykit key material and needs a live Paykit-scoped session, including for public-only app publication and sync. This adapter requires Homeserver 0.16.2 with GCS on every serving instance, or a newer version preserving the same guarantees. Verify the deployment before first use; do not mix serving versions, and require lock tokens for all writers. These are not requirements for every storage adapter. Encryption does not hide existence, size or update timing, or prevent homeserver replay."
           ],
           "evidence": [
             "coming-soon-glossary-shared-identity",
             "coming-soon-glossary-storage-adapter",
             "coming-soon-glossary-shared-state-storage",
             "coming-soon-deployment-gcs-object-storage",
-            "coming-soon-shared-state-backend-repair"
+            "coming-soon-shared-state-backend-repair",
+            "coming-soon-shared-access-check",
+            "coming-soon-shared-access-operation",
+            "coming-soon-shared-state"
           ],
           "links": [
             {
@@ -2012,7 +2374,7 @@
           "id": "rust-sdk",
           "title": "Plan a stateful Rust integration",
           "paragraphs": [
-            "The SDK README introduces durable state, shared-identity coordination and the storage, live-session and payment-adapter boundaries. Use it when planning a stateful Rust integration; payment execution and settlement detection remain application or adapter responsibilities."
+            "The SDK README introduces durable state, shared-identity coordination and the storage, live-session and payment-adapter boundaries. Use it when planning a stateful Rust integration: the adapter supplies receiving details, selects endpoints and builds payment targets. The app owns rail execution and settlement checks; the SDK does not perform them."
           ],
           "evidence": [
             "coming-soon-resources-sdk-state",
@@ -2068,12 +2430,16 @@
           "id": "shared-state-deployment",
           "title": "Check shared-state deployment constraints",
           "paragraphs": [
-            "The PubkySharedStateStorage contract explains that adapter’s homeserver/GCS prerequisites, locked-writer rules and encryption limits. Paykit does not automatically check the homeserver version or storage backend; use the linked Deployment prerequisites for the full rollout checklist."
+            "Use the PubkySharedStateStorage contract to check the session and identity-wide Paykit key this adapter needs, even for public-only app publication. It also describes the server version, GCS storage, lock-token rules and what encryption cannot hide. Paykit does not verify the deployment for you; use the linked checklist before the first live use of this adapter, even without a backup, not only before enabling shared-state recovery. Do not proceed on an unverified backend."
           ],
           "evidence": [
             "coming-soon-resources-shared-state",
             "coming-soon-deployment-gcs-object-storage",
-            "coming-soon-shared-state-backend-repair"
+            "coming-soon-shared-state-backend-repair",
+            "coming-soon-shared-access-check",
+            "coming-soon-shared-access-operation",
+            "coming-soon-session-key-ownership",
+            "coming-soon-shared-state"
           ],
           "links": [
             {
@@ -2119,5 +2485,5 @@
       ]
     }
   ],
-  "lastUpdated": "2026-11-29"
+  "lastUpdated": "2026-12-04"
 }
