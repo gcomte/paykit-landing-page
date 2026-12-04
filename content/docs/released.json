@@ -260,7 +260,7 @@
             "Paykit helps applications discover how someone can receive a payment through their Pubky identity and exchange payment-related messages, including payment requests and receipts.",
             "A payment endpoint pairs an identifier for a payment-detail type with the receiving details, called its payload. It describes how to receive a payment; it does not execute the payment.",
             "Your application owns funds, payment authorization and product policy. Payment execution and settlement checks remain with your application or its payment adapter.",
-            "This v0.1.0 snapshot is experimental and not for production. Start with a local fixture before adding identity, storage or network access."
+            "The upstream README describes Paykit as experimental and not for production. Start with a local fixture before adding identity, storage or network access."
           ],
           "links": [
             {
@@ -299,18 +299,6 @@
           ]
         },
         {
-          "id": "snapshot",
-          "title": "Use one source snapshot",
-          "evidence": [
-            "released-lib-package",
-            "released-sdk-package",
-            "released-ffi-package"
-          ],
-          "paragraphs": [
-            "These pages describe released v0.1.0 at dd8e75e5588cf7a0b3b45cacbab9125576ee90df. The locked package check records paykit-lib and paykit-sdk 0.1.0 as published; the tutorials pin paykit-lib exactly to =0.1.0. paykit-ffi is present in source but is not a published Rust registry package in this snapshot."
-          ]
-        },
-        {
           "id": "path",
           "title": "From a fixture to an application",
           "evidence": [
@@ -346,7 +334,7 @@
           "href": "https://github.com/pubky/paykit-rs/blob/dd8e75e5588cf7a0b3b45cacbab9125576ee90df/paykit-sdk/src/domain/adapters/mod.rs"
         },
         {
-          "label": "Official integration skill — v0.1.0 source snapshot",
+          "label": "Official integration skill",
           "href": "https://github.com/pubky/paykit-rs/tree/dd8e75e5588cf7a0b3b45cacbab9125576ee90df/skills/paykit"
         }
       ]
@@ -664,7 +652,7 @@
           "href": "https://github.com/pubky/paykit-rs/blob/dd8e75e5588cf7a0b3b45cacbab9125576ee90df/paykit-sdk/src/runtime/noise_key_authorization.rs"
         },
         {
-          "label": "Official integration skill — v0.1.0 source snapshot",
+          "label": "Official integration skill",
           "href": "https://github.com/pubky/paykit-rs/tree/dd8e75e5588cf7a0b3b45cacbab9125576ee90df/skills/paykit"
         }
       ]
@@ -725,7 +713,7 @@
           ],
           "links": [
             {
-              "label": "Download the wallet fixture for this version",
+              "label": "Download the wallet fixture",
               "href": "/docs-examples/released/paykit-wallet-released.tar.gz"
             }
           ]
@@ -745,7 +733,7 @@
           "code": [
             {
               "language": "toml",
-              "caption": "Exact dependency source for this snapshot.",
+              "caption": "Demo dependency in Cargo.toml.",
               "code": "[package]\nname = \"paykit-wallet-demo\"\nversion = \"0.0.0\"\nedition = \"2021\"\nrust-version = \"1.91.1\"\n\n[workspace]\nresolver = \"3\"\n\n[dependencies]\npaykit-lib = { version = \"=0.1.0\" }\n"
             },
             {
@@ -799,7 +787,7 @@
             "released-payload-list"
           ],
           "list": [
-            "tar reports a missing file: download this version's archive first, keep its filename unchanged and run extraction from the download directory.",
+            "tar reports a missing file: download the linked archive first, keep its filename unchanged and run extraction from the download directory.",
             "cargo or rustup is missing, or Rust 1.91.1 cannot be selected: install/repair rustup, then rerun inside the extracted directory so rust-toolchain.toml is discovered.",
             "A compiler, linker or pkg-config error appears: install the missing build prerequisite. A dependency or toolchain download error needs working network access, not payment credentials.",
             "Cargo says the lock file needs updating: use a fresh extraction and cargo run --locked. Do not delete the lock, loosen the version or switch to master to make the fixture pass.",
@@ -858,11 +846,11 @@
           "href": "https://github.com/pubky/paykit-rs/blob/dd8e75e5588cf7a0b3b45cacbab9125576ee90df/paykit-lib/src/tests/payment_endpoint.rs"
         },
         {
-          "label": "paykit-lib 0.1.0 API reference",
+          "label": "paykit-lib API reference",
           "href": "https://docs.rs/paykit-lib/0.1.0/paykit_lib/"
         },
         {
-          "label": "Official integration skill — v0.1.0 source snapshot",
+          "label": "Official integration skill",
           "href": "https://github.com/pubky/paykit-rs/tree/dd8e75e5588cf7a0b3b45cacbab9125576ee90df/skills/paykit"
         }
       ]
@@ -949,7 +937,7 @@
           ],
           "links": [
             {
-              "label": "Download the point-of-sale fixture for this version",
+              "label": "Download the point-of-sale fixture",
               "href": "/docs-examples/released/paykit-point-of-sale-released.tar.gz"
             }
           ]
@@ -982,7 +970,7 @@
           "code": [
             {
               "language": "toml",
-              "caption": "Exact dependency source for this snapshot.",
+              "caption": "Demo dependency in Cargo.toml.",
               "code": "[package]\nname = \"paykit-point-of-sale-demo\"\nversion = \"0.0.0\"\nedition = \"2021\"\nrust-version = \"1.91.1\"\n\n[workspace]\nresolver = \"3\"\n\n[dependencies]\npaykit-lib = { version = \"=0.1.0\" }\n"
             },
             {
@@ -1075,7 +1063,7 @@
             "released-roundtrip-test"
           ],
           "list": [
-            "tar reports a missing file: download this version's archive first, keep its filename unchanged and run extraction from the download directory.",
+            "tar reports a missing file: download the linked archive first, keep its filename unchanged and run extraction from the download directory.",
             "cargo or rustup is missing, or Rust 1.91.1 cannot be selected: install/repair rustup, then rerun inside the extracted directory so rust-toolchain.toml is discovered.",
             "A compiler, linker or pkg-config error appears: install the missing build prerequisite. A dependency or toolchain download error needs working network access, not payment credentials.",
             "Cargo says the lock file needs updating: use a fresh extraction and cargo run --locked. Do not delete the lock, loosen the version or switch to master to make the fixture pass.",
@@ -1138,11 +1126,11 @@
           "href": "https://github.com/pubky/paykit-rs/blob/dd8e75e5588cf7a0b3b45cacbab9125576ee90df/paykit-sdk/src/runtime/payment_requests.rs"
         },
         {
-          "label": "paykit-lib 0.1.0 API reference",
+          "label": "paykit-lib API reference",
           "href": "https://docs.rs/paykit-lib/0.1.0/paykit_lib/"
         },
         {
-          "label": "Official integration skill — v0.1.0 source snapshot",
+          "label": "Official integration skill",
           "href": "https://github.com/pubky/paykit-rs/tree/dd8e75e5588cf7a0b3b45cacbab9125576ee90df/skills/paykit"
         }
       ]
@@ -1150,7 +1138,7 @@
     {
       "slug": "glossary",
       "title": "Glossary",
-      "description": "Key terms for reading this version's wallet, point-of-sale and payment-coordination guides.",
+      "description": "Key terms for reading the wallet, point-of-sale and payment-coordination guides.",
       "group": "Reference",
       "kind": "reference",
       "sections": [
@@ -1575,13 +1563,13 @@
       "title": "Resources",
       "group": "Reference",
       "kind": "reference",
-      "description": "Version-pinned upstream reading for choosing an integration layer and checking application responsibilities.",
+      "description": "Upstream guides for choosing an integration layer and checking application responsibilities.",
       "sections": [
         {
           "id": "protocol-overview",
           "title": "Start with the protocol overview",
           "paragraphs": [
-            "The repository overview explains public and private payment discovery, core vocabulary and the division between Paykit and application code. Read it first for context; this v0.1.0 snapshot explicitly warns that it is work in progress and not for production."
+            "The repository overview explains public and private payment discovery, core vocabulary and the division between Paykit and application code. Read it first for context and its warning against production use."
           ],
           "evidence": [
             "released-resources-overview",
@@ -1590,7 +1578,7 @@
           ],
           "links": [
             {
-              "label": "Repository overview — v0.1.0",
+              "label": "Repository overview",
               "href": "https://github.com/pubky/paykit-rs/blob/dd8e75e5588cf7a0b3b45cacbab9125576ee90df/README.md"
             },
             {
@@ -1611,7 +1599,7 @@
           ],
           "links": [
             {
-              "label": "Library README — v0.1.0",
+              "label": "Library README",
               "href": "https://github.com/pubky/paykit-rs/blob/dd8e75e5588cf7a0b3b45cacbab9125576ee90df/paykit-lib/README.md"
             }
           ]
@@ -1628,7 +1616,7 @@
           ],
           "links": [
             {
-              "label": "SDK README — v0.1.0",
+              "label": "SDK README",
               "href": "https://github.com/pubky/paykit-rs/blob/dd8e75e5588cf7a0b3b45cacbab9125576ee90df/paykit-sdk/README.md"
             },
             {
@@ -1650,7 +1638,7 @@
           ],
           "links": [
             {
-              "label": "Mobile binding README — v0.1.0",
+              "label": "Mobile binding README",
               "href": "https://github.com/pubky/paykit-rs/blob/dd8e75e5588cf7a0b3b45cacbab9125576ee90df/paykit-ffi/README.md"
             }
           ]
@@ -1667,7 +1655,7 @@
           ],
           "links": [
             {
-              "label": "Official upstream Paykit skill — v0.1.0",
+              "label": "Official upstream Paykit skill",
               "href": "https://github.com/pubky/paykit-rs/blob/dd8e75e5588cf7a0b3b45cacbab9125576ee90df/skills/paykit/SKILL.md"
             }
           ]
@@ -1683,7 +1671,7 @@
           ],
           "links": [
             {
-              "label": "Shared-state storage contract — v0.1.0",
+              "label": "Shared-state storage contract",
               "href": "https://github.com/pubky/paykit-rs/blob/dd8e75e5588cf7a0b3b45cacbab9125576ee90df/paykit-sdk/src/storage/pubky_shared.rs"
             },
             {
@@ -1694,16 +1682,16 @@
         },
         {
           "id": "change-history",
-          "title": "Compare the snapshot's change history",
+          "title": "Check the changelog before upgrading",
           "paragraphs": [
-            "Use the pinned changelog to compare recorded changes when planning an update. Its 0.1.0 entry records dependency, authentication and shared-state recovery changes."
+            "Use the changelog to compare changes when planning an update. Look for changes to dependencies, authentication and shared-state recovery."
           ],
           "evidence": [
             "released-resources-changelog"
           ],
           "links": [
             {
-              "label": "Snapshot changelog — v0.1.0",
+              "label": "Changelog",
               "href": "https://github.com/pubky/paykit-rs/blob/dd8e75e5588cf7a0b3b45cacbab9125576ee90df/CHANGELOG.md"
             }
           ]
@@ -1711,19 +1699,19 @@
       ],
       "sourceLinks": [
         {
-          "label": "Protocol overview — v0.1.0",
+          "label": "Protocol overview",
           "href": "https://github.com/pubky/paykit-rs/blob/dd8e75e5588cf7a0b3b45cacbab9125576ee90df/README.md"
         },
         {
-          "label": "Stateful Rust integration — v0.1.0",
+          "label": "Stateful Rust integration",
           "href": "https://github.com/pubky/paykit-rs/blob/dd8e75e5588cf7a0b3b45cacbab9125576ee90df/paykit-sdk/README.md"
         },
         {
-          "label": "Official integration skill — v0.1.0",
+          "label": "Official integration skill",
           "href": "https://github.com/pubky/paykit-rs/blob/dd8e75e5588cf7a0b3b45cacbab9125576ee90df/skills/paykit/SKILL.md"
         }
       ]
     }
   ],
-  "lastUpdated": "2026-11-20"
+  "lastUpdated": "2026-12-04"
 }

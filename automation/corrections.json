@@ -34,6 +34,17 @@
   },
   "requirements": [
     {
+      "id": "docs-article-copy-no-source-coverage",
+      "instructionSource": "explicit user correction",
+      "requirement": "Keep documentation coverage in the existing “Covers Paykit …” sidebar footer. In either track, do not announce the selected Paykit snapshot, release, branch, tag or commit in article headings, prose, lists, link labels, diagram text or captions. Describe behavior and prerequisites directly. Retain immutable source link destinations, evidence, machine-readable catalogue metadata, technical compatibility requirements and exact runnable dependency pins. Check the author blueprint and the generated articles before publishing.",
+      "implementationStatus": "implemented",
+      "enforcedBy": [
+        "automation/check-article-copy.mjs",
+        "automation/refresh_development.py",
+        "tests/docs-article-copy.test.mjs"
+      ]
+    },
+    {
       "id": "standalone-docs-markdown",
       "supersedes": "The docs-responsive-markdown-action instruction to preserve the old Markdown export bytes only; the HTML heading requirement remains in force.",
       "instructionSource": "Explicit user approval to clean up and retain the standalone docs Markdown export.",
