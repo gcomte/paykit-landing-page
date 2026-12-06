@@ -86,14 +86,21 @@ for (const [route, track, slug] of [
     async function expectRow(label: string) {
       await expect(action).toHaveAccessibleName(label);
       await expect(action).toHaveText(label);
-      const [left, right, heading] = await Promise.all([eyebrow.boundingBox(), action.boundingBox(), title.boundingBox()]);
-      expect(left).not.toBeNull();
-      expect(right).not.toBeNull();
-      expect(heading).not.toBeNull();
-      expect(Math.abs(left!.y + left!.height / 2 - (right!.y + right!.height / 2))).toBeLessThan(1);
-      expect(right!.x - (left!.x + left!.width)).toBeGreaterThanOrEqual(15);
-      expect(Math.abs(right!.x + right!.width - (heading!.x + heading!.width))).toBeLessThan(1);
-      expect(right!.y + right!.height).toBeLessThanOrEqual(heading!.y);
+      // ResizeObserver updates the label while the docs layout can still be resizing.
+      // Read all three boxes in one frame, and require the final geometry to settle.
+      await expect(async () => {
+        const boxes = await eyebrow.or(action).or(title).evaluateAll((nodes) =>
+          nodes.map((node) => {
+            const { x, y, width, height } = node.getBoundingClientRect();
+            return { x, y, width, height };
+          }));
+        expect(boxes).toHaveLength(3);
+        const [left, right, heading] = boxes; // DOM order: group, link, h1
+        expect(Math.abs(left.y + left.height / 2 - (right.y + right.height / 2))).toBeLessThan(1);
+        expect(right.x - (left.x + left.width)).toBeGreaterThanOrEqual(15);
+        expect(Math.abs(right.x + right.width - (heading.x + heading.width))).toBeLessThan(1);
+        expect(right.y + right.height).toBeLessThanOrEqual(heading.y);
+      }).toPass({ timeout: 3000 });
     }
 
     await expectRow("View as Markdown");

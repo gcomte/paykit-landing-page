@@ -2,13 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import ts from 'typescript';
+import { transpileFixture } from './transpile-fixture.mjs';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 
 const require = createRequire(import.meta.url);
 async function loadTs(file, dependencies) {
-  const code = ts.transpileModule(readFileSync(file, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true } }).outputText;
+  const code = transpileFixture(file, readFileSync(file, 'utf8'));
   const module = { exports: {} };
   await new (Object.getPrototypeOf(async function(){}).constructor)('require', 'module', 'exports', code)(
     (name) => Object.hasOwn(dependencies, name) ? dependencies[name] : require(name), module, module.exports);

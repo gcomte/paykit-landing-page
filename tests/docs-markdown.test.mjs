@@ -4,7 +4,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { createRequire } from 'node:module';
-import ts from 'typescript';
+import { transpileFixture } from './transpile-fixture.mjs';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { marked } from 'marked';
@@ -20,9 +20,7 @@ export function sourceLoader(overrides = {}, transform = (_file, source) => sour
     if (modules.has(file)) return modules.get(file).exports;
     const module = { exports: {} };
     modules.set(file, module);
-    const code = ts.transpileModule(transform(file, readFileSync(file, 'utf8')), {
-      compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true },
-    }).outputText;
+    const code = transpileFixture(file, transform(file, readFileSync(file, 'utf8')));
     new Function('require', 'module', 'exports', code)((name) => {
       if (Object.hasOwn(overrides, name)) return overrides[name];
       // Match ESM production imports even on Node versions without require(esm).

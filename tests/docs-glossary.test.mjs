@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
-import ts from 'typescript';
+import { transpileFixture } from './transpile-fixture.mjs';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { marked } from 'marked';
 import { spawnSync } from 'node:child_process';
@@ -18,9 +18,7 @@ function sourceLoader(overrides = {}) {
     if (modules.has(file)) return modules.get(file).exports;
     const module = { exports: {} };
     modules.set(file, module);
-    const code = ts.transpileModule(readFileSync(file, 'utf8'), {
-      compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true },
-    }).outputText;
+    const code = transpileFixture(file, readFileSync(file, 'utf8'));
     new Function('require', 'module', 'exports', code)((name) => {
       if (name === 'server-only' || name.endsWith('.module.css')) return {};
       if (name === 'fumadocs-ui/provider/next') return { RootProvider: ({ children }) => children };
