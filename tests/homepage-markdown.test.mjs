@@ -197,7 +197,7 @@ test("future generated card metadata updates both homepage formats without a par
   for (const slug of featured) {
     const page = doc.pages.find((page) => page.slug === slug);
     assert.ok(actual.headings.some(([, text]) => text === page.title));
-    assert.ok(actual.links.some(([href, label]) => href === content.documentationPath(content.defaultDocumentationVersion, slug) && label.includes(page.description)));
+    assert.ok(actual.links.some(([href, label]) => href === `/docs/${slug}` && label.includes(page.description)));
   }
 });
 
