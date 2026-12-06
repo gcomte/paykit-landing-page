@@ -10,20 +10,27 @@ import urllib.parse
 API = 'https://api.github.com/repos/pubky/paykit-rs'
 RELEASE_PATHS = ('/repos/pubky/paykit-rs/releases', '/repositories/1100020143/releases')
 REPOSITORY = 'pubky/paykit-rs'
-POLICY = {'repository': REPOSITORY, 'selection': 'newest-release'}
-STABLE_POLICY = {'repository': REPOSITORY, 'selection': 'highest-stable'}
+POLICY = {'repository': REPOSITORY, 'selection': 'stable-with-0.1.1-rc'}
 RELEASE_FIELDS = ('id', 'tag_name', 'published_at', 'prerelease', 'html_url')
 SHA = re.compile(r'[0-9a-f]{40}')
 SEMVER_CORE = r'(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)'
 
 
 def configured_sources(config):
-    """Old fixtures without releasedSource only use the original selected-source track."""
-    if 'releasedSource' not in config:
-        return {'coming-soon': config['source']}
-    if config['releasedSource'] != STABLE_POLICY:
-        raise ValueError('Unsupported Released source policy')
-    return {'released': config['releasedSource'], 'coming-soon': config['source']}
+    if ('releasedSource' in config or config.get('defaultVersion', 'coming-soon') != 'coming-soon'
+            or type(config.get('schemaVersion', 1)) is not int or config.get('schemaVersion', 1) != 1):
+        raise ValueError('Unsupported documentation source configuration')
+    source = config['source']
+    if source != POLICY:
+        raise ValueError('Unsupported public source selection policy')
+    return {'coming-soon': source}
+
+
+def require_selected_corpus(root):
+    directory = root / 'content/docs'
+    only = directory / 'coming-soon.json'
+    if set(directory.rglob('*.json')) != {only} or only.is_symlink() or not only.is_file():
+        raise ValueError('Checkout documentation corpus must contain only the selected document')
 
 
 def qualified_ref(repository, kind, ref):
@@ -64,12 +71,32 @@ def stable_version(release):
     return tuple(map(int, match.groups())) if match else None
 
 
+def rc_number(release):
+    # The repository uses rc9 as well as conventional SemVer rc.9. Never rewrite its tag.
+    match = re.fullmatch(r'v?0\.1\.1-rc\.?(0|[1-9][0-9]*)', release['tag_name'])
+    return int(match[1]) if match else None
+
+
+def choose_release(rows):
+    stable = [(key, row) for row in rows if (key := stable_version(row)) is not None]
+    # Publication/ID break equal precedence ties only (e.g. build metadata).
+    rank = lambda pair: (pair[0], pair[1]['published_at'], pair[1]['id'])
+    highest, record = max(stable, key=rank, default=(None, None))
+    if highest is None or highest < (0, 1, 1):
+        candidates = [(n, row) for row in rows if (n := rc_number(row)) is not None]
+        if candidates:
+            _, record = max(candidates, key=rank)
+    if record is None:
+        raise ValueError('No published stable SemVer or eligible 0.1.1 release candidate is available')
+    return record
+
+
 def validate_frozen(source, frozen, commit, *, require_object=False):
     selection = frozen['sourceSelection']
-    if source in (POLICY, STABLE_POLICY):
+    if source == POLICY:
         release = release_identity(frozen['release'])
-        if source == STABLE_POLICY and stable_version(release) is None:
-            raise ValueError('Frozen release is not a published stable SemVer')
+        if stable_version(release) is None and rc_number(release) is None:
+            raise ValueError('Frozen release is not an eligible published release')
         expected = {'repository': source['repository'], 'kind': 'tag', 'ref': release['tag_name']}
         if frozen.get('sourcePolicy') != source or selection != expected:
             raise ValueError('Frozen source selection does not match the release policy')
@@ -77,7 +104,7 @@ def validate_frozen(source, frozen, commit, *, require_object=False):
         raise ValueError('Frozen source selection does not match the configured source')
     if frozen['sourceCommit'] != commit:
         raise ValueError('Frozen source selection does not match the expected commit')
-    if require_object or 'sourceObject' in frozen or 'qualifiedRef' in frozen:
+    if source == POLICY or require_object or 'sourceObject' in frozen or 'qualifiedRef' in frozen:
         qualified = qualified_ref(selection['repository'], selection['kind'], selection['ref'])
         if (frozen.get('qualifiedRef') != qualified or not SHA.fullmatch(frozen.get('sourceObject') or '')
                 or not SHA.fullmatch(commit)):
@@ -107,7 +134,7 @@ def source_metadata_issues(version, frozen):
             and (display_fields | {'branch', 'releaseUrl'}).isdisjoint(version)):
         return []
     # Retained tag/commit snapshots may carry labels/URLs without the modern bundle.
-    modern = (not deep_fields.isdisjoint(version)
+    modern = ('sourcePolicy' in frozen or not deep_fields.isdisjoint(version)
               or ('sourceObject' in frozen and not ref_fields.isdisjoint(version)))
     expected = {}
     if 'sourcePolicy' in frozen or not display_fields.isdisjoint(version):
@@ -117,7 +144,7 @@ def source_metadata_issues(version, frozen):
             expected[key] = value
     if modern:
         expected.update(qualifiedRef=frozen.get('qualifiedRef'), object=frozen.get('sourceObject'))
-    if 'releaseUrl' in version or (modern and frozen.get('sourcePolicy') == STABLE_POLICY):
+    if 'releaseUrl' in version:
         expected['releaseUrl'] = (release['html_url'] if release else
                                   f'https://github.com/{repository}/releases/tag/' + urllib.parse.quote(ref, safe='/')
                                   if kind == 'tag' else None)
@@ -192,42 +219,27 @@ def release_catalog(fetcher):
 
 
 def select_sources(policies, resolver, fetcher=None, *, require_object=False):
-    dynamic = [s for s in policies.values() if 'selection' in s]
-    if any(s not in (POLICY, STABLE_POLICY) for s in dynamic):
-        raise ValueError('Unsupported public source selection policy')
-    rows = release_catalog(fetcher or fetch_release_page) if dynamic else []
-    resolved, frozen = {}, {}
-    for version, policy in policies.items():
-        result = {}
-        if 'selection' not in policy:
-            selection = dict(policy)
-        else:
-            published = lambda row: (datetime.fromisoformat(row['published_at']), row['id'])
-            if policy == STABLE_POLICY:
-                stable = [(stable_version(row), row) for row in rows]
-                stable = [(key, row) for key, row in stable if key is not None]
-                if not stable:
-                    raise ValueError('No published stable SemVer release is available')
-                _, record = max(stable, key=lambda pair: (pair[0], published(pair[1])))
-            else:
-                record = max(rows, key=published)
-            selection = {'repository': REPOSITORY, 'kind': 'tag', 'ref': record['tag_name']}
-            result.update(sourcePolicy=dict(policy), release=dict(record))
-        identity = tuple(selection[key] for key in ('repository', 'kind', 'ref'))
-        if identity not in resolved:
-            resolved[identity] = resolver(*identity)
-        resolution = resolved[identity]
-        if isinstance(resolution, str):  # Commit-only legacy callers, including explicit test selectors.
-            resolution = {'sourceCommit': resolution}
-        result = {**resolution, **result, 'sourceSelection': selection}
-        if policy == STABLE_POLICY or require_object or 'sourceObject' in result or 'qualifiedRef' in result:
-            validate_frozen(policy, result, result['sourceCommit'], require_object=True)
-        frozen[version] = result
-    return frozen
+    if set(policies) != {'coming-soon'}:
+        raise ValueError('Unsupported documentation track')
+    return {'coming-soon': select_source(policies['coming-soon'], resolver, fetcher, require_object=require_object)}
 
 
 def select_source(source, resolver, fetcher=None, *, require_object=False):
-    return select_sources({'source': source}, resolver, fetcher, require_object=require_object)['source']
+    result = {}
+    if 'selection' in source:
+        if source != POLICY:
+            raise ValueError('Unsupported public source selection policy')
+        record = choose_release(release_catalog(fetcher or fetch_release_page))
+        selection = {'repository': REPOSITORY, 'kind': 'tag', 'ref': record['tag_name']}
+        result.update(sourcePolicy=dict(source), release=record)
+    else:
+        selection = dict(source)
+    resolution = resolver(*(selection[key] for key in ('repository', 'kind', 'ref')))
+    if isinstance(resolution, str):  # A release catalog lookup always requires the full object identity.
+        resolution = {'sourceCommit': resolution}
+    result.update(resolution, sourceSelection=selection)
+    validate_frozen(source, result, result['sourceCommit'], require_object=require_object)
+    return result
 
 
 def read_ref(repository, kind, ref, record, *, expected_object=None):

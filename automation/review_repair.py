@@ -14,7 +14,7 @@ import time
 from contextlib import contextmanager
 from browser_readback import reconcile
 
-VERSIONS = ('released', 'coming-soon')
+VERSIONS = ('coming-soon',)
 READERS = ('newcomer', 'editorial', 'security-privacy', 'failure-recovery',
            'usability-accessibility', 'visual-design', 'diagram-review')
 READER_PERSPECTIVES = {**{role: role for role in READERS},
@@ -36,10 +36,10 @@ QA_BROWSER_SPECS = {f'tests/browser/{name}.spec.ts' for name in (
     'docs', 'docs-footer', 'docs-glossary', 'docs-homepage-markdown', 'docs-llms', 'docs-resources', 'docs-search', 'landing-docs')}
 QA_BROWSER_ID = re.compile(r'([^:]+):[1-9][0-9]*:[1-9][0-9]* › (\S.*)')
 QA_KEYBOARD_CASES = tuple(f'{track}: reach the Point of Sale example with only the keyboard at phone width' for track in VERSIONS)
-QA_PHONE_CASES = ('Coming soon Point of Sale puts the prerequisites link before the checklist in both formats',
-                  'Coming soon Point of Sale visually indents soft wraps without touching shell command bytes')
-QA_SEARCH_CASES = tuple(f'{track} {device} search covers both tracks by default'
-                        for track in VERSIONS for device in ('desktop', 'phone')) + (
+QA_PHONE_CASES = ('Point of Sale puts the prerequisites link before the checklist in both formats',
+                  'Point of Sale visually indents soft wraps without touching shell command bytes')
+QA_SEARCH_CASES = tuple(f'{device} search returns the canonical article'
+                        for device in ('desktop', 'phone')) + (
     'search endpoint rejects bad input and has no GET query interface', 'handled search failure is generic and recoverable')
 QA_FOOTER_CASES = tuple(f'native {device} sidebar footer shows coverage and Pubky credit once' for device in ('desktop', 'phone'))
 

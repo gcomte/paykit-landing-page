@@ -17,17 +17,14 @@ def resolve_source_identity(repository, kind, ref):
 
 def check_source(root, version, page, force=False, resolver=resolve_source_identity, *, fetcher=None):
     root = Path(root)
-    if version not in ('released', 'coming-soon'):
+    if version != 'coming-soon':
         raise ValueError('Unsupported documentation version')
     config = json.loads((root / 'docs-generation.json').read_text())
     document = json.loads((root / f'content/docs/{version}.json').read_text())
     if not any(item['slug'] == page for item in document['pages']):
         raise ValueError('The requested page does not exist')
-    sources = configured_sources(config)
-    source = sources.get(version)
-    if source is None:
-        source = {'repository': sources['coming-soon']['repository'], 'kind': 'tag', 'ref': document['version']['tag']}
-    frozen = select_source(source, resolver, fetcher, require_object='released' in sources)
+    source = configured_sources(config)[version]
+    frozen = select_source(source, resolver, fetcher)
     selection = frozen['sourceSelection']
     kind, ref, commit = selection['kind'], selection['ref'], frozen['sourceCommit']
     unchanged = source_matches(document['version'], frozen)
@@ -42,7 +39,7 @@ def check_source(root, version, page, force=False, resolver=resolve_source_ident
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--version', choices=['released', 'coming-soon'], required=True)
+    parser.add_argument('--version', choices=['coming-soon'], required=True)
     parser.add_argument('--page', choices=['overview'], required=True)
     parser.add_argument('--force', action='store_true', help='Request a refresh even for unchanged source')
     args = parser.parse_args()

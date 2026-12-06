@@ -174,14 +174,11 @@ class DemoLockTests(unittest.TestCase):
                     + (f'checksum="{checksum}"\n' if checksum else '')
                     + f'[[package]]\nname="serde"\nversion="1.0.0"\nsource={json.dumps(transitive)}\n').encode()
         packaged = {'version': '1.0.0', 'checksum': 'c' * 64}
-        demo_locks.validate_lock(lock(reg, 'c' * 64), 'released', rev, packaged)
-        demo_locks.validate_lock(lock(git), 'coming-soon', rev, packaged)
-        for body, track in [(lock(reg, 'd' * 64), 'released'), (lock(git), 'released'),
-                            (lock(reg, 'c' * 64), 'coming-soon'),
-                            (lock(git.replace(rev, 'a' * 40)), 'coming-soon'),
-                            (lock(git, transitive='git+https://unapproved.invalid/code'), 'coming-soon')]:
-            with self.subTest(track=track, body=hashlib.sha256(body).hexdigest()), self.assertRaisesRegex(ValueError, 'lock'):
-                demo_locks.validate_lock(body, track, rev, packaged)
+        demo_locks.validate_lock(lock(git), rev, packaged)
+        for body in [lock(reg, 'd' * 64), lock(reg, 'c' * 64), lock(git.replace(rev, 'a' * 40)),
+                     lock(git, transitive='git+https://unapproved.invalid/code')]:
+            with self.subTest(body=hashlib.sha256(body).hexdigest()), self.assertRaisesRegex(ValueError, 'lock'):
+                demo_locks.validate_lock(body, rev, packaged)
 
     def test_nonzero_resolver_does_not_forward_raw_transport_stderr(self):
         import demo_locks

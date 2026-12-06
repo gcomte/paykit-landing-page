@@ -12,7 +12,7 @@ def refresh_resources(root, version, sources):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--version', choices=('released', 'coming-soon'), required=True)
+    parser.add_argument('--version', choices=('coming-soon',), required=True)
     parser.add_argument('--sources', type=Path, required=True,
                         help='Absolute frozen public source directory with index.json and evidence files')
     args = parser.parse_args()

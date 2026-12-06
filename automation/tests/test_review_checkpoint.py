@@ -61,13 +61,13 @@ class CheckpointTests(unittest.TestCase):
             dst.parent.mkdir(exist_ok=True, parents=True)
             (shutil.copytree if src.is_dir() else shutil.copyfile)(src, dst)
         self.policy = self.s / 'automation/skills/editorial-review.md'
-        policy = {'repository': 'pubky/paykit-rs', 'selection': 'newest-release'}
+        policy = {'repository': 'pubky/paykit-rs', 'selection': 'stable-with-0.1.1-rc'}
         save(self.s / 'docs-generation.json', {'source': policy})
         # Exercise the actual anonymous producer with fixture HTTP responses. The
         # consumer must accept its separate registry/ref/previous-manifest files.
         http = preparer.PrepareDevelopmentTests()
         self.addCleanup(http.doCleanups)
-        fixture_root, _, producer = http.fixture(ref='v1.0.0')
+        fixture_root, _, producer = http.fixture(ref='v0.1.1-rc9')
         shutil.copytree(fixture_root/'content', self.s/'content')
         shutil.copytree(fixture_root/'automation/blueprints', self.s/'automation/blueprints')
         self.doc = self.s / f'content/docs/{TRACK}.json'
@@ -75,7 +75,7 @@ class CheckpointTests(unittest.TestCase):
         self.git('-c','user.name=Synthetic','-c','user.email=s@example.invalid','commit','-qm','fixture')
         self.git('clone', '--quiet', '--bare', str(self.s), str(self.base))
         self.head = self.git('rev-parse', 'HEAD').strip()
-        commit, obj, ref = preparer.NEW, preparer.OBJECT, 'v1.0.0'
+        commit, obj, ref = preparer.NEW, preparer.OBJECT, 'v0.1.1-rc9'
         release = {'id': 42, 'tag_name': ref, 'published_at': '2026-01-01T00:00:00Z', 'prerelease': False,
                    'html_url': 'https://github.com/pubky/paykit-rs/releases/tag/'+ref}
         select = {'repository': 'pubky/paykit-rs', 'kind': 'tag', 'ref': ref}
@@ -99,7 +99,7 @@ class CheckpointTests(unittest.TestCase):
         self.doc.unlink()
         save(self.doc, {'version':meta,'lastUpdated':'2026-01-01','pages':[{'slug':'overview','sections':[{'id':'one',
                   'diagram':{'id':'foo','caption':'Synthetic figure.','alt':'Synthetic figure.'}}]}]})
-        assetdir = self.s / f'public/docs-assets/{TRACK}'
+        assetdir = self.s / f'public/docs-assets'
         assetdir.mkdir(parents=True)
         for ext in ('svg','mmd'):
             (assetdir/f'foo.{ext}').write_text('Synthetic diagram '+ext)
@@ -119,7 +119,7 @@ class CheckpointTests(unittest.TestCase):
             'captures':{TRACK:self.captures}, 'authorTaskIds':{TRACK:'synthetic-author'}})
 
     def rendered(self, meta, assetdir, suffix=''):
-        route=f'/docs/{TRACK}/overview'
+        route=f'/docs/overview'
         self.routes=['/docs',route]
         reader, visual, diagram = [self.w/(name+suffix) for name in ('reader','visual','diagram')]
         for d in (reader,visual,diagram): d.mkdir()
@@ -134,7 +134,7 @@ class CheckpointTests(unittest.TestCase):
         ri=save(reader/'index.json', {'kind':'rendered-public-reader-input','version':TRACK,'candidateSha256':self.candidate,
             'versionMetadata':meta,'lastUpdated':'2026-01-01','documentSha256':digest(self.doc.read_bytes()),'pageRoutes':[route],
             'entryUrl':ORIGIN+'/docs','documents':rows})
-        image={'url':ORIGIN+f'/docs-assets/{TRACK}/foo.svg','alt':'Synthetic figure.','visible':True}
+        image={'url':ORIGIN+f'/docs-assets/foo.svg','alt':'Synthetic figure.','visible':True}
         for i, row in enumerate(rows):
             for view,width,height in [('desktop',1440,900),('phone',375,812)]:
                 path=visual/f'{i:02}-{view}.png'
@@ -147,7 +147,7 @@ class CheckpointTests(unittest.TestCase):
         assets={}
         for ext in ('mmd','svg'):
             path=diagram/f'00.{ext}'; shutil.copyfile(assetdir/f'foo.{ext}',path)
-            assets[ext]=dict(path=f'/docs-assets/{TRACK}/foo.{ext}',file=path.name,bytes=path.stat().st_size,sha256=digest(path.read_bytes()))
+            assets[ext]=dict(path=f'/docs-assets/foo.{ext}',file=path.name,bytes=path.stat().st_size,sha256=digest(path.read_bytes()))
         di=save(diagram/'index.json',{'kind':'rendered-public-diagram-input','inputManifestSha256':bind(ri)['sha256'],
               'visualManifestSha256':bind(vi)['sha256'], 'sourceCommit':meta['commit'],'diagrams':[dict(occurrence=route+'#one',
               route=route,url=ORIGIN+route,htmlSha256=rows[1]['html']['sha256'],markdownSha256=rows[1]['md']['sha256'],
@@ -382,7 +382,7 @@ with open(path,'x') as f: print(report,file=f)
         index.write_text(json.dumps(data))
         self.assertEqual(self.cli('seal-sources', '--repair', '1')['sourceRoot'], str(new))
         self.doc.write_bytes(self.doc.read_bytes()+b'\n')  # Changed synthetic candidate; fresh captures/QA.
-        self.capture_candidate(data['version'], self.s/f'public/docs-assets/{TRACK}', '-repair')
+        self.capture_candidate(data['version'], self.s/f'public/docs-assets', '-repair')
         for path in (self.source.parent/'registry/paykit-lib.body', extra):
             old = path.read_bytes(); path.write_bytes(old+b' ')
             self.assertIn('source inventory', self.cli('freeze', '--packet', self.packet, ok=False)['reason'])
@@ -418,7 +418,7 @@ with open(path,'x') as f: print(report,file=f)
             document['pages'][0]['title'] = f'Corrected synthetic guide {n}'
             self.doc.write_text(json.dumps(document))
 
-        self.capture_candidate(document['version'], self.s/f'public/docs-assets/{TRACK}', '-15')
+        self.capture_candidate(document['version'], self.s/f'public/docs-assets', '-15')
         self.freeze()
         frozen = json.loads((self.cp/'inputs.json').read_bytes())['value']
         self.assertEqual(frozen['sourceRoot'], str(source_root))
@@ -540,9 +540,9 @@ class ReleasedHandoffTests(unittest.TestCase):
         work = root.parent/'private'; work.mkdir(mode=0o700)
         head = subprocess.check_output(['git', '-C', root, 'rev-parse', 'HEAD'], text=True).strip()
         gate = save(work/'gate.json', {**json.loads(selection.read_bytes()), 'head':head})
-        folder = work/'sources/released'
+        folder = work/'sources/coming-soon'
         with patch.object(urllib.request.OpenerDirector, 'open', side_effect=fx.http):
-            producer.prepare_development(root, folder, frozen['sourceCommit'], selection=gate, version='released')
+            producer.prepare_development(root, folder, frozen['sourceCommit'], selection=gate, version='coming-soon')
         def seal():
             return subprocess.run([sys.executable,'-B',CHECKPOINT,'seal-sources','--root',root,'--work',work],
                                   capture_output=True,text=True,timeout=10)
@@ -578,8 +578,8 @@ class ReleasedHandoffTests(unittest.TestCase):
         index = json.loads((folder/'index.json').read_bytes())
         observations = json.loads((folder/'registry-observations.json').read_bytes())
         missing_manifest = [r for r in index['files'] if r['path'] != 'paykit-sdk/Cargo.toml']
-        bad_version = json.loads(json.dumps(index)); bad_version['version']['packages']['paykit-lib']['verifiedSource']['verifiedRustFiles'] += 1
-        for name, bad in [('previous/paykit-lib/Cargo.toml', b'stale manifest'), ('registry/paykit-lib.crate', b'stale archive'),
+        bad_version = json.loads(json.dumps(index)); bad_version['version']['packages']['paykit-lib']['checksum'] = '0' * 64
+        for name, bad in [('previous/paykit-lib/Cargo.toml', b'stale manifest'),
                           ('registry/paykit-lib.body', b'{"version":{}}'), ('registry-observations.json', json.dumps(observations[1:]).encode()),
                           ('index.json',json.dumps(bad_version).encode()), ('index.json',json.dumps({**index, 'files':missing_manifest}).encode())]:
             with self.subTest(name=name):
@@ -590,5 +590,5 @@ class ReleasedHandoffTests(unittest.TestCase):
                 path.write_bytes(old)
         result = seal()
         self.assertEqual(result.returncode, 0, result.stdout+result.stderr)
-        actual = json.loads((work/'source-handoff.json').read_bytes())['value']['sources']['released']
+        actual = json.loads((work/'source-handoff.json').read_bytes())['value']['sources']['coming-soon']
         self.assertEqual(actual, {str(p.relative_to(folder)):bind(p)['sha256'] for p in folder.rglob('*') if p.is_file()})

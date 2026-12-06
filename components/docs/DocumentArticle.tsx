@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
 import {
+  coveredVersion,
   documentationPath,
   type Documentation,
   type DocumentationPage,
   type DocumentationSection,
-  type DocumentationVersion,
 } from "./content";
 import { MarkdownHeadingRow } from "./MarkdownHeadingRow";
 import styles from "./docs.module.css";
@@ -35,9 +35,9 @@ function SectionLinks({ links }: { links: NonNullable<DocumentationSection["link
   );
 }
 
-function Section({ section, version, slug, markdownExport }: { section: DocumentationSection; version: DocumentationVersion; slug: string; markdownExport: boolean }) {
-  const selectedPOS = version === "coming-soon" && slug === "point-of-sale";
-  const prerequisiteHref = selectedPOS && section.id === "integrate" ? documentationPath(version, "boundaries") : undefined;
+function Section({ section, slug, markdownExport }: { section: DocumentationSection; slug: string; markdownExport: boolean }) {
+  const selectedPOS = slug === "point-of-sale";
+  const prerequisiteHref = selectedPOS && section.id === "integrate" ? documentationPath("boundaries") : undefined;
   const links = section.links ?? [];
   return (
     <section id={section.id} className={styles.section} aria-labelledby={markdownExport ? undefined : `${section.id}-title`}>
@@ -69,7 +69,7 @@ function Section({ section, version, slug, markdownExport }: { section: Document
           {/* Static SVGs are generated at build time, not rendered as executable markup. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={`/docs-assets/${version}/${section.diagram.id}.svg`}
+            src={`/docs-assets/${section.diagram.id}.svg`}
             alt={section.diagram.alt}
             loading="lazy"
             decoding="async"
@@ -88,12 +88,11 @@ function Section({ section, version, slug, markdownExport }: { section: Document
 export interface DocumentArticleProps {
   documentation: Documentation;
   page: DocumentationPage;
-  version: DocumentationVersion;
   markdownHref?: string;
 }
 
-export function DocumentHeading({ page, version, markdownHref, markdownExport = false }: DocumentArticleProps & { markdownExport?: boolean }) {
-  const href = markdownHref ?? `${documentationPath(version, page.slug)}/markdown`;
+export function DocumentHeading({ page, markdownHref, markdownExport = false }: DocumentArticleProps & { markdownExport?: boolean }) {
+  const href = markdownHref ?? `${documentationPath(page.slug)}/markdown`;
   return (
     <div className={styles.articleHeader}>
       {!markdownExport && <MarkdownHeadingRow group={page.group} href={href} />}
@@ -110,10 +109,10 @@ export function documentOutline(page: DocumentationPage) {
     : [];
 }
 
-export function DocumentSections({ page, version, markdownExport = false }: DocumentArticleProps & { markdownExport?: boolean }) {
+export function DocumentSections({ page, markdownExport = false }: DocumentArticleProps & { markdownExport?: boolean }) {
   return (
     <div>
-      {page.sections.map((section) => <Section key={section.id} section={section} version={version} slug={page.slug} markdownExport={markdownExport} />)}
+      {page.sections.map((section) => <Section key={section.id} section={section} slug={page.slug} markdownExport={markdownExport} />)}
     </div>
   );
 }
@@ -122,13 +121,12 @@ export function DocumentCoverage({ documentation, separateDate = false }: {
   documentation: Documentation;
   separateDate?: boolean;
 }) {
-  const coveredVersion = documentation.version.tag ?? documentation.version.ref ?? documentation.version.label;
   const updatedDate = documentation.lastUpdated && new Intl.DateTimeFormat("en-US", {
     month: "short", day: "numeric", year: "numeric", timeZone: "UTC",
   }).format(new Date(`${documentation.lastUpdated}T00:00:00Z`));
   return (
     <p data-testid="docs-footer-metadata">
-      Covers Paykit <a href="https://github.com/pubky/paykit-rs/releases">{coveredVersion}</a>
+      Covers Paykit <a href="https://github.com/pubky/paykit-rs/releases">{coveredVersion(documentation)}</a>
       {updatedDate && (separateDate
         ? <><br />Last updated: <time dateTime={documentation.lastUpdated}>{updatedDate}</time></>
         : <> · Last updated: <time dateTime={documentation.lastUpdated}>{updatedDate}</time></>)}
@@ -136,7 +134,7 @@ export function DocumentCoverage({ documentation, separateDate = false }: {
   );
 }
 
-export function DocumentEnd({ documentation, page, version, footerLead, markdownExport = false }: DocumentArticleProps & { footerLead?: ReactNode; markdownExport?: boolean }) {
+export function DocumentEnd({ documentation, page, footerLead, markdownExport = false }: DocumentArticleProps & { footerLead?: ReactNode; markdownExport?: boolean }) {
   const pageIndex = documentation.pages.findIndex((entry) => entry.slug === page.slug);
   const previous = documentation.pages[pageIndex - 1];
   const next = documentation.pages[pageIndex + 1];
@@ -145,11 +143,11 @@ export function DocumentEnd({ documentation, page, version, footerLead, markdown
       <nav aria-label="Next steps" className={styles.nextSteps}>
         <h2>Next steps</h2>
         {markdownExport ? <ul>
-          {previous && <li><a href={documentationPath(version, previous.slug)}>Previous: {previous.title}</a></li>}
-          {next && <li><a href={documentationPath(version, next.slug)}>Continue reading: {next.title}</a></li>}
+          {previous && <li><a href={documentationPath(previous.slug)}>Previous: {previous.title}</a></li>}
+          {next && <li><a href={documentationPath(next.slug)}>Continue reading: {next.title}</a></li>}
         </ul> : <div>
-          {previous && <a href={documentationPath(version, previous.slug)}><span>Previous</span><strong>{previous.title}</strong><Arrow /></a>}
-          {next && <a href={documentationPath(version, next.slug)}><span>Continue reading</span><strong>{next.title}</strong><Arrow /></a>}
+          {previous && <a href={documentationPath(previous.slug)}><span>Previous</span><strong>{previous.title}</strong><Arrow /></a>}
+          {next && <a href={documentationPath(next.slug)}><span>Continue reading</span><strong>{next.title}</strong><Arrow /></a>}
         </div>}
       </nav>
       <footer className={styles.sources}>

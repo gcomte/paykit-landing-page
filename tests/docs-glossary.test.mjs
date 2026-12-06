@@ -34,21 +34,21 @@ function sourceLoader(overrides = {}) {
   return load;
 }
 
-test('glossary is a versioned documentation slug with ordinary HTML and Markdown static routes', () => {
+test('glossary is a documentation slug with ordinary HTML and Markdown static routes', () => {
   const load = sourceLoader();
   const content = load('components/docs/content.ts');
   assert.equal(content.isDocumentationSlug('glossary'), true);
   assert.deepEqual(content.documentationSlugs, ['overview', 'components', 'flows', 'boundaries', 'wallets', 'point-of-sale', 'glossary', 'resources']);
-  assert.deepEqual(load('app/docs/[version]/[slug]/page.tsx').generateStaticParams()
+  assert.deepEqual(load('app/docs/[slug]/page.tsx').generateStaticParams()
     .filter(({ slug }) => slug === 'glossary'), [
-    { version: 'released', slug: 'glossary' }, { version: 'coming-soon', slug: 'glossary' },
+    { slug: 'glossary' },
   ]);
-  assert.equal(typeof load('app/docs/[version]/[slug]/markdown/route.ts').GET, 'function');
+  assert.equal(typeof load('app/docs/[slug]/markdown/route.ts').GET, 'function');
 });
 
 function glossaryFixture() {
   const content = sourceLoader()('components/docs/content.ts');
-  const documents = Object.fromEntries(content.documentationVersions.map((version, index) => {
+  const documents = Object.fromEntries([content.defaultDocumentationVersion].map((version, index) => {
     const commit = (index ? 'b' : 'a').repeat(40);
     const core = content.documentationSlugs.filter((slug) => slug !== 'glossary').map((slug) => ({
       slug, title: `Synthetic ${slug}`, description: 'Synthetic fixture only.',
@@ -60,7 +60,7 @@ function glossaryFixture() {
       group: 'Reference', kind: 'reference',
       sections: ['Alpha', 'Beta'].map((title) => ({ id: title.toLowerCase(), title,
         paragraphs: [`${title} definition for the ${version} synthetic snapshot.`], evidence: [`${version}-${title}`],
-        links: [{ label: 'Related synthetic guide', href: `/docs/${version}/overview#fixture` }],
+        links: [{ label: 'Related synthetic guide', href: `/docs/overview#fixture` }],
       })), sourceLinks: [{ label: 'Synthetic original context', href: `https://example.invalid/${commit}/terms.txt#L1-L2` }],
     };
     return [version, { lastUpdated: index ? '2026-11-19' : '2026-11-18',
@@ -73,10 +73,10 @@ function glossaryFixture() {
   } }) };
 }
 
-test('generated glossary keeps its title and provenance in the standalone versioned export', async () => {
+test('generated glossary keeps its title and provenance in the standalone export', async () => {
   const { load, documents } = glossaryFixture();
-  for (const version of ['released', 'coming-soon']) {
-    const params = Promise.resolve({ version, slug: 'glossary' });
+  for (const version of ['coming-soon']) {
+    const params = Promise.resolve({ slug: 'glossary' });
     const tree = load('components/docs/DocumentationExport.tsx').default(await load('components/docs/document.ts').resolvePage(params));
     const html = renderToStaticMarkup(tree);
     assert.match(html, /^<article><div><h1>Synthetic glossary<\/h1>/);
@@ -95,7 +95,7 @@ test('generated glossary keeps its title and provenance in the standalone versio
       assert.ok(!html.includes(`id="${term}-title"`), 'the section anchor is sufficient');
       assert.ok(html.includes(`<section id="${term}"`));
     }
-    const response = await load('app/docs/[version]/[slug]/markdown/route.ts').GET(new Request('https://example.invalid'), { params });
+    const response = await load('app/docs/[slug]/markdown/route.ts').GET(new Request('https://example.invalid'), { params });
     assert.equal(response.status, 200);
     const markdown = await response.text();
     const observed = spawnSync('python', ['-B', 'tests/docs-markdown-observe.py'], {
@@ -107,37 +107,37 @@ test('generated glossary keeps its title and provenance in the standalone versio
   }
 });
 
-test('newest-release selector is accepted as policy without becoming a displayed source identity', async () => {
-  const config = { schemaVersion: 1, source: { repository: 'pubky/paykit-rs', selection: 'newest-release' }, defaultVersion: 'coming-soon' };
+test('stable-with-0.1.1-rc selector is accepted as policy without becoming a displayed source identity', async () => {
+  const config = { schemaVersion: 1, source: { repository: 'pubky/paykit-rs', selection: 'stable-with-0.1.1-rc' }, defaultVersion: 'coming-soon' };
   const load = sourceLoader({ [path.resolve('docs-generation.json')]: config });
   const content = load('components/docs/content.ts');
   assert.equal(content.defaultDocumentationVersion, 'coming-soon');
   const document = await content.getDocumentation('coming-soon');
   const html = renderToStaticMarkup(load('components/docs/DocumentationExport.tsx').default(
-    await load('components/docs/document.ts').resolvePage(Promise.resolve({ version: 'coming-soon', slug: 'overview' })),
+    await load('components/docs/document.ts').resolvePage(Promise.resolve({ slug: 'overview' })),
   ));
   assert.ok(html.includes(document.version.commit));
   assert.ok(html.includes(`Covers Paykit <a href="https://github.com/pubky/paykit-rs/releases">${document.version.tag ?? document.version.ref ?? document.version.label}</a>`));
-  assert.ok(!html.includes('newest-release'));
+  assert.ok(!html.includes('stable-with-0.1.1-rc'));
   const index = await (await load('app/llms.txt/route.ts').GET()).text();
   assert.ok(index.includes(document.version.commit));
-  assert.ok(!index.includes('newest-release'));
+  assert.ok(!index.includes('stable-with-0.1.1-rc'));
 });
 
-test('selector policy fails closed while legacy fixed-ref fixtures retain their literal validation', () => {
+test('selector policy fails closed for unknown selectors and legacy fixed refs', () => {
   const config = { schemaVersion: 1, defaultVersion: 'coming-soon' };
   const loadConfig = (source) => sourceLoader({ [path.resolve('docs-generation.json')]: { ...config, source } })('components/docs/content.ts');
   for (const kind of ['branch', 'tag']) {
-    assert.equal(loadConfig({ repository: 'pubky/paykit-rs', kind, ref: 'synthetic/fixture-v1' }).defaultDocumentationVersion, 'coming-soon');
+    assert.throws(() => loadConfig({ repository: 'pubky/paykit-rs', kind, ref: 'synthetic/fixture-v1' }), /Invalid docs-generation/);
     for (const ref of ['bad..ref', '.hidden', 'refs/tags/v1', 'a//b', 'a.lock', 'v1\n', 'v1.', '']) {
       assert.throws(() => loadConfig({ repository: 'pubky/paykit-rs', kind, ref }), /Invalid docs-generation/);
     }
   }
   for (const source of [
-    { repository: 'synthetic/other', selection: 'newest-release' },
+    { repository: 'synthetic/other', selection: 'stable-with-0.1.1-rc' },
     { repository: 'pubky/paykit-rs', selection: 'latest' },
-    { repository: 'pubky/paykit-rs', selection: 'newest-release', ref: 'v1' },
-    { repository: 'pubky/paykit-rs', selection: 'newest-release', kind: 'tag' },
+    { repository: 'pubky/paykit-rs', selection: 'stable-with-0.1.1-rc', ref: 'v1' },
+    { repository: 'pubky/paykit-rs', selection: 'stable-with-0.1.1-rc', kind: 'tag' },
     { repository: 'pubky/paykit-rs', ref: 'v1', kind: 'unknown' },
     { repository: 'pubky/paykit-rs' },
   ]) assert.throws(() => loadConfig(source), /Invalid docs-generation/);
@@ -146,28 +146,28 @@ test('selector policy fails closed while legacy fixed-ref fixtures retain their 
 test('glossary llms entries expose the actual version-specific Markdown routes, titles and source commits', async () => {
   const { load, documents } = glossaryFixture();
   const text = await (await load('app/llms.txt/route.ts').GET()).text();
-  for (const version of ['released', 'coming-soon']) {
+  for (const version of ['coming-soon']) {
     assert.ok(text.includes(documents[version].version.commit));
-    assert.ok(marked.parse(text).includes(`<a href="/docs/${version}/glossary/index.md">Synthetic glossary</a>`));
+    assert.ok(marked.parse(text).includes(`<a href="/docs/glossary/index.md">Synthetic glossary</a>`));
   }
 });
 
-test('rendering glossary never mutates the six core page bodies or either snapshot metadata', async () => {
+test('rendering glossary never mutates the six core page bodies or published snapshot metadata', async () => {
   const { load, documents } = glossaryFixture();
   const before = structuredClone(documents);
-  for (const version of ['released', 'coming-soon']) {
-    await load('app/docs/[version]/[slug]/page.tsx').default({ params: Promise.resolve({ version, slug: 'glossary' }) });
-    await load('app/docs/[version]/[slug]/markdown/route.ts').GET(new Request('https://example.invalid'), {
-      params: Promise.resolve({ version, slug: 'glossary' }),
+  for (const version of ['coming-soon']) {
+    await load('app/docs/[slug]/page.tsx').default({ params: Promise.resolve({ slug: 'glossary' }) });
+    await load('app/docs/[slug]/markdown/route.ts').GET(new Request('https://example.invalid'), {
+      params: Promise.resolve({ slug: 'glossary' }),
     });
   }
   await load('app/llms.txt/route.ts').GET();
   assert.deepEqual(documents, before);
 });
 
-test('both generated corpora ship alphabetical source-mapped glossary terms with related version-local guides', () => {
+test('the generated corpus ships alphabetical source-mapped glossary terms with related version-local guides', () => {
   const coreSlugs = ['overview', 'components', 'flows', 'boundaries', 'wallets', 'point-of-sale'];
-  for (const version of ['released', 'coming-soon']) {
+  for (const version of ['coming-soon']) {
     const document = JSON.parse(readFileSync(`content/docs/${version}.json`, 'utf8'));
     const rows = JSON.parse(readFileSync(`automation/evidence/${version}.json`, 'utf8'));
     const evidence = new Map(rows.map((row) => [row.id, row]));
@@ -196,7 +196,7 @@ test('both generated corpora ship alphabetical source-mapped glossary terms with
       assert.ok(section.links?.some(({ href }) => {
         const target = new URL(href, 'https://example.invalid');
         const slug = target.pathname.split('/').at(-1);
-        if (target.origin !== 'https://example.invalid' || !coreSlugs.includes(slug) || target.pathname !== `/docs/${version}/${slug}`) return false;
+        if (target.origin !== 'https://example.invalid' || !coreSlugs.includes(slug) || target.pathname !== `/docs/${slug}`) return false;
         if (!target.hash) return true;
         const related = document.pages.find((entry) => entry.slug === slug);
         return related.sections.some((entry) => [entry.id, `${entry.id}-title`].includes(target.hash.slice(1)));

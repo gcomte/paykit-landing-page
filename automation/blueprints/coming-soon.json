@@ -28,11 +28,11 @@
           "links": [
             {
               "label": "Run the wallet demo",
-              "href": "/docs/coming-soon/wallets"
+              "href": "/docs/wallets"
             },
             {
               "label": "Run the point-of-sale demo",
-              "href": "/docs/coming-soon/point-of-sale"
+              "href": "/docs/point-of-sale"
             }
           ]
         },
@@ -59,7 +59,7 @@
           "links": [
             {
               "label": "See components and relationships",
-              "href": "/docs/coming-soon/components"
+              "href": "/docs/components"
             }
           ]
         },
@@ -94,11 +94,11 @@
           "links": [
             {
               "label": "Follow the payment interaction",
-              "href": "/docs/coming-soon/flows"
+              "href": "/docs/flows"
             },
             {
               "label": "Check responsibilities and limitations",
-              "href": "/docs/coming-soon/boundaries"
+              "href": "/docs/boundaries"
             }
           ]
         }
@@ -216,11 +216,11 @@
           "links": [
             {
               "label": "Identity and App ID: the live private-communication prerequisite",
-              "href": "/docs/coming-soon/glossary#identity"
+              "href": "/docs/glossary#identity"
             },
             {
               "label": "Check backup eligibility and shared-state deployment",
-              "href": "/docs/coming-soon/boundaries#deployment"
+              "href": "/docs/boundaries#deployment"
             }
           ]
         },
@@ -248,7 +248,7 @@
           "links": [
             {
               "label": "Read the trust and deployment constraints",
-              "href": "/docs/coming-soon/boundaries"
+              "href": "/docs/boundaries"
             }
           ]
         },
@@ -314,7 +314,7 @@
           "links": [
             {
               "label": "Payer wallet: guarded claim and acceptance",
-              "href": "/docs/coming-soon/wallets#integrate"
+              "href": "/docs/wallets#integrate"
             }
           ]
         }
@@ -401,7 +401,7 @@
           "links": [
             {
               "label": "Try local rail selection",
-              "href": "/docs/coming-soon/wallets"
+              "href": "/docs/wallets"
             }
           ],
           "diagram": {
@@ -441,7 +441,7 @@
           "links": [
             {
               "label": "Try a local request round trip",
-              "href": "/docs/coming-soon/point-of-sale"
+              "href": "/docs/point-of-sale"
             },
             {
               "label": "Rust SDK: claim a received request before preparation",
@@ -552,7 +552,7 @@
           "links": [
             {
               "label": "Review recovery and responsibility limits",
-              "href": "/docs/coming-soon/boundaries"
+              "href": "/docs/boundaries"
             },
             {
               "label": "Rust SDK: private contact and received-request resolver inputs",
@@ -753,11 +753,11 @@
           "links": [
             {
               "label": "Wallet demo and integration checklist",
-              "href": "/docs/coming-soon/wallets"
+              "href": "/docs/wallets"
             },
             {
               "label": "Point-of-sale demo and integration checklist",
-              "href": "/docs/coming-soon/point-of-sale"
+              "href": "/docs/point-of-sale"
             }
           ]
         },
@@ -833,7 +833,7 @@
           "links": [
             {
               "label": "Download the wallet demo",
-              "href": "/docs-examples/coming-soon/paykit-wallet-coming-soon.tar.gz"
+              "href": "/docs-examples/paykit-wallet.tar.gz"
             }
           ]
         },
@@ -854,7 +854,7 @@
           "code": [
             {
               "language": "bash",
-              "code": "tar -xzf paykit-wallet-coming-soon.tar.gz\ncd paykit-wallet-demo\ncargo run --locked",
+              "code": "tar -xzf paykit-wallet.tar.gz\ncd paykit-wallet-demo\ncargo run --locked",
               "caption": "Run the downloaded demo."
             }
           ]
@@ -1085,15 +1085,15 @@
             },
             {
               "label": "Choose the application adapters",
-              "href": "/docs/coming-soon/components"
+              "href": "/docs/components"
             },
             {
               "label": "Boundaries: shared-storage deployment and ordinary restore",
-              "href": "/docs/coming-soon/boundaries#deployment"
+              "href": "/docs/boundaries#deployment"
             },
             {
               "label": "Recheck the same private list without mixing intake modes",
-              "href": "/docs/coming-soon/flows#fallback"
+              "href": "/docs/flows#fallback"
             },
             {
               "label": "Rust SDK: claim a received request before preparing payment",
@@ -1181,7 +1181,7 @@
           "links": [
             {
               "label": "Download the point-of-sale demo",
-              "href": "/docs-examples/coming-soon/paykit-point-of-sale-coming-soon.tar.gz"
+              "href": "/docs-examples/paykit-point-of-sale.tar.gz"
             }
           ]
         },
@@ -1215,7 +1215,7 @@
           "code": [
             {
               "language": "bash",
-              "code": "tar -xzf paykit-point-of-sale-coming-soon.tar.gz\ncd paykit-point-of-sale-demo\ncargo run --locked",
+              "code": "tar -xzf paykit-point-of-sale.tar.gz\ncd paykit-point-of-sale-demo\ncargo run --locked",
               "caption": "Run the downloaded demo."
             }
           ]
@@ -1463,11 +1463,11 @@
           "links": [
             {
               "label": "Review trust and production prerequisites",
-              "href": "/docs/coming-soon/boundaries"
+              "href": "/docs/boundaries"
             },
             {
               "label": "Review the request interaction",
-              "href": "/docs/coming-soon/flows"
+              "href": "/docs/flows"
             },
             {
               "label": "Rust SDK: encrypted-link handshake and completion",
@@ -1487,11 +1487,11 @@
             },
             {
               "label": "Payer wallet: claim the approved proposal before preparation",
-              "href": "/docs/coming-soon/wallets#integrate"
+              "href": "/docs/wallets#integrate"
             },
             {
               "label": "Boundaries: shared-storage deployment and ordinary restore",
-              "href": "/docs/coming-soon/boundaries#deployment"
+              "href": "/docs/boundaries#deployment"
             }
           ],
           "paragraphs": [
@@ -1550,7 +1550,7 @@
           "links": [
             {
               "label": "Understand local request states",
-              "href": "/docs/coming-soon/flows#statuses"
+              "href": "/docs/flows#statuses"
             }
           ]
         },
@@ -1568,11 +1568,11 @@
           "links": [
             {
               "label": "Define identity before choosing an App ID",
-              "href": "/docs/coming-soon/glossary#identity"
+              "href": "/docs/glossary#identity"
             },
             {
               "label": "Understand app ownership and shared identity",
-              "href": "/docs/coming-soon/components#public-private"
+              "href": "/docs/components#public-private"
             }
           ]
         },
@@ -1592,7 +1592,7 @@
           "links": [
             {
               "label": "Review private-link trust",
-              "href": "/docs/coming-soon/boundaries#trust"
+              "href": "/docs/boundaries#trust"
             }
           ]
         },
@@ -1609,7 +1609,7 @@
           "links": [
             {
               "label": "See the request and event identifiers in the local demo",
-              "href": "/docs/coming-soon/point-of-sale#code"
+              "href": "/docs/point-of-sale#code"
             }
           ]
         },
@@ -1640,7 +1640,7 @@
           "links": [
             {
               "label": "Plan durable request creation and retries",
-              "href": "/docs/coming-soon/point-of-sale#integrate"
+              "href": "/docs/point-of-sale#integrate"
             }
           ]
         },
@@ -1669,11 +1669,11 @@
           "links": [
             {
               "label": "Understand app ownership without private isolation",
-              "href": "/docs/coming-soon/components#public-private"
+              "href": "/docs/components#public-private"
             },
             {
               "label": "Components: authorizer setup and ordinary app enrollment",
-              "href": "/docs/coming-soon/components#adapters"
+              "href": "/docs/components#adapters"
             }
           ]
         },
@@ -1691,7 +1691,7 @@
           "links": [
             {
               "label": "Read how receipt delivery status works",
-              "href": "/docs/coming-soon/components#implemented-development"
+              "href": "/docs/components#implemented-development"
             }
           ]
         },
@@ -1720,7 +1720,7 @@
           "links": [
             {
               "label": "Choose the application adapter boundaries",
-              "href": "/docs/coming-soon/components#adapters"
+              "href": "/docs/components#adapters"
             }
           ]
         },
@@ -1739,7 +1739,7 @@
           "links": [
             {
               "label": "Read the demo amount and its limits",
-              "href": "/docs/coming-soon/point-of-sale#code"
+              "href": "/docs/point-of-sale#code"
             }
           ]
         },
@@ -1759,7 +1759,7 @@
           "links": [
             {
               "label": "Follow public endpoint discovery",
-              "href": "/docs/coming-soon/flows#public"
+              "href": "/docs/flows#public"
             }
           ]
         },
@@ -1777,7 +1777,7 @@
           "links": [
             {
               "label": "See supported and unsupported endpoint types",
-              "href": "/docs/coming-soon/wallets#code"
+              "href": "/docs/wallets#code"
             }
           ]
         },
@@ -1795,7 +1795,7 @@
           "links": [
             {
               "label": "Discover receiving details without executing payment",
-              "href": "/docs/coming-soon/flows#public"
+              "href": "/docs/flows#public"
             }
           ]
         },
@@ -1813,7 +1813,7 @@
           "links": [
             {
               "label": "Read the local PaymentList demo",
-              "href": "/docs/coming-soon/wallets#code"
+              "href": "/docs/wallets#code"
             }
           ]
         },
@@ -1830,7 +1830,7 @@
           "links": [
             {
               "label": "Separate proof history from settlement",
-              "href": "/docs/coming-soon/flows#statuses"
+              "href": "/docs/flows#statuses"
             }
           ]
         },
@@ -1848,7 +1848,7 @@
           "links": [
             {
               "label": "See the order reference in request terms",
-              "href": "/docs/coming-soon/point-of-sale#code"
+              "href": "/docs/point-of-sale#code"
             }
           ]
         },
@@ -1870,11 +1870,11 @@
           "links": [
             {
               "label": "Follow private request coordination",
-              "href": "/docs/coming-soon/flows#private"
+              "href": "/docs/flows#private"
             },
             {
               "label": "Prepare a received request in a payer wallet",
-              "href": "/docs/coming-soon/wallets#integrate"
+              "href": "/docs/wallets#integrate"
             }
           ]
         },
@@ -1893,7 +1893,7 @@
           "links": [
             {
               "label": "Persist request identity before proposing",
-              "href": "/docs/coming-soon/point-of-sale#integrate"
+              "href": "/docs/point-of-sale#integrate"
             }
           ]
         },
@@ -1922,7 +1922,7 @@
           "links": [
             {
               "label": "Build and validate request terms",
-              "href": "/docs/coming-soon/point-of-sale#code"
+              "href": "/docs/point-of-sale#code"
             }
           ]
         },
@@ -1939,7 +1939,7 @@
           "links": [
             {
               "label": "Protect private messages in application memory and logs",
-              "href": "/docs/coming-soon/boundaries#trust"
+              "href": "/docs/boundaries#trust"
             }
           ]
         },
@@ -1966,7 +1966,7 @@
           "links": [
             {
               "label": "Keep private resolution and public discovery separate",
-              "href": "/docs/coming-soon/flows#fallback"
+              "href": "/docs/flows#fallback"
             }
           ]
         },
@@ -1985,7 +1985,7 @@
           "links": [
             {
               "label": "Interpret local proof state correctly",
-              "href": "/docs/coming-soon/flows#statuses"
+              "href": "/docs/flows#statuses"
             }
           ]
         },
@@ -2002,7 +2002,7 @@
           "links": [
             {
               "label": "Supply live access without confusing it with sign-in",
-              "href": "/docs/coming-soon/components#adapters"
+              "href": "/docs/components#adapters"
             }
           ]
         },
@@ -2022,7 +2022,7 @@
           "links": [
             {
               "label": "Interpret receipt delivery separately from settlement",
-              "href": "/docs/coming-soon/flows#statuses"
+              "href": "/docs/flows#statuses"
             }
           ]
         },
@@ -2045,7 +2045,7 @@
           "links": [
             {
               "label": "Check the shared-state deployment contract",
-              "href": "/docs/coming-soon/boundaries#deployment"
+              "href": "/docs/boundaries#deployment"
             }
           ]
         },
@@ -2061,7 +2061,7 @@
           "links": [
             {
               "label": "Understand transaction and operation boundaries",
-              "href": "/docs/coming-soon/components#adapters"
+              "href": "/docs/components#adapters"
             }
           ]
         }
@@ -2113,7 +2113,7 @@
             },
             {
               "label": "Related: What Paykit does",
-              "href": "/docs/coming-soon/overview"
+              "href": "/docs/overview"
             }
           ]
         },
@@ -2152,7 +2152,7 @@
             },
             {
               "label": "Related: Application adapters",
-              "href": "/docs/coming-soon/components#adapters"
+              "href": "/docs/components#adapters"
             }
           ]
         },
@@ -2213,7 +2213,7 @@
             },
             {
               "label": "Related: Deployment prerequisites",
-              "href": "/docs/coming-soon/boundaries#deployment"
+              "href": "/docs/boundaries#deployment"
             }
           ]
         },

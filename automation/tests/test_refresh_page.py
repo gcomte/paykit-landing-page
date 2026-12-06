@@ -20,16 +20,16 @@ class RefreshPageTests(unittest.TestCase):
             version = {'commit': 'a' * 40, 'label': 'Pinned release', 'readiness': {'notice': 'Experimental'}}
             before = {'version': version, 'pages': [{'slug': 'overview', 'sections': []}, {'slug': 'other', 'sections': [{'paragraphs': ['Untouched']}]}]}
             page = {'slug': 'overview', 'title': 'Clearer overview', 'sections': [{'id': 'purpose', 'paragraphs': ['Fresh generated prose'], 'evidence': ['source-1']} ]}
-            evidence = {'id': 'source-1', 'version': 'released', 'commit': 'a' * 40, 'path': 'README.md'}
+            evidence = {'id': 'source-1', 'version': 'coming-soon', 'commit': 'a' * 40, 'path': 'README.md'}
             inputs = {'sourceCommit': 'a' * 40, 'pages': [page], 'evidence': [evidence]}
-            for path, value in [('content/docs/released.json', before), ('automation/blueprints/released.json', inputs), ('automation/evidence/released.json', []), ('public/docs-manifest.json', {'fingerprint': 'previous-full-generation', 'sources': {'released': {'commit': 'a' * 40}}, 'contentHashes': {'released': 'old'}})]:
+            for path, value in [('content/docs/coming-soon.json', before), ('automation/blueprints/coming-soon.json', inputs), ('automation/evidence/coming-soon.json', []), ('public/docs-manifest.json', {'fingerprint': 'previous-full-generation', 'sources': {'coming-soon': {'commit': 'a' * 40}}, 'contentHashes': {'coming-soon': 'old'}})]:
                 (root / path).write_text(json.dumps(value) + '\n')
-            result = module.refresh_page(root, 'released', 'overview')
-            after = json.loads((root / 'content/docs/released.json').read_text())
+            result = module.refresh_page(root, 'coming-soon', 'overview')
+            after = json.loads((root / 'content/docs/coming-soon.json').read_text())
             self.assertEqual(after['version'], version)
             self.assertEqual(after['pages'], [page, before['pages'][1]])
-            self.assertEqual(result['page'], 'released/overview')
-            self.assertEqual(json.loads((root / 'automation/evidence/released.json').read_text()), [evidence])
+            self.assertEqual(result['page'], 'coming-soon/overview')
+            self.assertEqual(json.loads((root / 'automation/evidence/coming-soon.json').read_text()), [evidence])
             manifest = json.loads((root / 'public/docs-manifest.json').read_text())
             self.assertEqual(manifest['fingerprint'], 'previous-full-generation')
             self.assertEqual(manifest['pageRefresh']['sourceCommit'], 'a' * 40)
@@ -40,8 +40,8 @@ class RefreshPageTests(unittest.TestCase):
         self.addCleanup(temporary.cleanup)
         root = Path(temporary.name)
         site = SCRIPT.parents[1]
-        paths = ('content/docs/released.json', 'automation/blueprints/released.json',
-                 'automation/evidence/released.json', 'public/docs-manifest.json')
+        paths = ('content/docs/coming-soon.json', 'automation/blueprints/coming-soon.json',
+                 'automation/evidence/coming-soon.json', 'public/docs-manifest.json')
         for name in paths:
             target = root / name
             target.parent.mkdir(parents=True, exist_ok=True)
@@ -53,20 +53,20 @@ class RefreshPageTests(unittest.TestCase):
 
     def test_a_second_refresh_does_not_rewrite_files(self):
         root, module, paths = self._existing_fixture()
-        module.refresh_page(root, 'released', 'overview')
+        module.refresh_page(root, 'coming-soon', 'overview')
         before = {name: ((root / name).read_bytes(), (root / name).stat().st_mtime_ns) for name in paths}
-        self.assertEqual(module.refresh_page(root, 'released', 'overview')['changedFiles'], [])
+        self.assertEqual(module.refresh_page(root, 'coming-soon', 'overview')['changedFiles'], [])
         self.assertEqual(before, {name: ((root / name).read_bytes(), (root / name).stat().st_mtime_ns) for name in paths})
 
     def test_a_different_document_source_refuses_before_writes(self):
         root, module, paths = self._existing_fixture()
-        path = root / 'content/docs/released.json'
+        path = root / 'content/docs/coming-soon.json'
         value = json.loads(path.read_text())
         value['version']['commit'] = '0' * 40
         path.write_text(json.dumps(value) + '\n')
         before = {name: (root / name).read_bytes() for name in paths}
         with self.assertRaisesRegex(ValueError, 'source'):
-            module.refresh_page(root, 'released', 'overview')
+            module.refresh_page(root, 'coming-soon', 'overview')
         self.assertEqual(before, {name: (root / name).read_bytes() for name in paths})
 
 if __name__ == '__main__':

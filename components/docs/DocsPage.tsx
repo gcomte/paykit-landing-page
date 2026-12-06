@@ -3,16 +3,17 @@ import { DocsPage as FumadocsPage } from "fumadocs-ui/layouts/docs/page";
 import Link from "next/link";
 import { DocumentCoverage, DocumentEnd, DocumentHeading, DocumentSections, documentOutline, type DocumentArticleProps } from "./DocumentArticle";
 import { DocsProvider } from "./DocsSearch";
+import { coveredVersion } from "./content";
 import { documentationSource } from "./source";
 import styles from "./docs.module.css";
 
 export default function DocsPage(props: DocumentArticleProps) {
-  const { documentation, page, version, markdownHref } = props;
+  const { documentation, page, markdownHref } = props;
   const isEntry = markdownHref === "/docs/markdown";
-  const { pageTree } = documentationSource(documentation, version, isEntry);
+  const { pageTree } = documentationSource(documentation, isEntry);
   const toc = documentOutline(page);
   return (
-    <DocsProvider key={version}>
+    <DocsProvider>
       <DocsLayout tree={pageTree} tabs={false} themeSwitch={{ enabled: false }}
         nav={{ url: "/", title: <><span className="wordmark">Paykit</span><span>Docs</span></> }}
         sidebar={{
@@ -31,7 +32,7 @@ export default function DocsPage(props: DocumentArticleProps) {
           breadcrumb={{ enabled: false }} footer={{ enabled: false }}
           tableOfContent={{ enabled: toc.length > 0, container: { role: "navigation", "aria-label": "On this page" } }}
           tableOfContentPopover={{ trigger: { "aria-label": "On this page" } }}
-          {...{ "data-doc-version": version }}>
+          {...{ "data-doc-version": coveredVersion(documentation) }}>
           <div id="docs-content" tabIndex={-1}>
             <DocumentHeading {...props} />
             <DocumentSections {...props} />

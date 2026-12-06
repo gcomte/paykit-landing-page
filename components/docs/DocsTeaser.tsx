@@ -39,7 +39,7 @@ export default function DocsTeaser() {
       <ul className={styles.pages} aria-label="Featured documentation">
         {featuredPages.map((page) => (
           <li key={page.slug}>
-            <a className={styles.card} href={documentationPath(version, page.slug)}>
+            <a className={styles.card} href={documentationPath(page.slug)}>
               <span className={styles.group}>{page.group}</span>
               <h3>{page.title}</h3>
               <p>{page.description}</p>

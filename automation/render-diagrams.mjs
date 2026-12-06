@@ -33,8 +33,8 @@ async function main() {
   const browser = await chromium.launch();
   try {
     for (const diagram of inputs) {
-      if (!/^[a-z-]+$/.test(diagram.version) || !/^[a-z-]+$/.test(diagram.id)) throw new Error('Unsafe diagram path');
-      const directory = `public/docs-assets/${diagram.version}`;
+      if (diagram.version !== 'coming-soon' || !/^[a-z-]+$/.test(diagram.id)) throw new Error('Unsafe diagram path');
+      const directory = 'public/docs-assets';
       await mkdir(directory, { recursive: true });
       const svg = await renderSvg(diagram.mermaid, `${diagram.version}-${diagram.id}`, browser);
       await writeFile(`${directory}/${diagram.id}.svg`, svg);

@@ -6,7 +6,7 @@ import { sourceLoader } from './docs-markdown.test.mjs';
 test('llms representations include the persisted generation date of every consumed snapshot', async () => {
   const contentPath = path.resolve('components/docs/content.ts');
   const content = sourceLoader()(contentPath);
-  const snapshots = Object.fromEntries(await Promise.all(content.documentationVersions.map(async (version, index) => {
+  const snapshots = Object.fromEntries(await Promise.all([content.defaultDocumentationVersion].map(async (version, index) => {
     const doc = structuredClone(await content.getDocumentation(version));
     doc.lastUpdated = index ? '2024-06-07' : '2024-03-04';
     return [version, doc];
@@ -47,7 +47,6 @@ test('active import rules require automatic same-snapshot regeneration of every 
       /no-change skips remain skips/,
       /identical regenerated inputs may yield identical bytes/,
       /stored generation dates remain truthful, never build\/request freshness/,
-      /older snapshots remain unchanged/,
       /real producer-to-reader regression/,
     ]) assert.match(policy, clause, `missing generation/import contract in ${name}`);
   });
@@ -55,7 +54,7 @@ test('active import rules require automatic same-snapshot regeneration of every 
 });
 
 // Synthetic mechanics only: the existing six-page refresh fixture packs recipes
-// without network/Cargo/SDK execution. Only the retained release uses public bytes.
+// without network/Cargo/SDK execution.
 const refreshFixture = String.raw`
 from datetime import datetime, timezone
 import hashlib
@@ -101,10 +100,6 @@ case = DevelopmentRefreshTests()
 try:
     root, sources, producer = case.fixture()
     document_path = root / 'content/docs/coming-soon.json'
-    release_path = root / 'content/docs/released.json'
-    released = (site / 'content/docs/released.json').read_bytes()
-    release_path.write_bytes(released)
-    release_stat = release_path.stat().st_mtime_ns
     before = json.loads(raw(document_path))
     old_source = f'https://github.com/pubky/paykit-rs/tree/{OLD}'
     before['version'].update(label='synthetic-before', tag='synthetic-before', ref='synthetic-before',
@@ -135,14 +130,11 @@ try:
         repeat_next_day = producer.refresh_development(root, sources)
         assert repeat_next_day['changedFiles'] == []
         assert state(root) == next_state
-    assert release_path.read_bytes() == released
-    assert release_path.stat().st_mtime_ns == release_stat
     payload = {'scope': 'synthetic six-page producer/reader regression; no SDK/network execution',
                'inputs': inputs, 'before': before_raw, 'after': after_raw, 'nextDay': next_raw,
-               'released': released.decode('utf-8'),
                'results': {'first': first, 'repeat': repeat, 'nextDay': next_day, 'repeatNextDay': repeat_next_day}}
     payload['sha256'] = {name: hashlib.sha256(payload[name].encode('utf-8')).hexdigest()
-                         for name in ('before', 'after', 'nextDay', 'released')}
+                         for name in ('before', 'after', 'nextDay')}
     # Preserve exact generated strings in stdout before TemporaryDirectory cleanup.
     print(json.dumps(payload, ensure_ascii=False))
 finally:
@@ -161,13 +153,9 @@ test('real refresh producer bytes automatically feed the same real reader, guide
   const fixture = await filesystem.mkdtemp(path.join(tmpdir(), 'paykit-docs-regeneration-'));
   const evidence = { producer: produced, views: [], reads: [] };
   try {
-    const actualPaths = new Map(['released', 'coming-soon'].map((version) => [
+    const actualPaths = new Map(['coming-soon'].map((version) => [
       path.resolve('content/docs', `${version}.json`), path.join(fixture, `${version}.json`),
     ]));
-    const releasedBytes = Buffer.from(produced.released, 'utf8');
-    assert.equal(sha256(releasedBytes), produced.sha256.released);
-    assert.deepEqual(releasedBytes, readFileSync('content/docs/released.json'));
-    await filesystem.writeFile(actualPaths.get(path.resolve('content/docs/released.json')), releasedBytes);
     // Only the third-party layout slots are inert. Keep the route, DocsPage,
     // article, sidebar footer and cache-wrapped reader on the production path.
     const load = sourceLoader({
@@ -188,13 +176,12 @@ test('real refresh producer bytes automatically feed the same real reader, guide
     const handlers = Object.fromEntries(Object.entries({
       llms: 'app/llms.txt/route.ts', index: 'app/index.md/route.ts',
       entryAlias: 'app/docs/index.md/route.ts', entryLegacy: 'app/docs/markdown/route.ts',
-      articleAlias: 'app/docs/[version]/[slug]/index.md/route.ts',
-      articleLegacy: 'app/docs/[version]/[slug]/markdown/route.ts',
+      articleAlias: 'app/docs/[slug]/index.md/route.ts',
+      articleLegacy: 'app/docs/[slug]/markdown/route.ts',
     }).map(([name, file]) => [name, load(file).GET]));
     const entry = load('app/docs/page.tsx');
-    const article = load('app/docs/[version]/[slug]/page.tsx');
+    const article = load('app/docs/[slug]/page.tsx');
     const initial = JSON.parse(produced.before);
-    const retained = JSON.parse(produced.released);
     assert.equal(content.defaultDocumentationVersion, 'coming-soon');
     assert.equal(initial.pages.length, 6);
     for (const stage of ['before', 'after', 'nextDay']) {
@@ -204,9 +191,9 @@ test('real refresh producer bytes automatically feed the same real reader, guide
       const document = JSON.parse(produced[stage]);
       assert.equal(content.getDocumentation, reader, 'same loaded real cache-wrapped reader');
       assert.deepEqual(await reader('coming-soon'), document);
-      assert.deepEqual(await reader('released'), retained);
-      const params = (version = 'coming-soon') => ({ params: Promise.resolve({ version, slug: 'overview' }) });
-      const request = new Request('https://example.invalid/docs/coming-soon/overview/index.md');
+      await assert.rejects(reader('released'), /Unknown documentation corpus/);
+      const params = () => ({ params: Promise.resolve({ slug: 'overview' }) });
+      const request = new Request('https://example.invalid/docs/overview/index.md');
       const bodies = {};
       for (const [name, handler] of Object.entries(handlers)) {
         const response = await handler(request, params());
@@ -221,33 +208,23 @@ test('real refresh producer bytes automatically feed the same real reader, guide
       const articleExport = renderToStaticMarkup(await renderedExport(load));
       const html = renderToStaticMarkup(await entry.default());
       const articleHtml = renderToStaticMarkup(await article.default(params()));
-      const releasedHtml = renderToStaticMarkup(await article.default(params('released')));
-      const [catalogue, entryStandalone, entryMarkdown, articleStandalone, articleMarkdown, entryView, articleView, releasedView] = observations([
+      const [catalogue, entryStandalone, entryMarkdown, articleStandalone, articleMarkdown, entryView, articleView] = observations([
         marked.parse(bodies.llms), entryExport, marked.parse(bodies.entryAlias), articleExport, marked.parse(bodies.articleAlias),
-        html, articleHtml, releasedHtml,
+        html, articleHtml,
       ]);
-      evidence.views.push({ stage, bodies, entryExport, articleExport, html, articleHtml, releasedHtml });
+      evidence.views.push({ stage, bodies, entryExport, articleExport, html, articleHtml });
       assert.deepEqual(entryMarkdown, entryStandalone, `${stage}: default standalone HTML/Markdown parity`);
-      assert.deepEqual(articleMarkdown, articleStandalone, `${stage}: versioned standalone HTML/Markdown parity`);
-      const releasedOverview = retained.pages.find(({ slug }) => slug === 'overview');
-      assert.ok(releasedView.headings.some(([level, text]) => level === 1 && text === releasedOverview.title));
-      assert.ok(releasedView.text.includes(releasedOverview.description));
-      assert.ok(releasedHtml.includes(`dateTime="${retained.lastUpdated}"`));
-      assert.ok(releasedView.links.some(([href, label]) => href === 'https://github.com/pubky/paykit-rs/releases' && label === (retained.version.tag ?? retained.version.ref ?? retained.version.label)));
-      assert.equal(releasedHtml, evidence.views[0].releasedHtml, `${stage}: retained release HTML unchanged`);
-      for (const snapshot of [document, retained]) {
-        for (const value of [snapshot.version.label, snapshot.version.commit, snapshot.lastUpdated]) {
-          assert.ok(catalogue.text.includes(value), `${stage}: guide consumes persisted ${value}`);
-        }
-        assert.ok(catalogue.links.some(([href]) => href === snapshot.version.sourceUrl));
-        assert.ok(!catalogue.text.includes(snapshot.version.readiness.notice), 'readiness remains internal after real generation');
-        assert.ok(!catalogue.links.some(([href]) => href === snapshot.version.readiness.sourceUrl));
-        for (const page of snapshot.pages) {
-          assert.ok(catalogue.text.includes(page.description), `${stage}: description ${page.slug}`);
-          assert.ok(catalogue.links.some(([href, label]) => href === `/docs/${snapshot === document ? 'coming-soon' : 'released'}/${page.slug}/index.md` && label === page.title));
-        }
+      assert.deepEqual(articleMarkdown, articleStandalone, `${stage}: article standalone HTML/Markdown parity`);
+      for (const value of [document.version.label, document.version.commit, document.lastUpdated]) {
+        assert.ok(catalogue.text.includes(value), `${stage}: guide consumes persisted ${value}`);
       }
-      assert.ok(catalogue.text.indexOf(document.version.label) < catalogue.text.indexOf(retained.version.label), 'default snapshot first');
+      assert.ok(catalogue.links.some(([href]) => href === document.version.sourceUrl));
+      assert.ok(!catalogue.text.includes(document.version.readiness.notice), 'readiness remains internal after real generation');
+      assert.ok(!catalogue.links.some(([href]) => href === document.version.readiness.sourceUrl));
+      for (const page of document.pages) {
+        assert.ok(catalogue.text.includes(page.description), `${stage}: description ${page.slug}`);
+        assert.ok(catalogue.links.some(([href, label]) => href === `/docs/${page.slug}/index.md` && label === page.title));
+      }
       const overview = document.pages.find(({ slug }) => slug === 'overview');
       const humanDate = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' })
         .format(new Date(`${document.lastUpdated}T00:00:00Z`));
@@ -269,7 +246,7 @@ test('real refresh producer bytes automatically feed the same real reader, guide
         assert.equal(output.match(/<time\b[^>]*\bdatetime="([^"]+)"/i)?.[1], document.lastUpdated);
       }
       // The standalone export deliberately omits the HTML page's own Markdown link.
-      for (const [output, href] of [[entryView, '/docs/markdown'], [articleView, '/docs/coming-soon/overview/markdown']]) {
+      for (const [output, href] of [[entryView, '/docs/markdown'], [articleView, '/docs/overview/markdown']]) {
         assert.ok(output.links.some(([url, label]) => url === href && label === 'View as Markdown'), `${stage}: real HTML route ${href}`);
       }
       const metadata = await entry.generateMetadata();
@@ -284,10 +261,9 @@ test('real refresh producer bytes automatically feed the same real reader, guide
           }
         }
       }
-      assert.deepEqual(await filesystem.readFile(actualPaths.get(path.resolve('content/docs/released.json'))), releasedBytes);
     }
     const first = JSON.parse(produced.after);
-    assert.equal(first.version.ref, 'v-test');
+    assert.equal(first.version.ref, JSON.parse(produced.inputs.sourceIndex).ref);
     assert.equal(first.version.commit, 'b'.repeat(40));
     assert.equal(first.lastUpdated, '2024-02-03');
     assert.ok(first.pages[4].sections[0].code[0].code.includes('b'.repeat(40)), 'actual producer expanded the recipe artifact');

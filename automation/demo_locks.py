@@ -148,7 +148,7 @@ def generate_lock(manifest, cargo_bin, timeout, runner=run_resolver):
         return (cwd / 'Cargo.lock').read_bytes()
 
 
-def validate_lock(body, track, commit, package):
+def validate_lock(body, commit, package):
     try:
         data = tomllib.loads(body.decode())
         rows = data['package']
@@ -156,13 +156,9 @@ def validate_lock(body, track, commit, package):
         if data['version'] != 4 or len(lib) != 1 or lib[0]['version'] != package['version']:
             raise ValueError
         pinned = f'{GIT}?rev={commit}#{commit}'
-        if track == 'released':
-            if (lib[0]['source'] != REGISTRY or lib[0]['checksum'] != package['checksum']
-                    or not re.fullmatch('[0-9a-f]{64}', package['checksum'])):
-                raise ValueError
-        elif track != 'coming-soon' or lib[0]['source'] != pinned:
+        if lib[0]['source'] != pinned:
             raise ValueError
-        allowed = (None, REGISTRY, pinned) if track == 'coming-soon' else (None, REGISTRY)
+        allowed = (None, REGISTRY, pinned)
         if any(row.get('source') not in allowed for row in rows):
             raise ValueError
     except (ValueError, TypeError, KeyError, UnicodeError):

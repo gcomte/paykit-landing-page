@@ -8,7 +8,7 @@ The design uses graphite surfaces, Geist typography, serif title accents, and or
 
 ## Documentation generation
 
-The site renders both the Released and Coming soon docs from the generated snapshots in [`content/docs/`](content/docs/). Hermes checks weekly for changes and regenerates only the tracks that need a refresh. See the [automation README](automation/README.md) for the generation and review process and the [weekly runbook](automation/WEEKLY.md) for the scheduled workflow.
+The [documentation](/docs) covers one Paykit release. Document one release from `pubky/paykit-rs`: select the highest published stable semantic version. While that version is below `0.1.1`, prefer the highest numbered published `0.1.1` release candidate if one exists. Stable `0.1.1` or any later stable version wins over every RC. Ignore drafts, unpublished entries and all other prereleases; do not select by publication time or fall back to a branch. The [weekly workflow](automation/WEEKLY.md) maintains the articles, examples, search and Markdown exports together. Article URLs such as `/docs/wallets` stay the same when Paykit releases a new version.
 
 ## Run locally
 

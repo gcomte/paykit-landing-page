@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { marked } from 'marked';
+import { unstable_getResponseFromNextConfig } from 'next/experimental/testing/server.js';
 import { sourceLoader, observations } from './docs-markdown.test.mjs';
 
 test('llms guide follows proposal v2 with compact generated technical value', async () => {
@@ -21,10 +22,9 @@ test('llms guide follows proposal v2 with compact generated technical value', as
   const firstList = tokens.findIndex((t) => t.type === 'heading' && t.depth === 2);
   const guidance = marked.parser(tokens.slice(0, firstList));
   const content = load('components/docs/content.ts');
-  const versions = [content.defaultDocumentationVersion, ...content.documentationVersions.filter((v) => v !== content.defaultDocumentationVersion)];
+  const versions = [content.defaultDocumentationVersion];
   const [index] = observations([marked.parse(text)]);
   const targets = ['/docs/index.md'];
-  let previous = -1;
   for (const version of versions) {
     const doc = await content.getDocumentation(version);
     for (const value of [doc.version.label, doc.version.commit, doc.lastUpdated]) {
@@ -35,10 +35,9 @@ test('llms guide follows proposal v2 with compact generated technical value', as
     assert.ok(!guidance.includes(doc.version.readiness.sourceUrl));
     assert.ok(!index.text.includes(doc.version.readiness.notice));
     const section = index.headings.findIndex(([level, title]) => level === 2 && title.includes(doc.version.label));
-    assert.ok(section > previous, 'default documented snapshot comes first');
-    previous = section;
+    assert.ok(section >= 0, 'identify the documented release');
     for (const page of doc.pages) {
-      const target = `/docs/${version}/${page.slug}/index.md`;
+      const target = `/docs/${page.slug}/index.md`;
       targets.push(target);
       assert.ok(index.links.some(([href, title]) => href === target && title === page.title));
       assert.ok(index.text.includes(page.description), `${version}/${page.slug} generated description`);
@@ -69,12 +68,12 @@ test('docs index.md aliases preserve exact existing bodies, version, date, sourc
   assert.deepEqual([...entry.headers], [...legacyEntry.headers]);
   assert.equal(await entry.text(), await legacyEntry.text());
   const content = load('components/docs/content.ts');
-  const alias = load('app/docs/[version]/[slug]/index.md/route.ts');
-  const legacy = load('app/docs/[version]/[slug]/markdown/route.ts');
-  for (const version of content.documentationVersions) {
+  const alias = load('app/docs/[slug]/index.md/route.ts');
+  const legacy = load('app/docs/[slug]/markdown/route.ts');
+  for (const version of [content.defaultDocumentationVersion]) {
     const doc = await content.getDocumentation(version);
     for (const page of doc.pages) {
-      const args = [new Request(`https://example.invalid/docs/${version}/${page.slug}/index.md`), { params: Promise.resolve({ version, slug: page.slug }) }];
+      const args = [new Request(`https://example.invalid/docs/${page.slug}/index.md`), { params: Promise.resolve({ slug: page.slug }) }];
       const response = await alias.GET(...args);
       const original = await legacy.GET(...args);
       assert.equal(response.status, 200);
@@ -90,38 +89,37 @@ test('docs index.md aliases preserve exact existing bodies, version, date, sourc
       for (const link of page.sourceLinks) assert.ok(observed.links.some(([href]) => href === link.href));
     }
   }
-  for (const [version, slug] of [['unknown', 'overview'], ['released', '../wallets'], ['coming-soon', 'not-a-page']]) {
-    await assert.rejects(alias.GET(new Request('https://example.invalid'), { params: Promise.resolve({ version, slug }) }), /404/);
+  for (const slug of ['unknown', '../wallets', 'not-a-page']) {
+    await assert.rejects(alias.GET(new Request('https://example.invalid'), { params: Promise.resolve({ slug }) }), /404/);
   }
 });
 
 test('HTTP discovery uses later same-origin alternate rules without replacing global describedby', async () => {
-  const rules = await sourceLoader()('next.config.ts').default.headers();
+  const nextConfig = sourceLoader()('next.config.ts').default;
   const describedby = '</llms.txt>; rel="describedby"';
-  const global = rules.find((rule) => rule.source === '/:path*');
-  assert.ok(global.headers.some((header) => header.key === 'Link' && header.value === describedby));
-  for (const [source, target] of [['/', '/index.md'], ['/docs', '/docs/index.md'], ['/docs/:version/:slug', '/docs/:version/:slug/index.md']]) {
-    const specific = rules.find((rule) => rule.source === source);
-    assert.ok(specific, `${source} discovery rule`);
-    assert.ok(rules.indexOf(specific) > rules.indexOf(global), 'later matching Link header takes precedence in Next');
-    assert.deepEqual(specific.headers, [{ key: 'Link', value: `<${target}>; rel="alternate"; type="text/markdown", ${describedby}` }]);
+  const { pages } = JSON.parse(readFileSync('content/docs/coming-soon.json', 'utf8'));
+  for (const route of ['/', '/docs', ...pages.map(({ slug }) => `/docs/${slug}`)]) {
+    const response = await unstable_getResponseFromNextConfig({ nextConfig, url: `https://example.invalid${route}` });
+    const target = route === '/' ? '/index.md' : `${route}/index.md`;
+    assert.equal(response.headers.get('Link'), `<${target}>; rel="alternate"; type="text/markdown", ${describedby}`, route);
   }
-  const links = rules.flatMap((rule) => rule.headers.filter((header) => header.key === 'Link'));
-  assert.equal(links.length, 4);
-  assert.ok(links.every(({ value }) => !value.includes('https:') && !value.includes('http:')));
+  for (const route of ['/docs/index.md', '/docs/markdown', '/docs/search', '/docs/missing', '/llms.txt']) {
+    const response = await unstable_getResponseFromNextConfig({ nextConfig, url: `https://example.invalid${route}` });
+    assert.equal(response.headers.get('Link'), describedby, route);
+  }
 });
 
 test('future generated catalogue metadata stays literal without a maintained parallel copy', async () => {
   const contentPath = path.resolve('components/docs/content.ts');
   const content = sourceLoader()(contentPath);
-  const fixtures = Object.fromEntries(await Promise.all(content.documentationVersions.map(async (version) => {
+  const fixtures = Object.fromEntries(await Promise.all([content.defaultDocumentationVersion].map(async (version) => {
     const doc = structuredClone(await content.getDocumentation(version));
     const literal = `${version}: [not](https://example.invalid/injected) *literal* ~~only~~ &copy; <tag> \\text`;
     doc.version.label = `Synthetic label ${literal}`;
     doc.version.readiness.notice = `Synthetic readiness ${literal}`; // Omitted metadata is a negative control.
-    doc.version.commit = (version === 'released' ? 'c' : 'd').repeat(40);
+    doc.version.commit = 'd'.repeat(40);
     doc.version.sourceUrl = `https://example.invalid/${version}/${doc.version.commit}`;
-    doc.lastUpdated = version === 'released' ? '2026-01-02' : '2026-01-03';
+    doc.lastUpdated = '2026-01-03';
     doc.pages[0].title = `Synthetic title ${literal}`;
     doc.pages[0].description = `Synthetic description ${literal}`;
     return [version, doc];
@@ -136,7 +134,7 @@ test('future generated catalogue metadata stays literal without a maintained par
     assert.ok(observed.text.includes(doc.lastUpdated));
     assert.ok(observed.links.some(([href]) => href === doc.version.sourceUrl));
     assert.ok(observed.text.includes(doc.pages[0].description));
-    assert.ok(observed.links.some(([href, title]) => href === `/docs/${version}/overview/index.md` && title === doc.pages[0].title));
+    assert.ok(observed.links.some(([href, title]) => href === `/docs/overview/index.md` && title === doc.pages[0].title));
   }
   assert.ok(!observed.links.some(([href]) => href === 'https://example.invalid/injected'));
   assert.doesNotMatch(marked.parse(body), /<del>|<tag>/);
@@ -149,14 +147,14 @@ test('compact guide omits global readiness boilerplate without losing snapshot p
   const body = await (await load('app/llms.txt/route.ts').GET()).text();
   const [observed] = observations([marked.parse(body)]);
   const content = load('components/docs/content.ts');
-  for (const version of content.documentationVersions) {
+  for (const version of [content.defaultDocumentationVersion]) {
     const doc = await content.getDocumentation(version);
     assert.ok(!observed.text.includes(doc.version.readiness.notice), `${version}: internal readiness is not guide prose`);
     assert.ok(!observed.links.some(([href]) => href === doc.version.readiness.sourceUrl), `${version}: no duplicated readiness attribution`);
     for (const value of [doc.version.label, doc.version.commit, doc.lastUpdated]) assert.ok(observed.text.includes(value));
     assert.ok(observed.links.some(([href]) => href === doc.version.sourceUrl));
     for (const page of doc.pages) {
-      assert.ok(observed.links.some(([href, title]) => href === `/docs/${version}/${page.slug}/index.md` && title === page.title));
+      assert.ok(observed.links.some(([href, title]) => href === `/docs/${page.slug}/index.md` && title === page.title));
       assert.ok(observed.text.includes(page.description));
     }
   }

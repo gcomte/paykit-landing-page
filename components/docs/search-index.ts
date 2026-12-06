@@ -1,20 +1,16 @@
 import "server-only";
 import { initSimpleSearch } from "fumadocs-core/search/server";
-import { documentationVersions, getDocumentation, type DocumentationVersion } from "./content";
+import { coveredVersion, defaultDocumentationVersion, getDocumentation } from "./content";
 import { documentationSource } from "./source";
-import type { SearchHit, SearchScope } from "./search-contract";
+import type { SearchHit } from "./search-contract";
 
-// One in-memory index per track serves the immutable generated document in this
-// build. Separate retrieval gives both tracks their own result budget in All.
-const indexes = new Map<DocumentationVersion, Promise<TrackIndex>>();
+let pendingIndex: Promise<Awaited<ReturnType<typeof buildIndex>>> | undefined;
 
-type TrackIndex = Awaited<ReturnType<typeof buildIndex>>;
-
-async function buildIndex(track: DocumentationVersion) {
-  const doc = await getDocumentation(track);
-  const source = documentationSource(doc, track);
+async function buildIndex() {
+  const doc = await getDocumentation(defaultDocumentationVersion);
+  const source = documentationSource(doc);
   return {
-    version: doc.version.tag ?? doc.version.ref ?? doc.version.label,
+    version: coveredVersion(doc),
     search: initSimpleSearch({
       indexes: source.getPages().map(({ url, data: { title, description, page } }) => ({
         title, description, url,
@@ -27,23 +23,14 @@ async function buildIndex(track: DocumentationVersion) {
   };
 }
 
-async function searchTrack(track: DocumentationVersion, query: string): Promise<SearchHit[]> {
-  let pending = indexes.get(track);
-  if (!pending) {
-    pending = buildIndex(track);
-    indexes.set(track, pending);
-  }
+export async function searchDocumentation(query: string): Promise<SearchHit[]> {
+  const pending = pendingIndex ??= buildIndex();
   try {
     const index = await pending;
     const hits = await index.search(query, { limit: 6 });
-    return hits.map(({ url, content }) => ({ url, title: content, track, version: index.version }));
+    return hits.map(({ url, content }) => ({ url, title: content, version: index.version }));
   } catch (error) {
-    if (indexes.get(track) === pending) indexes.delete(track);
+    if (pendingIndex === pending) pendingIndex = undefined;
     throw error;
   }
-}
-
-export async function searchDocumentation(query: string, scope: SearchScope): Promise<SearchHit[]> {
-  const tracks = scope === "all" ? documentationVersions : [scope];
-  return (await Promise.all(tracks.map((track) => searchTrack(track, query)))).flat();
 }

@@ -18,6 +18,8 @@ class WeeklyCheckTests(unittest.TestCase):
         sys.path.insert(0, str(SCRIPT.parent))
         spec = importlib.util.spec_from_file_location('weekly_check', SCRIPT)
         module = importlib.util.module_from_spec(spec); spec.loader.exec_module(module)
+        from test_release_source import allow_concrete_fixture
+        allow_concrete_fixture(module)
         temp = tempfile.TemporaryDirectory(); self.addCleanup(temp.cleanup)
         root = Path(temp.name)
         (root / 'content/docs').mkdir(parents=True); (root / 'automation').mkdir()
@@ -58,6 +60,19 @@ class WeeklyCheckTests(unittest.TestCase):
             with self.subTest(group=group), self.assertRaisesRegex(ValueError, 'deployed'):
                 module.check_weekly(root, wrong, resolver=lambda *args: self.fail('Unpublished inputs must not reach upstream'))
 
+    def test_extra_published_or_checked_out_corpus_fails_before_network(self):
+        root, module, manifest = self.fixture()
+        for field in ('sources', 'contentHashes', 'local'):
+            with self.subTest(field=field):
+                live = json.loads(json.dumps(manifest))
+                if field == 'local':
+                    (root/'content/docs/released.json').write_text('{}')
+                    self.git(root, 'add', '.'); self.git(root, 'commit', '-m', 'unexpected documentation')
+                else:
+                    live[field]['released'] = live[field]['coming-soon']
+                with self.assertRaisesRegex(ValueError, 'corpus'):
+                    module.check_weekly(root, live, resolver=lambda *args: self.fail('unexpected lookup'))
+
     def test_a_new_selected_commit_requires_refresh(self):
         root, module, manifest = self.fixture()
         result = module.check_weekly(root, manifest, resolver=lambda *args: 'b' * 40)
@@ -71,7 +86,7 @@ class WeeklyCheckTests(unittest.TestCase):
         (root / 'notes.txt').write_text('unrelated note')
         self.git(root, 'add', '.'); self.git(root, 'commit', '-m', 'unrelated')
         self.assertEqual(module.check_weekly(root, manifest, resolver=lambda *args: COMMIT)['action'], 'skip')
-        names = ['automation/COORDINATOR.md', 'automation/WEEKLY.md', 'components/docs/DocsPage.tsx', 'automation/blueprints/coming-soon.json', 'docs-generation.json', 'automation/weekly_check.py', 'playwright.config.ts', 'public/docs-examples/coming-soon/wallet/Cargo.lock']
+        names = ['automation/COORDINATOR.md', 'automation/WEEKLY.md', 'components/docs/DocsPage.tsx', 'automation/blueprints/coming-soon.json', 'docs-generation.json', 'automation/weekly_check.py', 'playwright.config.ts', 'public/docs-examples/wallet/Cargo.lock', 'scripts/check-docs-corpus.mjs']
         for name in names:
             file = root / name; file.parent.mkdir(parents=True, exist_ok=True)
             file.write_text((file.read_text() if file.exists() else '') + '\n')
@@ -218,14 +233,14 @@ class WeeklyCheckTests(unittest.TestCase):
 
     def test_weekly_policy_returns_one_frozen_concrete_selection(self):
         from unittest.mock import patch
-        from test_release_source import POLICY, release
+        from test_release_source import POLICY, release, stable, identity
         import release_source
         root, module, manifest = self.fixture()
         (root / 'docs-generation.json').write_text(json.dumps({'source': POLICY, 'defaultVersion': 'coming-soon'}))
         self.git(root, 'add', '.'); self.git(root, 'commit', '-m', 'select newest published release')
-        with patch.object(release_source, 'fetch_release_page', return_value=([release()], '')) as fetched:
+        with patch.object(release_source, 'fetch_release_page', return_value=([stable(), release()], '')) as fetched:
             try:
-                result = module.check_weekly(root, manifest, resolver=lambda *args: 'b' * 40)
+                result = module.check_weekly(root, manifest, resolver=lambda *args: identity(*args, commit='b' * 40))
             except KeyError as error:
                 self.fail('Weekly gate must resolve policy to a concrete release: ' + str(error))
         self.assertEqual(result['sourceSelection'], {'repository': 'pubky/paykit-rs', 'kind': 'tag', 'ref': release()['tag_name']})
@@ -235,16 +250,17 @@ class WeeklyCheckTests(unittest.TestCase):
         self.assertEqual(fetched.call_count, 1)
         self.assertEqual(self.git(root, 'status', '--porcelain'), '')
 
-    def dual_fixture(self):
-        from test_release_source import POLICY, STABLE, release
+    def selected_fixture(self):
+        from test_release_source import POLICY, release
         root, module, manifest = self.fixture()
-        (root / 'docs-generation.json').write_text(json.dumps({'source': POLICY, 'releasedSource': STABLE}))
-        rc = release(tag='v2.0.0-rc.1', prerelease=False)
-        stable = release(19, 'v1.0.0', '2030-01-01T00:00:00Z', prerelease=False)
-        for version, row, commit in [('released', stable, 'd' * 40), ('coming-soon', rc, COMMIT)]:
+        (root / 'docs-generation.json').write_text(json.dumps({'source': POLICY}))
+        rc = release(tag='v0.1.1-rc.1', prerelease=False)
+        stable = release(19, 'v0.1.0', '2030-01-01T00:00:00Z', prerelease=False)
+        for version, row, commit in [('coming-soon', rc, COMMIT)]:
             body = root / f'content/docs/{version}.json'
             tag = row['tag_name']
-            body.write_text(json.dumps({'version': {'commit': commit, 'tag': tag, 'label': tag,
+            body.write_text(json.dumps({'version': {'commit': commit, 'tag': tag, 'label': tag, 'kind': 'tag', 'ref': tag, 'qualifiedRef': 'refs/tags/' + tag,
+                                                    'object': 'b' * 40, 'release': {k: v for k,v in row.items() if k != 'draft'},
                                                     'sourceUrl': f'https://github.com/pubky/paykit-rs/tree/{commit}'},
                                         'lastUpdated': '2026-11-20'}))
             manifest['sources'][version] = {'commit': commit, 'tag': row['tag_name']}
@@ -254,7 +270,7 @@ class WeeklyCheckTests(unittest.TestCase):
 
     def test_stable_only_refresh_when_newest_publication_is_unchanged(self):
         from test_release_source import release
-        root, module, manifest, rc, stable = self.dual_fixture()
+        root, module, manifest, rc, stable = self.selected_fixture()
         new = release(20, 'v1.1.0', '2030-01-02T00:00:00Z', prerelease=False)
         calls = []
         def fetch(url):
@@ -264,17 +280,17 @@ class WeeklyCheckTests(unittest.TestCase):
             return {'sourceCommit': COMMIT if ref == rc['tag_name'] else 'e' * 40,
                     'sourceObject': 'b' * 40, 'qualifiedRef': 'refs/tags/' + ref}
         result = module.check_weekly(root, manifest, resolver=resolve, fetcher=fetch)
-        self.assertEqual(result['refreshVersions'], ['released'])
+        self.assertEqual(result['refreshVersions'], ['coming-soon'])
         self.assertEqual(result['reasons'], ['source_changed'])
-        self.assertEqual(result['selections']['released']['release']['tag_name'], new['tag_name'])
-        self.assertEqual(result['selections']['released']['documentationCommit'], 'd' * 40)
+        self.assertEqual(result['selections']['coming-soon']['release']['tag_name'], new['tag_name'])
+        self.assertEqual(result['selections']['coming-soon']['documentationCommit'], COMMIT)
         self.assertEqual(result['sourceCommit'], result['selections']['coming-soon']['sourceCommit'])
         self.assertEqual(result['documentationCommit'], COMMIT)
         self.assertEqual(len(calls), 1)
         self.assertEqual(self.git(root, 'status', '--porcelain'), '')
 
     def test_unchanged_tracks_skip_and_process_only_keeps_selected_source_scope(self):
-        root, module, manifest, rc, stable = self.dual_fixture()
+        root, module, manifest, rc, stable = self.selected_fixture()
         def resolve(repo, kind, ref):
             return {'sourceCommit': COMMIT if ref == rc['tag_name'] else 'd' * 40,
                     'sourceObject': 'b' * 40, 'qualifiedRef': 'refs/tags/' + ref}
@@ -292,7 +308,7 @@ class WeeklyCheckTests(unittest.TestCase):
         from contextlib import redirect_stdout
         from io import StringIO
         from unittest.mock import patch
-        root, module, manifest, rc, stable = self.dual_fixture()
+        root, module, manifest, rc, stable = self.selected_fixture()
 
         def resolve(repo, kind, ref):
             return {'sourceCommit': COMMIT if ref == rc['tag_name'] else 'd' * 40,
@@ -303,7 +319,7 @@ class WeeklyCheckTests(unittest.TestCase):
                     for p in (root / 'content/docs').glob('*.json')}
 
         for version, field, invalid in [('coming-soon', 'label', None), ('coming-soon', 'sourceUrl', None),
-                                        ('released', 'label', ''), ('released', 'sourceUrl', 'https://github.com/')]:
+                                        ('coming-soon', 'label', ''), ('coming-soon', 'sourceUrl', 'https://github.com/')]:
             with self.subTest(version=version, field=field, invalid=invalid):
                 path = root / f'content/docs/{version}.json'
                 original = path.read_bytes()
@@ -327,7 +343,7 @@ class WeeklyCheckTests(unittest.TestCase):
                     self.assertEqual(result['action'], 'refresh_needed')
                     self.assertEqual(result['reasons'], ['source_metadata_invalid'] + (['forced'] if force else []))
                     expected = {version} | ({'coming-soon'} if force else set())
-                    self.assertEqual(result['refreshVersions'], [v for v in ('released', 'coming-soon') if v in expected])
+                    self.assertEqual(result['refreshVersions'], [v for v in ('coming-soon',) if v in expected])
                     self.assertEqual(result['sourceMetadataIssues'], {version: [field]})
                     self.assertEqual(state(), before)
                     self.assertEqual(self.git(root, 'status', '--porcelain'), '')
@@ -336,7 +352,7 @@ class WeeklyCheckTests(unittest.TestCase):
                 self.git(root, 'add', '.'); self.git(root, 'commit', '-m', 'restore valid display metadata')
 
     def test_matching_deployed_manifest_cannot_hide_a_different_rendered_tag(self):
-        root, module, manifest, rc, stable = self.dual_fixture()
+        root, module, manifest, rc, stable = self.selected_fixture()
         track = 'coming-soon'
         path = root / f'content/docs/{track}.json'
         doc = json.loads(path.read_bytes())
@@ -350,7 +366,7 @@ class WeeklyCheckTests(unittest.TestCase):
             doc['version']['tag'] = manifest['sources'][track]['tag'] = tag
             path.write_text(json.dumps(doc))
             manifest['contentHashes'][track] = hashlib.sha256(path.read_bytes()).hexdigest()
-            self.git(root, 'add', '.'); self.git(root, 'commit', '-m', 'matching deployed identity fixture')
+            self.git(root, 'add', '.'); self.git(root, 'commit', '--allow-empty', '-m', 'matching deployed identity fixture')
             return module.check_weekly(root, manifest, fetcher=lambda _: ([rc, stable], ''),
                                        resolver=lambda repo, kind, name: {
                                            'sourceCommit': COMMIT if name == ref else 'd' * 40,
@@ -384,24 +400,23 @@ class WeeklyCheckTests(unittest.TestCase):
         self.assertIn('--base-url "$ORIGIN"', weekly)
 
     def test_released_baseline_commit_and_hash_are_required_before_catalog_reads(self):
-        root, module, manifest, _, _ = self.dual_fixture()
+        root, module, manifest, _, _ = self.selected_fixture()
         for group in ('sources', 'contentHashes'):
             with self.subTest(group=group):
                 wrong = json.loads(json.dumps(manifest))
-                wrong[group]['released'] = {'commit': 'f' * 40} if group == 'sources' else '0' * 64
-                with self.assertRaisesRegex(ValueError, 'released.*deployed'):
+                wrong[group]['coming-soon'] = {'commit': 'f' * 40} if group == 'sources' else '0' * 64
+                with self.assertRaisesRegex(ValueError, 'coming-soon.*deployed'):
                     module.check_weekly(root, wrong, fetcher=lambda _: self.fail('Bad baseline reached HTTP'))
 
     def test_contradictory_deployed_tag_or_ref_refuses_before_catalog_reads(self):
-        root, module, manifest, rc, stable = self.dual_fixture()
-        manifest['sources']['released']['tag'] = stable['tag_name']
+        root, module, manifest, rc, stable = self.selected_fixture()
         manifest['sources']['coming-soon']['tag'] = rc['tag_name']
         def resolve(repo, kind, ref):
             return {'sourceCommit': COMMIT if ref == rc['tag_name'] else 'd' * 40,
                     'sourceObject': 'b' * 40, 'qualifiedRef': 'refs/tags/' + ref}
         self.assertEqual(module.check_weekly(root, manifest, resolver=resolve,
                          fetcher=lambda _: ([rc, stable], ''))['action'], 'skip')
-        for version, field in (('released', 'tag'), ('coming-soon', 'ref')):
+        for version, field in (('coming-soon', 'tag'), ('coming-soon', 'ref')):
             wrong = json.loads(json.dumps(manifest))
             wrong['sources'][version][field] = 'v1.0.1'
             with self.subTest(version=version, field=field), self.assertRaisesRegex(ValueError, 'deployed'):
@@ -497,7 +512,7 @@ class WeeklyCheckTests(unittest.TestCase):
         source_root = SCRIPT.parents[1]
         pending = [source_root / name for name in (
             'app/index.md/route.ts', 'app/llms.txt/route.ts', 'app/docs/index.md/route.ts',
-            'app/docs/[version]/[slug]/index.md/route.ts', 'next.config.ts')]
+            'app/docs/[slug]/index.md/route.ts', 'next.config.ts')]
         producers = set()
         while pending:
             file = pending.pop()
@@ -529,6 +544,12 @@ class WeeklyCheckTests(unittest.TestCase):
                 target.write_text((target.read_text() if target.exists() else '') + '\n')
                 self.git(root, 'add', name); self.git(root, 'commit', '-m', 'actual LLM producer changed')
                 before = (root / 'content/docs/coming-soon.json').read_bytes()
+                if name == 'content/docs/coming-soon.json':
+                    # This import is the deployed output itself. Unpublished body changes must hold,
+                    # not start a regeneration against a baseline newer than the live manifest.
+                    with self.assertRaisesRegex(ValueError, 'deployed'):
+                        module.check_weekly(root, manifest, resolver=lambda *args: self.fail('unexpected lookup'))
+                    continue
                 result = module.check_weekly(root, manifest, resolver=lambda *args: COMMIT)
                 self.assertEqual(result['action'], 'refresh_needed', name)
                 self.assertEqual(result['reasons'], ['generation_process_changed'])
@@ -697,7 +718,7 @@ class WeeklyCheckTests(unittest.TestCase):
                       '--failure-recovery-task-id', '--usability-accessibility-task-id'):
             self.assertIn(token, command.split())
         self.assertIn('separately requires the **actual browser** QA', section)
-        self.assertIn('from `/docs` for Coming soon and from the versioned Overview for Released', section)
+        self.assertIn('from `/docs` for the selected release', section)
         self.assertIn('exact final candidate immediately before committing', section)
 
 

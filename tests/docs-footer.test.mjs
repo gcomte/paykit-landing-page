@@ -38,9 +38,9 @@ function sourceLoader(overrides = {}) {
 function fixtureLoader() {
   const contentPath = path.resolve('components/docs/content.ts');
   const content = sourceLoader()(contentPath);
-  const documents = Object.fromEntries(['released', 'coming-soon'].map((version, index) => [version, {
+  const documents = Object.fromEntries(['coming-soon'].map((version, index) => [version, {
     ...JSON.parse(readFileSync(`content/docs/${version}.json`, 'utf8')),
-    lastUpdated: ['2026-11-18', '2026-11-19'][index], // Synthetic persisted generation days, not release dates.
+    lastUpdated: '2026-11-19', // Synthetic persisted generation days, not release dates.
   }]));
   const load = sourceLoader({ [contentPath]: { ...content, getDocumentation: async (version) => documents[version] } });
   return { load, documents, contentPath, content };
@@ -62,19 +62,19 @@ async function docsTrees(load, documents) {
   const rows = [];
   const { resolveEntry, resolvePage } = load('components/docs/document.ts');
   const document = load('components/docs/DocumentationExport.tsx').default;
-  for (const version of ['released', 'coming-soon']) {
+  for (const version of ['coming-soon']) {
     for (const page of documents[version].pages) {
-      rows.push({ version, route: `/docs/${version}/${page.slug}`, tree: document(await resolvePage(Promise.resolve({ version, slug: page.slug }))) });
+      rows.push({ version, route: `/docs/${page.slug}`, tree: document(await resolvePage(Promise.resolve({ slug: page.slug }))) });
     }
   }
   rows.push({ version: 'coming-soon', route: '/docs', tree: document(await resolveEntry()) });
-  assert.equal(rows.length, 17);
+  assert.equal(rows.length, 9);
   return rows;
 }
 
-const humanDates = { released: 'Nov 18, 2026', 'coming-soon': 'Nov 19, 2026' };
+const humanDates = { 'coming-soon': 'Nov 19, 2026' };
 
-test('all seventeen inert export footers use their actual snapshot tag and persisted UTC generation date', async () => {
+test('all nine inert export footers use their actual snapshot tag and persisted UTC generation date', async () => {
   const { load, documents } = fixtureLoader();
   for (const row of await docsTrees(load, documents)) {
     const html = renderToStaticMarkup(row.tree);
@@ -99,15 +99,15 @@ test('HTML routes put coverage in the sidebar footer slot, not in their article 
   const { documents } = fixture;
   const load = htmlRouteLoader(fixture);
   const entry = load('app/docs/page.tsx').default;
-  const versioned = load('app/docs/[version]/[slug]/page.tsx').default;
+  const article = load('app/docs/[slug]/page.tsx').default;
   // Deliberately different values show that tag takes precedence over ref and label.
-  documents.released.version.ref = 'example-unused-ref';
+  documents['coming-soon'].version.ref = 'example-unused-ref';
   const rows = [['/docs', 'coming-soon', 'overview', entry], ...Object.entries(documents).flatMap(([version, document]) =>
-    document.pages.map(({ slug }) => [`/docs/${version}/${slug}`, version, slug, versioned]))];
-  assert.equal(rows.length, 17);
+    document.pages.map(({ slug }) => [`/docs/${slug}`, version, slug, article]))];
+  assert.equal(rows.length, 9);
   for (const [route, version, slug, render] of rows) {
     const { version: { tag }, lastUpdated } = documents[version];
-    const html = renderToStaticMarkup(await render({ params: Promise.resolve({ version, slug }) }));
+    const html = renderToStaticMarkup(await render({ params: Promise.resolve({ slug }) }));
     const aside = html.match(/<aside>([\s\S]*?)<\/aside>/)?.[1];
     const article = html.match(/<article>([\s\S]*?)<\/article>/)?.[1];
     assert.ok(aside, route);
@@ -121,7 +121,7 @@ test('HTML routes put coverage in the sidebar footer slot, not in their article 
     assert.match(article, /href="\/llms\.txt"[^>]*>llms\.txt/, route);
   }
   const { DocumentCoverage } = load('components/docs/DocumentArticle.tsx');
-  const snapshot = structuredClone(documents.released);
+  const snapshot = structuredClone(documents['coming-soon']);
   delete snapshot.lastUpdated;
   delete snapshot.version.tag;
   for (const fallback of [snapshot.version.ref, snapshot.version.label]) {
@@ -132,13 +132,13 @@ test('HTML routes put coverage in the sidebar footer slot, not in their article 
   }
 });
 
-test('all seventeen Markdown endpoints preserve footer metadata and complete inert export observations', async () => {
+test('all nine Markdown endpoints preserve footer metadata and complete inert export observations', async () => {
   const { load, documents } = fixtureLoader();
   for (const row of await docsTrees(load, documents)) {
     const response = row.route === '/docs'
       ? await load('app/docs/markdown/route.ts').GET()
-      : await load('app/docs/[version]/[slug]/markdown/route.ts').GET(new Request(`https://example.invalid${row.route}/markdown`), {
-        params: Promise.resolve({ version: row.version, slug: row.route.split('/').at(-1) }),
+      : await load('app/docs/[slug]/markdown/route.ts').GET(new Request(`https://example.invalid${row.route}/markdown`), {
+        params: Promise.resolve({ slug: row.route.split('/').at(-1) }),
       });
     assert.equal(response.status, 200);
     const markdown = await response.text();
@@ -148,8 +148,8 @@ test('all seventeen Markdown endpoints preserve footer metadata and complete ine
     assert.doesNotMatch(markdown, /powered by pubky\.org|powered by \[/, row.route);
     const alias = row.route === '/docs'
       ? await load('app/docs/index.md/route.ts').GET()
-      : await load('app/docs/[version]/[slug]/index.md/route.ts').GET(new Request(`https://example.invalid${row.route}/index.md`), {
-        params: Promise.resolve({ version: row.version, slug: row.route.split('/').at(-1) }),
+      : await load('app/docs/[slug]/index.md/route.ts').GET(new Request(`https://example.invalid${row.route}/index.md`), {
+        params: Promise.resolve({ slug: row.route.split('/').at(-1) }),
       });
     assert.equal(alias.status, 200);
     assert.deepEqual(Buffer.from(await alias.arrayBuffer()), Buffer.from(markdown, 'utf8'), row.route);
@@ -163,7 +163,7 @@ test('all seventeen Markdown endpoints preserve footer metadata and complete ine
 });
 
 test('build-style rendering on a later UTC day cannot bump persisted dates or write metadata', async () => {
-  const files = ['content/docs/released.json', 'content/docs/coming-soon.json', 'public/docs-manifest.json'];
+  const files = ['content/docs/coming-soon.json', 'public/docs-manifest.json'];
   const snapshot = () => files.map((file) => [file, readFileSync(file, 'utf8'), statSync(file, { bigint: true }).mtimeNs]);
   const before = snapshot();
   const OriginalDate = Date;
@@ -224,9 +224,9 @@ test('the actual landing React tree remains free of documentation footer metadat
 });
 
 
-test('all seventeen actual docs exports keep version/date footers and Page sources without a Documentation source panel', async () => {
+test('all nine actual docs exports keep version/date footers and Page sources without a Documentation source panel', async () => {
   const load = sourceLoader();
-  const documents = Object.fromEntries(await Promise.all(['released', 'coming-soon'].map(async (version) =>
+  const documents = Object.fromEntries(await Promise.all(['coming-soon'].map(async (version) =>
     [version, await load('components/docs/content.ts').getDocumentation(version)])));
   for (const row of await docsTrees(load, documents)) {
     const document = documents[row.version];
@@ -235,8 +235,8 @@ test('all seventeen actual docs exports keep version/date footers and Page sourc
     assert.doesNotMatch(html, /docs-version-marker|aria-label="Documentation source"/, `${row.route}: no source aside`);
     const response = row.route === '/docs'
       ? await load('app/docs/markdown/route.ts').GET()
-      : await load('app/docs/[version]/[slug]/markdown/route.ts').GET(new Request(`https://example.invalid${row.route}/markdown`), {
-        params: Promise.resolve({ version: row.version, slug: page.slug }),
+      : await load('app/docs/[slug]/markdown/route.ts').GET(new Request(`https://example.invalid${row.route}/markdown`), {
+        params: Promise.resolve({ slug: page.slug }),
       });
     assert.equal(response.status, 200);
     const markdown = await response.text();

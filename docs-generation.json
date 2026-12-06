@@ -2,11 +2,7 @@
   "schemaVersion": 1,
   "source": {
     "repository": "pubky/paykit-rs",
-    "selection": "newest-release"
-  },
-  "releasedSource": {
-    "repository": "pubky/paykit-rs",
-    "selection": "highest-stable"
+    "selection": "stable-with-0.1.1-rc"
   },
   "defaultVersion": "coming-soon"
 }

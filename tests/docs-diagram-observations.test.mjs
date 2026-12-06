@@ -4,8 +4,8 @@ import { chromium } from '@playwright/test';
 import { createMarkdownObserver, htmlDiagramImages } from '../automation/diagram-observations.mjs';
 
 const origin = 'http://127.0.0.1:48131'; // Every request is intercepted; no network listener is needed.
-const route = origin + '/docs/coming-soon/overview';
-const imagePath = '/docs-assets/coming-soon/sample.svg';
+const route = origin + '/docs/overview';
+const imagePath = '/docs-assets/sample.svg';
 const viewport = { width: 375, height: 812 };
 const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="50" height="30"><rect width="50" height="30"/></svg>';
 
@@ -54,8 +54,8 @@ test('diagram Markdown observations parse structure and formatted alt in isolate
       assert.deepEqual(await observe.observe(image, route), [{ url: origin + imagePath, alt: 'Actor', visible: true }]);
       assert.deepEqual(await observe.observe(`<div\n>\n${image}\n</div>`, route), []);
       assert.deepEqual(await observe.observe(`<!--\n${image}\n-->`, route), []);
-      const doubled = await observe.observe(`![Other](</docs-assets/released/sample.svg>) ${image}`, route);
-      assert.deepEqual(doubled.map(x => x.url), [origin + '/docs-assets/released/sample.svg', origin + imagePath]);
+      const doubled = await observe.observe(`![Other](</docs-assets/other.svg>) ${image}`, route);
+      assert.deepEqual(doubled.map(x => x.url), [origin + '/docs-assets/other.svg', origin + imagePath]);
       const script = `<script>document.images[0].alt='changed by script'</script>`;
       assert.equal((await observe.observe(`${image}\n\n${script}`, route))[0].alt, 'Actor');
       const clipped = `<div style="clip-path:inset(50%)"><img src="${imagePath}" alt="Actor"></div>`;

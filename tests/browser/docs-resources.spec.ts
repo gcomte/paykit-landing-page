@@ -13,7 +13,7 @@ type Documentation = {
 
 // Real generated content only. External links are checked by recorded href;
 // anonymous public-source acquisition belongs to the coordinator, not the browser.
-for (const version of ["released", "coming-soon"] as const) {
+for (const version of ["coming-soon"] as const) {
   test(`${version} Resources: primary links, TOC, navigation, exports, footer and accessible responsive bounds`, async ({ page, request }) => {
     const document: Documentation = JSON.parse(await readFile(`content/docs/${version}.json`, "utf8"));
     const resources = document.pages.find((entry) => entry.slug === "resources");
@@ -23,7 +23,7 @@ for (const version of ["released", "coming-soon"] as const) {
     expect(resources!.kind).toBe("reference");
     expect(resources!.sections.length).toBeGreaterThan(1);
     expect(document.lastUpdated).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-    const route = `/docs/${version}/resources`;
+    const route = `/docs/resources`;
     await page.emulateMedia({ reducedMotion: "reduce" });
     expect((await page.goto(route))?.status()).toBe(200);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Resources");

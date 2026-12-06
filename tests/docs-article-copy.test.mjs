@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 
 const read = (file) => JSON.parse(readFileSync(file, 'utf8'));
-for (const track of ['released', 'coming-soon']) {
+for (const track of ['coming-soon']) {
   test(`${track}: no snapshot section in the blueprint or generated articles`, () => {
     for (const dir of ['automation/blueprints', 'content/docs']) {
       const { pages } = read(`${dir}/${track}.json`);
@@ -13,7 +13,7 @@ for (const track of ['released', 'coming-soon']) {
   });
 }
 
-test('publishing checks both tracks and their maintained inputs', () => {
+test('publishing checks the selected corpus and its maintained inputs', () => {
   const { scripts } = read('package.json');
   assert.ok(scripts.prebuild.includes('node automation/check-article-copy.mjs'));
   const check = spawnSync(process.execPath, ['automation/check-article-copy.mjs'], { encoding: 'utf8' });

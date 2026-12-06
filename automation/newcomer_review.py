@@ -46,7 +46,7 @@ def load_json(raw):
 def document_scope(path, version):
     raw = path.read_bytes()
     doc = load_json(raw)
-    require(version in ('coming-soon', 'released'), 'Unknown documentation version')
+    require(version == 'coming-soon', 'Unknown documentation version')
     require(isinstance(doc, dict) and isinstance(doc.get('version'), dict)
             and bool(doc['version']), 'Missing document version metadata')
     require(re.fullmatch(r'[0-9a-f]{40}', str(doc['version'].get('commit', ''))),
@@ -62,7 +62,7 @@ def document_scope(path, version):
                 and re.fullmatch(r'[a-z0-9]+(?:-[a-z0-9]+)*', page['slug']), 'Malformed page slug')
         slugs.append(page['slug'])
     require(len(slugs) == len(set(slugs)), 'Duplicate document pages')
-    return raw, doc, ['/docs/' + version + '/' + slug for slug in slugs]
+    return raw, doc, ['/docs/' + slug for slug in slugs]
 
 
 def origin(base):
@@ -538,13 +538,13 @@ def diagram_scope(args, bundle, visual_hash):
                     and meaningful(diagram.get('caption')) and meaningful(diagram.get('alt')), 'Invalid diagram metadata')
             occurrence = f'{route}#{anchor}'
             require(occurrence not in local, 'Duplicate diagram occurrence')
-            svg_path = f'/docs-assets/{version}/{asset}.svg'
+            svg_path = f'/docs-assets/{asset}.svg'
 
             row = {'occurrence': occurrence, 'route': route, 'url': urls[i], 'htmlSha256': html_hash,
                    'markdownSha256': md_hash, 'caption': diagram['caption'], 'alt': diagram['alt'], 'assets': {}}
             local[occurrence] = {}
             for kind in ('svg', 'mmd'):
-                relative = f'/docs-assets/{version}/{asset}.{kind}'
+                relative = f'/docs-assets/{asset}.{kind}'
                 candidate = root / 'public' / relative.lstrip('/')
                 require(candidate.is_file() and not candidate.is_symlink() and candidate.resolve() == candidate,
                         'Missing regular candidate diagram asset')

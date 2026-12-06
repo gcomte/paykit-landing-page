@@ -19,7 +19,7 @@ def encode(value):
 
 
 class RefreshGlossaryTests(unittest.TestCase):
-    def fixture(self, version='released'):
+    def fixture(self, version='coming-soon'):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
         base = Path(temporary.name)
@@ -39,7 +39,7 @@ class RefreshGlossaryTests(unittest.TestCase):
         page = {'slug': 'glossary', 'title': 'Synthetic glossary', 'description': 'Synthetic terms only.',
             'group': 'Reference', 'kind': 'reference', 'sections': [
                 {'id': title.lower(), 'title': title, 'paragraphs': [title + ' synthetic meaning.'],
-                 'evidence': [row['id']], 'links': [{'label': 'Related fixture guide', 'href': f'/docs/{version}/overview#fixture'}]}
+                 'evidence': [row['id']], 'links': [{'label': 'Related fixture guide', 'href': '/docs/overview#fixture'}]}
                 for title in ('Alpha', 'Beta')],
             'sourceLinks': [{'label': 'Fixture source', 'href': f'https://github.com/pubky/paykit-rs/blob/{commit}/terms.txt#L2-L3'}]}
         blueprint = {'sourceCommit': commit, 'pages': [copy.deepcopy(p) for p in document['pages']] + [page],
@@ -75,7 +75,7 @@ class RefreshGlossaryTests(unittest.TestCase):
 
     def test_adds_only_glossary_with_exact_referenced_evidence_and_preserves_core(self):
         module = self.module()
-        for version in ('released', 'coming-soon'):
+        for version in ('coming-soon',):
             with self.subTest(version=version):
                 root, sources, original, blueprint, existing, manifest = self.fixture(version)
                 before = self.snapshot(root)
@@ -101,14 +101,14 @@ class RefreshGlossaryTests(unittest.TestCase):
     def test_replaces_existing_glossary_then_same_day_repeat_preserves_bytes_and_mtimes(self):
         module = self.module()
         root, sources, original, blueprint, _, _ = self.fixture()
-        path = root / 'content/docs/released.json'
+        path = root / 'content/docs/coming-soon.json'
         original['pages'].append({**blueprint['pages'][-1], 'description': 'Prior synthetic description.'})
         path.write_bytes(encode(original))
-        module.refresh_glossary(root, 'released', sources)
+        module.refresh_glossary(root, 'coming-soon', sources)
         self.assertEqual(json.loads(path.read_bytes())['pages'], original['pages'][:-1] + [blueprint['pages'][-1]])
         before = {str(p.relative_to(root)): (p.read_bytes(), p.stat().st_mtime_ns)
                   for p in root.rglob('*') if p.is_file()}
-        self.assertEqual(module.refresh_glossary(root, 'released', sources)['changedFiles'], [])
+        self.assertEqual(module.refresh_glossary(root, 'coming-soon', sources)['changedFiles'], [])
         self.assertEqual(before, {str(p.relative_to(root)): (p.read_bytes(), p.stat().st_mtime_ns)
                                  for p in root.rglob('*') if p.is_file()})
 
@@ -119,30 +119,30 @@ class RefreshGlossaryTests(unittest.TestCase):
                                      ('index', 'repository', 'synthetic/other')]:
             with self.subTest(target=target, field=field):
                 root, sources, _, blueprint, _, _ = self.fixture()
-                path = root / 'automation/blueprints/released.json' if target == 'blueprint' else sources / 'index.json'
+                path = root / 'automation/blueprints/coming-soon.json' if target == 'blueprint' else sources / 'index.json'
                 payload = json.loads(path.read_bytes())
                 payload[field] = value
                 path.write_bytes(encode(payload))
                 before = self.snapshot(root)
                 with self.assertRaisesRegex(ValueError, 'source'):
-                    module.refresh_glossary(root, 'released', sources)
+                    module.refresh_glossary(root, 'coming-soon', sources)
                 self.assertEqual(self.snapshot(root), before)
 
     def test_refuses_shared_evidence_id_conflicts_before_writes(self):
         module = self.module()
         root, sources, _, blueprint, existing, _ = self.fixture()
-        path = root / 'automation/evidence/released.json'
+        path = root / 'automation/evidence/coming-soon.json'
         path.write_bytes(encode(existing + [{**blueprint['evidence'][0], 'claim': 'Conflicting synthetic mapping.'}]))
         before = self.snapshot(root)
         with self.assertRaisesRegex(ValueError, 'new evidence ID'):
-            module.refresh_glossary(root, 'released', sources)
+            module.refresh_glossary(root, 'coming-soon', sources)
         self.assertEqual(self.snapshot(root), before)
 
     def test_checks_referenced_evidence_against_frozen_file_hash_and_exact_line_span(self):
         module = self.module()
         mutations = [('sourceHash', '0' * 64), ('excerpt', 'Wrong synthetic excerpt.'),
                      ('startLine', 0), ('startLine', True), ('endLine', 9),
-                     ('version', 'coming-soon'), ('commit', 'b' * 40),
+                     ('version', 'released'), ('commit', 'b' * 40),
                      ('path', '../terms.txt'), ('path', '/terms.txt'), ('path', 'missing.txt'),
                      ('raw-outside-excerpt', None)]
         for field, value in mutations:
@@ -152,10 +152,10 @@ class RefreshGlossaryTests(unittest.TestCase):
                     (sources / 'terms.txt').write_bytes((sources / 'terms.txt').read_bytes().replace(b'Synthetic source', b'Modified source'))
                 else:
                     blueprint['evidence'][0][field] = value
-                    (root / 'automation/blueprints/released.json').write_bytes(encode(blueprint))
+                    (root / 'automation/blueprints/coming-soon.json').write_bytes(encode(blueprint))
                 before = self.snapshot(root)
                 with self.assertRaisesRegex(ValueError, '[Ee]vidence'):
-                    module.refresh_glossary(root, 'released', sources)
+                    module.refresh_glossary(root, 'coming-soon', sources)
                 self.assertEqual(self.snapshot(root), before)
 
     def test_requires_one_alphabetical_glossary_with_unique_term_titles_and_anchors(self):
@@ -187,10 +187,10 @@ class RefreshGlossaryTests(unittest.TestCase):
                     blueprint['pages'].append(copy.deepcopy(page))
                 else:
                     blueprint['pages'].pop()
-                (root / 'automation/blueprints/released.json').write_bytes(encode(blueprint))
+                (root / 'automation/blueprints/coming-soon.json').write_bytes(encode(blueprint))
                 before = self.snapshot(root)
                 with self.assertRaisesRegex(ValueError, '[Gg]lossary'):
-                    module.refresh_glossary(root, 'released', sources)
+                    module.refresh_glossary(root, 'coming-soon', sources)
                 self.assertEqual(self.snapshot(root), before)
 
     def test_requires_unambiguous_evidence_for_every_term(self):
@@ -208,11 +208,11 @@ class RefreshGlossaryTests(unittest.TestCase):
                 elif mutation == 'duplicate-blueprint-id':
                     blueprint['evidence'].append(copy.deepcopy(blueprint['evidence'][0]))
                 else:
-                    (root / 'automation/evidence/released.json').write_bytes(encode(existing + existing))
-                (root / 'automation/blueprints/released.json').write_bytes(encode(blueprint))
+                    (root / 'automation/evidence/coming-soon.json').write_bytes(encode(existing + existing))
+                (root / 'automation/blueprints/coming-soon.json').write_bytes(encode(blueprint))
                 before = self.snapshot(root)
                 with self.assertRaisesRegex(ValueError, '[Ee]vidence'):
-                    module.refresh_glossary(root, 'released', sources)
+                    module.refresh_glossary(root, 'coming-soon', sources)
                 self.assertEqual(self.snapshot(root), before)
 
 
@@ -221,16 +221,16 @@ class RefreshGlossaryTests(unittest.TestCase):
         script = root / 'automation/refresh_glossary.py'
         script.write_bytes(SCRIPT.read_bytes())
         command = [sys.executable, '-B', str(script)]
-        result = subprocess.run(command + ['--version', 'released', '--sources', str(sources)],
+        result = subprocess.run(command + ['--version', 'coming-soon', '--sources', str(sources)],
                                 capture_output=True, text=True, cwd=root)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertTrue(result.stdout.startswith('{'), 'The CLI must actually invoke the glossary renderer')
-        self.assertEqual(json.loads(result.stdout)['page'], 'released/glossary')
-        self.assertEqual(json.loads((root / 'content/docs/released.json').read_bytes())['pages'],
+        self.assertEqual(json.loads(result.stdout)['page'], 'coming-soon/glossary')
+        self.assertEqual(json.loads((root / 'content/docs/coming-soon.json').read_bytes())['pages'],
                          original['pages'] + [blueprint['pages'][-1]])
-        for args in [[], ['--version', 'released'], ['--version', 'unknown', '--sources', str(sources)],
-                     ['--version', 'released', '--sources', '../frozen'],
-                     ['--version', 'released', '--sources', str(sources), '--page', 'overview']]:
+        for args in [[], ['--version', 'coming-soon'], ['--version', 'unknown', '--sources', str(sources)],
+                     ['--version', 'coming-soon', '--sources', '../frozen'],
+                     ['--version', 'coming-soon', '--sources', str(sources), '--page', 'overview']]:
             with self.subTest(args=args):
                 before = self.snapshot(root)
                 refused = subprocess.run(command + args, capture_output=True, text=True, cwd=root)
@@ -248,25 +248,25 @@ class RefreshGlossaryTests(unittest.TestCase):
                 self.assertIs(tz, timezone.utc)
                 return datetime.fromisoformat(cls.day + 'T00:01:00+00:00')
         with patch.object(module, 'datetime', Clock):
-            module.refresh_glossary(root, 'released', sources)
-            first = json.loads((root / 'content/docs/released.json').read_bytes())
+            module.refresh_glossary(root, 'coming-soon', sources)
+            first = json.loads((root / 'content/docs/coming-soon.json').read_bytes())
             self.assertEqual(first['lastUpdated'], Clock.day)
             before = self.snapshot(root)
             Clock.day = '2026-02-04'
-            result = module.refresh_glossary(root, 'released', sources)
-            second = json.loads((root / 'content/docs/released.json').read_bytes())
+            result = module.refresh_glossary(root, 'coming-soon', sources)
+            second = json.loads((root / 'content/docs/coming-soon.json').read_bytes())
             self.assertEqual(second, {**first, 'lastUpdated': Clock.day})
-            self.assertEqual(set(result['changedFiles']), {'content/docs/released.json', 'public/docs-manifest.json'})
+            self.assertEqual(set(result['changedFiles']), {'content/docs/coming-soon.json', 'public/docs-manifest.json'})
             self.assertEqual({name for name, data in self.snapshot(root).items() if before[name] != data}, set(result['changedFiles']))
 
     def test_refuses_ambiguous_existing_glossary_without_touching_any_page(self):
         module = self.module()
         root, sources, document, blueprint, _, _ = self.fixture()
         document['pages'].extend([copy.deepcopy(blueprint['pages'][-1]), copy.deepcopy(blueprint['pages'][-1])])
-        (root / 'content/docs/released.json').write_bytes(encode(document))
+        (root / 'content/docs/coming-soon.json').write_bytes(encode(document))
         before = self.snapshot(root)
         with self.assertRaisesRegex(ValueError, '[Gg]lossary'):
-            module.refresh_glossary(root, 'released', sources)
+            module.refresh_glossary(root, 'coming-soon', sources)
         self.assertEqual(self.snapshot(root), before)
 
 

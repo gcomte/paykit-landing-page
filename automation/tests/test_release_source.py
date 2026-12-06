@@ -6,16 +6,33 @@ import sys
 import unittest
 
 SCRIPT = Path(__file__).parents[1] / 'release_source.py'
-POLICY = {'repository': 'pubky/paykit-rs', 'selection': 'newest-release'}
-STABLE = {'repository': 'pubky/paykit-rs', 'selection': 'highest-stable'}
+POLICY = {'repository': 'pubky/paykit-rs', 'selection': 'stable-with-0.1.1-rc'}
 COMMIT = 'a' * 40
 API = 'https://api.github.com/repos/pubky/paykit-rs'
 
 
-def release(number=17, tag='synthetic/next-preview', published='2030-01-03T00:00:00Z', **extra):
+def release(number=17, tag='v0.1.1-rc9', published='2030-01-03T00:00:00Z', **extra):
     return {'id': number, 'tag_name': tag, 'published_at': published,
             'prerelease': True, 'draft': False,
             'html_url': 'https://github.com/pubky/paykit-rs/releases/tag/' + tag, **extra}
+
+
+def identity(repo, kind, ref, commit=COMMIT):
+    return {'sourceCommit': commit, 'sourceObject': 'b' * 40, 'qualifiedRef': 'refs/tags/' + ref}
+
+
+def stable():
+    return release(99, 'v0.1.0', '2030-01-01T00:00:00Z', prerelease=False)
+
+
+def allow_concrete_fixture(module):
+    """Exercise pre-resolved branch/tag mechanics without enabling fixed refs in the site config."""
+    real_parser = module.configured_sources
+    def parse_fixture(config):
+        if set(config['source']) == {'repository', 'kind', 'ref'} and 'releasedSource' not in config:
+            return {'coming-soon': config['source']}
+        return real_parser(config)
+    module.configured_sources = parse_fixture
 
 
 class ReleaseSourceTests(unittest.TestCase):
@@ -27,42 +44,59 @@ class ReleaseSourceTests(unittest.TestCase):
         spec.loader.exec_module(module)
         return module
 
-    def test_latest_prerelease_beats_old_stable_by_publication_not_creation_or_semver(self):
+    def test_one_version_policy_uses_numeric_precedence_and_only_the_rc_exception(self):
         module = self.module()
-        rows = [release(1, 'v99.0.0', '2030-01-01T00:00:00Z', prerelease=False,
-                        created_at='2030-01-10T00:00:00Z'),
-                release(created_at='2029-01-01T00:00:00Z')]
-        calls = []
-        def resolve(*args):
-            calls.append(args)
-            return COMMIT
-        result = module.select_source(POLICY, resolve, fetcher=lambda url: (rows, ''))
-        self.assertEqual(result, {'sourcePolicy': POLICY,
-            'sourceSelection': {'repository': 'pubky/paykit-rs', 'kind': 'tag', 'ref': 'synthetic/next-preview'},
-            'sourceCommit': COMMIT, 'release': {k: release()[k] for k in (
-                'id', 'tag_name', 'published_at', 'prerelease', 'html_url')}})
-        self.assertEqual(calls, [('pubky/paykit-rs', 'tag', 'synthetic/next-preview')])
+        policy = {'repository': 'pubky/paykit-rs', 'selection': 'stable-with-0.1.1-rc'}
+        base = release(1, 'v0.1.0', prerelease=False)
+        candidates = [base, release(2, 'v0.1.1-rc9'), release(3, 'v0.1.1-rc.12'),
+                      release(4, 'v0.1.2-rc80'), release(5, 'v0.1.1-beta.99'),
+                      release(6, 'v0.1.1-rc.20', draft=True), release(7, 'v9.0.0', None, prerelease=False)]
+        for extra, expected in (([], 'v0.1.1-rc.12'), ([release(8, 'v0.1.1', prerelease=False)], 'v0.1.1'),
+                                ([release(9, 'v2.9.9', prerelease=False),
+                                  release(10, 'v2.10.0', prerelease=False)], 'v2.10.0')):
+            with self.subTest(expected=expected):
+                result = module.select_source(policy, lambda repo, kind, ref: {
+                    'qualifiedRef': 'refs/tags/' + ref, 'sourceObject': 'd' * 40, 'sourceCommit': COMMIT},
+                    fetcher=lambda _: (candidates + extra, ''))
+                self.assertEqual(result['release']['tag_name'], expected)
+                self.assertEqual(result['sourceObject'], 'd' * 40)
+
+    def test_selection_rejects_a_second_track_before_catalog_or_ref_reads(self):
+        def unexpected(*args):
+            self.fail('Unsupported track contacted the source')
+        with self.assertRaisesRegex(ValueError, 'track'):
+            self.module().select_sources({'coming-soon': POLICY, 'released': POLICY}, unexpected, unexpected)
+
+    def test_only_eligible_rc_without_stable_is_selected(self):
+        rows = [release(1, 'v1.0.0-rc99'), release(2, 'v0.1.1-rc9'), release(3, 'v0.1.1-rc.12')]
+        result = self.module().select_source(POLICY, identity, fetcher=lambda _: (rows, ''))
+        self.assertEqual(result['sourceSelection']['ref'], 'v0.1.1-rc.12')
+
+    def test_stable_wins_when_no_eligible_exception(self):
+        rows = [stable(), release(tag='v0.1.2-rc99'), release(tag='v99.0.0', prerelease=True)]
+        result = self.module().select_source(POLICY, identity, fetcher=lambda _: (rows, ''))
+        self.assertEqual(result['sourceSelection']['ref'], stable()['tag_name'])
 
     def test_all_release_pages_are_considered_even_if_first_page_is_not_newest(self):
         module = self.module()
         second = API + '/releases?per_page=100&page=2'
         pages = {API + '/releases?per_page=100&page=1':
-                 ([release(1, 'old', '2030-01-01T00:00:00Z')], f'<{second}>; rel="next"'),
+                 ([stable()], f'<{second}>; rel="next"'),
                  second: ([release()], '')}
         calls = []
         def fetch(url):
             calls.append(url)
             return pages[url]
-        result = module.select_source(POLICY, lambda *args: COMMIT, fetcher=fetch)
+        result = module.select_source(POLICY, identity, fetcher=fetch)
         self.assertEqual(result['release']['id'], 17)
         self.assertEqual(calls, list(pages))
 
     def test_drafts_and_unpublished_records_are_not_release_candidates(self):
         module = self.module()
-        rows = [release(), release(18, 'draft', '2030-02-01T00:00:00Z', draft=True),
+        rows = [stable(), release(), release(18, 'draft', '2030-02-01T00:00:00Z', draft=True),
                 release(19, 'unpublished', None)]
         try:
-            result = module.select_source(POLICY, lambda *args: COMMIT, fetcher=lambda url: (rows, ''))
+            result = module.select_source(POLICY, identity, fetcher=lambda url: (rows, ''))
         except TypeError as error:
             self.fail('Unpublished records must be excluded before parsing timestamps: ' + str(error))
         self.assertEqual(result['release']['id'], 17)
@@ -82,11 +116,11 @@ class ReleaseSourceTests(unittest.TestCase):
         import urllib.request
         from unittest.mock import patch
         module = self.module()
-        reply = io.BytesIO(json.dumps([release()]).encode())
+        reply = io.BytesIO(json.dumps([stable(), release()]).encode())
         reply.status, reply.headers = 200, {}
         with patch.object(urllib.request.OpenerDirector, 'open', return_value=reply) as opened:
             try:
-                result = module.select_source(POLICY, lambda *args: COMMIT)
+                result = module.select_source(POLICY, identity)
             except TypeError as error:
                 self.fail('A working anonymous default transport is required: ' + str(error))
         self.assertEqual(result['sourceCommit'], COMMIT)
@@ -135,31 +169,42 @@ class ReleaseSourceTests(unittest.TestCase):
                 doc['version'].update(kind='tag', sourceUrl=f'https://github.com/pubky/paykit-rs/tree/{COMMIT}')
                 doc['pages'] = [{'slug': 'overview'}]
                 path.write_text(json.dumps(doc))
+                module_release = self.module().release_identity(release())
                 for covered in ('older-tag', release()['tag_name']):
-                    doc['version'].update(ref=covered, tag=covered, label=covered)
+                    doc['version'].update(ref=covered, tag=covered, label=covered, object='b' * 40,
+                                          qualifiedRef='refs/tags/' + covered, release=module_release)
                     path.write_text(json.dumps(doc))
                     if hasattr(module, 'check_weekly'):
                         import hashlib
                         checker.git(root, 'add', '.'); checker.git(root, 'commit', '--allow-empty', '-m', 'document selected release')
                         manifest = {'sources': {'coming-soon': {'commit': COMMIT, 'tag': covered, 'ref': covered, 'kind': 'tag'}},
                                     'contentHashes': {'coming-soon': hashlib.sha256(path.read_bytes()).hexdigest()}}
-                        call = lambda: module.check_weekly(root, manifest, resolver=lambda *args: COMMIT)
+                        call = lambda: module.check_weekly(root, manifest, resolver=identity)
                     else:
-                        call = lambda: module.check_source(root, 'coming-soon', 'overview', resolver=lambda *args: COMMIT)
+                        call = lambda: module.check_source(root, 'coming-soon', 'overview', resolver=identity)
                     before = path.read_bytes()
-                    with patch.object(release_source, 'fetch_release_page', return_value=([release(body='arbitrary edited release notes')], '')):
+                    with patch.object(release_source, 'fetch_release_page', return_value=([stable(), release(body='arbitrary edited release notes')], '')):
                         actual = call()
                     self.assertEqual(actual['action'], 'refresh_needed' if covered == 'older-tag' else 'skip')
                     self.assertEqual(path.read_bytes(), before)
             finally:
                 checker.doCleanups()
 
-    def test_public_default_tracks_newest_release_instead_of_any_fixed_tag(self):
+    def test_real_config_cannot_reenable_retired_track_or_select_a_branch(self):
+        module = self.module()
+        for config in ({'source': {'repository': 'pubky/paykit-rs', 'kind': 'branch', 'ref': 'master'}},
+                       {'source': POLICY, 'defaultVersion': 'released'}, {'source': POLICY, 'schemaVersion': True},
+                       {'source': POLICY, 'releasedSource': POLICY}, {'source': {**POLICY, 'selection': 'newest-release'}}):
+            with self.subTest(config=config), self.assertRaises(ValueError):
+                module.configured_sources(config)
+
+    def test_public_default_uses_one_dynamic_policy(self):
         config = json.loads((SCRIPT.parents[1] / 'docs-generation.json').read_bytes())
         self.assertEqual(config['source'], POLICY)
-        self.assertEqual(config.get('releasedSource'), STABLE)
+        self.assertNotIn('releasedSource', config)
+        self.assertEqual(config['defaultVersion'], 'coming-soon')
 
-    def test_one_paginated_catalog_selects_stable_by_semver_and_newest_by_publication(self):
+    def test_later_page_can_contain_highest_stable(self):
         module = self.module()
         choose = getattr(module, 'select_sources', None)
         self.assertIsNotNone(choose, 'A shared release catalog must drive both tracks')
@@ -183,29 +228,22 @@ class ReleaseSourceTests(unittest.TestCase):
         def resolve(repo, kind, ref):
             resolved.append(ref)
             return {'sourceCommit': COMMIT, 'sourceObject': 'b' * 40, 'qualifiedRef': 'refs/tags/' + ref}
-        result = choose({'released': STABLE, 'coming-soon': POLICY}, resolve, fetcher=fetch)
+        result = choose({'coming-soon': POLICY}, resolve, fetcher=fetch)
         self.assertEqual(fetched, [p1, p2])
-        self.assertEqual(resolved, ['v1.10.0+build.7', 'v99.0.0-rc1'])
-        self.assertEqual(result['released']['release']['tag_name'], 'v1.10.0+build.7')
-        self.assertEqual(result['released']['sourceObject'], 'b' * 40)
-        self.assertEqual(result['coming-soon']['release']['tag_name'], rc['tag_name'])
+        self.assertEqual(resolved, ['v1.10.0+build.7'])
+        self.assertEqual(result['coming-soon']['release']['tag_name'], 'v1.10.0+build.7')
+        self.assertEqual(result['coming-soon']['sourceObject'], 'b' * 40)
+        self.assertEqual(list(result), ['coming-soon'])
 
     def test_missing_stable_fails_without_resolving_prereleases(self):
         module = self.module()
         with self.assertRaisesRegex(ValueError, 'No published stable'):
-            module.select_source(STABLE, lambda *a: self.fail('Resolved a prerelease as stable'),
+            module.select_source(POLICY, lambda *a: self.fail('Resolved a prerelease as stable'),
                 fetcher=lambda _: ([release(tag='v2.0.0-rc.1', prerelease=False)], ''))
 
-    def test_tracks_sharing_the_same_highest_release_resolve_that_ref_once(self):
-        module = self.module()
-        resolved = []
-        def resolve(repo, kind, ref):
-            resolved.append(ref)
-            return {'sourceCommit': COMMIT, 'sourceObject': COMMIT, 'qualifiedRef': f'refs/tags/{ref}'}
-        result = module.select_sources({'released': STABLE, 'coming-soon': POLICY}, resolve,
-                                        fetcher=lambda _: ([release(tag='1.2.3', prerelease=False)], ''))
-        self.assertEqual(resolved, ['1.2.3'])
-        self.assertEqual(result['released']['sourceCommit'], result['coming-soon']['sourceCommit'])
+    def test_dynamic_policy_refuses_incomplete_ref_resolution(self):
+        with self.assertRaisesRegex(ValueError, 'object'):
+            self.module().select_source(POLICY, lambda *args: COMMIT, fetcher=lambda _: ([stable()], ''))
 
     def test_published_release_identity_requires_id_timestamp_and_boolean_prerelease(self):
         module = self.module()
@@ -229,7 +267,7 @@ class ReleaseSourceTests(unittest.TestCase):
                         self.fail('Invalid pagination followed instead of rejecting its URL')
                     return [release()], f'<{next_url}>; rel="next"'
                 with self.assertRaisesRegex(ValueError, 'pagination'):
-                    module.select_source(POLICY, lambda *args: COMMIT, fetcher=fetch)
+                    module.select_source(POLICY, identity, fetcher=fetch)
                 self.assertEqual(calls, [first])
 
     def test_failed_release_discovery_never_falls_back_to_a_tag_or_branch(self):
@@ -237,7 +275,7 @@ class ReleaseSourceTests(unittest.TestCase):
         import urllib.request
         from unittest.mock import patch
         module = self.module()
-        for status, body in ((201, json.dumps([release()]).encode()), (200, b'[]'),
+        for status, body in ((201, json.dumps([stable(), release()]).encode()), (200, b'[]'),
                              (200, b'{malformed-json'), (200, json.dumps([release(body='x' * 2_000_001)]).encode())):
             with self.subTest(status=status, size=len(body)):
                 response = io.BytesIO(body)

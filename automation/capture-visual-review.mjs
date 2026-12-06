@@ -17,15 +17,15 @@ const index = JSON.parse(raw);
 const entry = new URL(index.entryUrl);
 require(entry.protocol === 'http:' && entry.hostname === '127.0.0.1' && entry.port &&
         entry.href === `${entry.origin}/docs`, 'Capture requires the explicit owned 127.0.0.1 HTTP listener');
-require(index.kind === 'rendered-public-reader-input' && ['released', 'coming-soon'].includes(index.version) &&
+require(index.kind === 'rendered-public-reader-input' && index.version === 'coming-soon' &&
         Array.isArray(index.pageRoutes) && index.pageRoutes.length && Array.isArray(index.documents), 'Invalid reader index');
 const routes = ['/docs', ...index.pageRoutes];
-const prefix = `/docs/${index.version}/`;
+const prefix = '/docs/';
 const markdownBodies = [];
 require(new Set(routes).size === routes.length && index.documents.length === routes.length, 'Incomplete or duplicate route scope');
 for (const [i, route] of routes.entries()) {
   require(i === 0 || (typeof route === 'string' && route.startsWith(prefix) &&
-          /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(route.slice(prefix.length))), 'Invalid versioned route');
+          /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(route.slice(prefix.length))), 'Invalid canonical route');
   const row = index.documents[i];
   require(row.route === route && row.url === entry.origin + route && /^[0-9a-f]{64}$/.test(row.html?.sha256), 'Invalid HTML binding');
   if (withDiagrams) {

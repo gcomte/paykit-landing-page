@@ -14,13 +14,13 @@ for (const [device, width, sidebar] of [["desktop", 1440, "#nd-sidebar"], ["phon
   test(`native ${device} sidebar footer shows coverage and Pubky credit once`, async ({ page, request }) => {
     test.setTimeout(90_000);
     const rows: { route: string; documentation: Documentation }[] = [];
-    for (const version of ["released", "coming-soon"]) {
+    for (const version of ["coming-soon"]) {
       const documentation: Documentation = JSON.parse(await readFile(`content/docs/${version}.json`, "utf8"));
       expect(documentation.lastUpdated, `${version} must have a persisted date`).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-      for (const entry of documentation.pages) rows.push({ route: `/docs/${version}/${entry.slug}`, documentation });
+      for (const entry of documentation.pages) rows.push({ route: `/docs/${entry.slug}`, documentation });
       if (version === "coming-soon") rows.push({ route: "/docs", documentation });
     }
-    expect(rows).toHaveLength(17);
+    expect(rows).toHaveLength(9);
     const pubkyRequests: string[] = [];
     page.on("request", (req) => { if (new URL(req.url()).hostname === "pubky.org") pubkyRequests.push(req.url()); });
     await page.emulateMedia({ reducedMotion: "reduce" });

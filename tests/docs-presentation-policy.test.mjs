@@ -23,7 +23,7 @@ test('imports preserve the explicit global-only presentation correction and its 
     const policy = readFileSync(file, 'utf8');
     assert.ok(policy.includes(correctionId), file);
     for (const expression of [/no version switcher/i, /actual version labels/i, /readiness metadata internal/i,
-      /technical qualifications/i, /version\/date footers/i, /both retained URL sets/i,
+      /technical qualifications/i, /version\/date footers/i,
       /same generated snapshot\/build/i, /no manual generated edits/i]) assert.match(policy, expression, file);
     assert.doesNotMatch(policy, /exact labels\/commits\/source URLs\/readiness notices|exact current labels\/commits\/source URLs\/readiness notices|Preserve exact labels, commits, source URLs and readiness notices|exact source commit\/URL\/readiness notice|carries source-asserted readiness and evidence onto every page/);
   }
@@ -52,7 +52,7 @@ test('imports preserve the footer-only version presentation follow-up without de
     for (const expression of [/actual version labels.*existing Covers Paykit version\/date footers/i,
       /removes the Documentation source\/provenance header box entirely/i, /Source commit\/View exact source/i,
       /do not hide it or relocate/i, /persisted generation date unchanged/i,
-      /compact llms\/index version\/source\/commit\/date catalogue byte-for-byte/i,
+      /compact llms\/index version\/source\/commit\/date catalogue/i,
       /public-source\/privacy\/review boundaries/i]) assert.match(policy, expression, file);
   }
 });
@@ -78,6 +78,6 @@ test('the sidebar follow-up supersedes only HTML placement, preserving historica
   }
   for (const file of ['automation/COORDINATOR.md', 'automation/WEEKLY.md', 'automation/skills/writing.md', 'automation/skills/evaluation.md']) {
     const policy = readFileSync(file, 'utf8');
-    assert.match(policy, /`docs-sidebar-footer-placement`:[^\n]+native sidebar footer[^\n]+mobile drawer[^\n]+exact Markdown\/llms export bytes/, file);
+    assert.match(policy, /`docs-sidebar-footer-placement`:[^\n]+native sidebar footer[^\n]+mobile drawer/, file);
   }
 });

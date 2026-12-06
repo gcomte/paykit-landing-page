@@ -4,7 +4,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { test, expect, type Locator, type Page } from "@playwright/test";
 import { marked } from "marked";
 
-type Version = "released" | "coming-soon";
+type Version = "coming-soon";
 type PageData = {
   slug: string;
   title: string;
@@ -26,10 +26,10 @@ type Documentation = {
   version: { label: string; commit: string; tag?: string; ref?: string; sourceUrl: string; readiness: { status: string; notice: string; sourceUrl: string } };
   pages: PageData[];
 };
-const versions: Version[] = ["released", "coming-soon"];
+const versions: Version[] = ["coming-soon"];
 const slugs = ["overview", "components", "flows", "boundaries", "wallets", "point-of-sale", "glossary", "resources"];
 const warning = "Selected source snapshot—check its ref and commit before integrating.";
-const documentPath = (version: Version, slug: string) => `/docs/${version}/${slug}`;
+const documentPath = (slug: string) => `/docs/${slug}`;
 const readDocumentation = async (version: Version): Promise<Documentation> =>
   JSON.parse(await readFile(path.join(process.cwd(), "content", "docs", `${version}.json`), "utf8"));
 const plainText = (text: string) => text.replace(/`([^`]+)`/g, "$1");
@@ -68,8 +68,8 @@ test("docs uses one native Fumadocs layout and one reading landmark", async ({ p
 
 for (const [route, track, slug] of [
   ["/docs", "coming-soon", "overview"],
-  ["/docs/coming-soon/wallets", "coming-soon", "wallets"],
-  ["/docs/released/overview", "released", "overview"],
+  ["/docs/wallets", "coming-soon", "wallets"],
+  ["/docs/overview", "coming-soon", "overview"],
 ] as const) {
   test(`${route} keeps the Markdown link beside the eyebrow and shortens it only when needed`, async ({ page }) => {
     const { group } = (await readDocumentation(track)).pages.find((entry) => entry.slug === slug)!;
@@ -121,7 +121,8 @@ for (const [route, track, slug] of [
 test("docs entry serves the selected-source overview", async ({ request }) => {
   const response = await request.get("/docs");
   expect(response.status(), "the documentation entry point must exist").toBe(200);
-  expect(await response.text()).toContain('data-doc-version="coming-soon"');
+  const { version } = await readDocumentation("coming-soon");
+  expect(await response.text()).toContain(`data-doc-version="${version.tag ?? version.ref ?? version.label}"`);
 });
 
 test("docs entry renders the selected-source overview rather than a version chooser", async ({ page }) => {
@@ -153,14 +154,14 @@ for (const version of versions) {
       const documentation = await readDocumentation(version);
       const entry = documentation.pages.find((item) => item.slug === slug)!;
       expect(entry, "every required page must come from generated documentation").toBeTruthy();
-      const route = documentPath(version, slug);
+      const route = documentPath(slug);
       const errors: string[] = [];
       page.on("pageerror", (error) => errors.push(error.message));
       await page.emulateMedia({ reducedMotion: "reduce" });
       await page.setViewportSize({ width: 1440, height: 1000 });
       const response = await page.goto(route);
       expect(response?.status()).toBe(200);
-      await expect(page.getByRole("article")).toHaveAttribute("data-doc-version", version);
+      await expect(page.getByRole("article")).toHaveAttribute("data-doc-version", documentation.version.tag ?? documentation.version.ref ?? documentation.version.label);
       await expect(page.getByRole("heading", { level: 1 })).toHaveText(entry.title);
       await expect(page.getByTestId("docs-description")).toHaveText(plainText(entry.description));
       await expect(page.getByTestId("docs-page-kind")).toHaveText(entry.kind === "tutorial" ? "Integration tutorial" : entry.kind === "reference" ? "Reference" : "Explanation");
@@ -181,7 +182,7 @@ for (const version of versions) {
       await expect(footer).toHaveText(`Covers Paykit ${covered} Last updated: ${date}`, { useInnerText: true });
       await expect(footer.locator("time")).toHaveAttribute("datetime", documentation.lastUpdated);
       expect(documentation.version.commit).toMatch(/^[a-f0-9]{40}$/);
-      if (version === "released") expect(documentation.version.tag, "released docs identify the exact release tag").toBeTruthy();
+      expect(documentation.version.tag, "released docs identify the exact release tag").toBeTruthy();
       expect(new URL(documentation.version.sourceUrl).protocol).toBe("https:");
       expect(documentation.version.sourceUrl).toContain(documentation.version.commit);
       await expect(page.getByRole("note", { name: "Selected source version" })).toHaveCount(0);
@@ -213,7 +214,7 @@ for (const version of versions) {
           await expect(figure.locator("figcaption")).toHaveText(diagram.caption);
           await expect(figure.getByTestId("diagram-text-alternative")).toContainText(plainText(diagram.alt));
           const image = figure.getByRole("img", { name: diagram.alt, exact: true });
-          await expect(image).toHaveAttribute("src", `/docs-assets/${version}/${diagram.id}.svg`);
+          await expect(image).toHaveAttribute("src", `/docs-assets/${diagram.id}.svg`);
           await image.scrollIntoViewIfNeeded();
           await expect.poll(() => image.evaluate((node) => (node as HTMLImageElement).complete && (node as HTMLImageElement).naturalWidth > 0)).toBe(true);
         }
@@ -227,9 +228,10 @@ for (const version of versions) {
       const nextSteps = page.getByRole("navigation", { name: "Next steps", exact: true });
       expect(await nextSteps.getByRole("link").count()).toBeGreaterThan(0);
       for (const href of await nextSteps.locator("a").evaluateAll((links) => links.map((link) => link.getAttribute("href")))) {
-        expect(href).toMatch(new RegExp(`^/docs/${version}/`));
+        expect(href).toMatch(/^\/docs\/[a-z-]+$/);
       }
       await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", `https://paykit.to${route}`);
+      await expect(page.locator('link[rel="alternate"][type="text/markdown"]')).toHaveAttribute("href", `https://paykit.to${route}/index.md`);
       await expect(page.locator('meta[property="og:url"]')).toHaveAttribute("content", `https://paykit.to${route}`);
       await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
       await expect(page).toHaveTitle(new RegExp(entry.title.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
@@ -255,13 +257,19 @@ for (const version of versions) {
 }
 
 for (const slug of slugs) {
-  test(`direct URLs preserve ${slug} in both retained versions without a switcher`, async ({ page }) => {
-    for (const version of ["coming-soon", "released"] as const) {
+  test(`both old namespaces take ${slug} bookmarks to the canonical article`, async ({ page, request }) => {
+    for (const prefix of ["coming-soon", "released"] as const) {
+      const version = "coming-soon";
       const documentation = await readDocumentation(version);
       const entry = documentation.pages.find((item) => item.slug === slug)!;
-      expect((await page.goto(documentPath(version, slug)))?.status()).toBe(200);
-      await expect(page).toHaveURL(new RegExp(`${documentPath(version, slug)}$`));
-      await expect(page.getByRole("article")).toHaveAttribute("data-doc-version", version);
+      for (const suffix of ["", "/markdown", "/index.md"]) {
+        const redirect = await request.get(`/docs/${prefix}/${slug}${suffix}`, { maxRedirects: 0 });
+        expect(redirect.status()).toBe(308);
+        expect(new URL(redirect.headers().location, redirect.url()).pathname).toBe(`/docs/${slug}${suffix}`);
+      }
+      expect((await page.goto(`/docs/${prefix}/${slug}`))?.status()).toBe(200);
+      await expect(page).toHaveURL(new RegExp(`${documentPath(slug)}$`));
+      await expect(page.getByRole("article")).toHaveAttribute("data-doc-version", documentation.version.tag ?? documentation.version.ref ?? documentation.version.label);
       await expect(page.getByRole("heading", { level: 1 })).toHaveText(entry.title);
       await expect(page.getByTestId("docs-version-marker")).toHaveCount(0);
       await expect(page.locator('aside[aria-label="Documentation source"]')).toHaveCount(0);
@@ -279,7 +287,7 @@ for (const slug of slugs) {
         await expect(sources.getByRole("link", { name: source.label, exact: true })).toHaveAttribute("href", source.href);
       }
       const active = sidebar(page).getByRole("link", { name: entry.title, exact: true });
-      await expect(active).toHaveAttribute("href", documentPath(version, slug));
+      await expect(active).toHaveAttribute("href", documentPath(slug));
       await expect(active).toHaveAttribute("aria-current", "page");
       await expect(page.getByRole("navigation", { name: "Documentation version", exact: true })).toHaveCount(0);
     }
@@ -287,17 +295,18 @@ for (const slug of slugs) {
 }
 
 test("all rendered docs links and anchors resolve; unknown routes are genuine 404s", async ({ page, request }) => {
-  // This inventory traverses both snapshots and opens linked fragment pages.
+  // Follow the selected corpus, including fragment destinations.
   test.setTimeout(90_000);
   const internalTargets = new Set<string>();
   for (const version of versions) {
     for (const slug of slugs) {
-      const route = documentPath(version, slug);
+      const route = documentPath(slug);
       await page.goto(route);
       const links = await page.locator("a[href]").evaluateAll((nodes) => nodes.map((node) => (node as HTMLAnchorElement).href));
       for (const href of links) {
         const target = new URL(href);
         if (target.origin !== new URL(page.url()).origin) continue;
+        expect(target.pathname).not.toMatch(/^\/docs(?:-assets|-examples)?\/(?:coming-soon|released)(?:\/|$)/);
         internalTargets.add(target.pathname);
         if (target.hash) {
           const document = target.pathname === route ? page : await page.context().newPage();
@@ -308,17 +317,17 @@ test("all rendered docs links and anchors resolve; unknown routes are genuine 40
       }
     }
   }
-  for (const href of internalTargets) expect((await request.get(href)).status(), href).toBe(200);
-  for (const href of ["/docs/released/not-a-page", "/docs/coming-soon/not-a-page", "/docs/not-a-version/overview", "/docs/released/overview/extra"]) {
-    expect((await request.get(href)).status(), href).toBe(404);
+  for (const href of internalTargets) expect((await request.get(href, { maxRedirects: 0 })).status(), href).toBe(200);
+  for (const href of ["/docs/released/not-a-page", "/docs/coming-soon/not-a-page", "/docs/not-a-page", "/docs/missing/index.md", "/docs/missing/markdown", "/docs/not-a-version/overview", "/docs/released/overview/extra"]) {
+    expect((await request.get(href, { maxRedirects: 0 })).status(), href).toBe(404);
   }
 });
 
-for (const track of ["released", "coming-soon"] as const) {
+for (const track of ["coming-soon"] as const) {
   for (const [device, width] of [["desktop", 1440], ["phone", 375]] as const) {
     test(`${track} ${device} menu overview page goes to the landing page`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
-      await page.goto(`/docs/${track}/overview`);
+      await page.goto(`/docs/overview`);
       if (device === "phone") await page.getByRole("button", { name: "Open Sidebar" }).click();
       const menu = page.locator("#nd-sidebar, #nd-sidebar-mobile").filter({ visible: true });
       await expect(menu).toHaveCount(1);
@@ -328,7 +337,7 @@ for (const track of ["released", "coming-soon"] as const) {
       expect(await overview.evaluate((link, target) => {
         const first = link.closest("#nd-sidebar, #nd-sidebar-mobile")?.querySelector(`a[href="${target}"]`);
         return !!first && !!(link.compareDocumentPosition(first) & Node.DOCUMENT_POSITION_FOLLOWING);
-      }, `/docs/${track}/overview`)).toBe(true);
+      }, `/docs/overview`)).toBe(true);
       await overview.focus();
       await page.keyboard.press("Enter");
       await expect(page).toHaveURL(/\/$/);
@@ -368,14 +377,14 @@ test("docs skip link, page navigation, next steps and code scrolling work with a
   await expect(page.getByRole("article")).toBeFocused();
   await page.getByRole("button", { name: "Open Sidebar" }).press("Enter");
   const navigation = sidebar(page);
-  const wallets = navigation.locator('a[href="/docs/coming-soon/wallets"]');
+  const wallets = navigation.locator('a[href="/docs/wallets"]');
   await wallets.focus();
   await page.keyboard.press("Enter");
-  await expect(page).toHaveURL(/\/docs\/coming-soon\/wallets$/);
+  await expect(page).toHaveURL(/\/docs\/wallets$/);
   const nextSteps = page.getByRole("navigation", { name: "Next steps", exact: true });
-  await nextSteps.locator('a[href="/docs/coming-soon/point-of-sale"]').focus();
+  await nextSteps.locator('a[href="/docs/point-of-sale"]').focus();
   await page.keyboard.press("Enter");
-  await expect(page).toHaveURL(/\/docs\/coming-soon\/point-of-sale$/);
+  await expect(page).toHaveURL(/\/docs\/point-of-sale$/);
   const code = page.locator("pre").first();
   await expect(code).toBeVisible();
   await code.focus();
@@ -405,11 +414,11 @@ for (const version of versions) {
     const docs = await readDocumentation(version);
     const pos = docs.pages.find((entry) => entry.slug === "point-of-sale");
     expect(pos, "the snapshot should contain a Point of Sale guide").toBeDefined();
-    const route = documentPath(version, "point-of-sale");
+    const route = documentPath("point-of-sale");
     await page.setViewportSize({ width: 375, height: 812 });
-    // The shared entry intentionally starts on Coming soon; Released has its own direct Overview.
-    await page.goto(version === "released" ? documentPath(version, "overview") : "/docs");
-    await expect(page.getByRole("article")).toHaveAttribute("data-doc-version", version);
+    // Start at the shared docs entry.
+    await page.goto("/docs");
+    await expect(page.getByRole("article")).toHaveAttribute("data-doc-version", docs.version.tag ?? docs.version.ref ?? docs.version.label);
     const trigger = page.getByRole("button", { name: "Open Sidebar", exact: true });
     await tabTo(page, trigger);
     await page.keyboard.press("Enter");
@@ -435,9 +444,9 @@ for (const version of versions) {
   });
 }
 
-test("Coming soon Point of Sale puts the prerequisites link before the checklist in both formats", async ({ page, request }) => {
-  const route = documentPath("coming-soon", "point-of-sale");
-  const destination = documentPath("coming-soon", "boundaries");
+test("Point of Sale puts the prerequisites link before the checklist in both formats", async ({ page, request }) => {
+  const route = documentPath("point-of-sale");
+  const destination = documentPath("boundaries");
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto(route);
   const section = page.locator("#integrate");
@@ -473,8 +482,8 @@ test("Coming soon Point of Sale puts the prerequisites link before the checklist
   expect(actual, "rendered Markdown link must precede the first checklist step").toEqual({ linkCount: 1, ordered: true });
 });
 
-test("Coming soon Point of Sale visually indents soft wraps without touching shell command bytes", async ({ page, request }) => {
-  const route = documentPath("coming-soon", "point-of-sale");
+test("Point of Sale visually indents soft wraps without touching shell command bytes", async ({ page, request }) => {
+  const route = documentPath("point-of-sale");
   const docs = await readDocumentation("coming-soon");
   const section = docs.pages.find((p) => p.slug === "point-of-sale")!.sections.find((s) => s.id === "run")!;
   const literal = section.code!.find((block) => block.language === "bash")!.code;
@@ -574,7 +583,7 @@ for (const version of versions) {
     await page.setViewportSize({ width: 375, height: 812 });
     const snapshot = await readDocumentation(version);
     for (const slug of ["wallets", "point-of-sale"]) {
-      const route = documentPath(version, slug);
+      const route = documentPath(slug);
       const text = snapshot.pages.find((entry) => entry.slug === slug)!.sections.find(({ id }) => id === "expected")!
         .code!.find((block) => block.language === "text")!.code;
       await page.goto(route);
@@ -834,7 +843,7 @@ test("delivered Markdown preserves the native article's headings, anchors, techn
   const routes = ["/docs"];
   for (const version of versions) {
     const { pages } = await readDocumentation(version);
-    routes.push(...pages.map(({ slug }) => documentPath(version, slug)));
+    routes.push(...pages.map(({ slug }) => documentPath(slug)));
   }
   for (const route of routes) {
     await page.goto(route);

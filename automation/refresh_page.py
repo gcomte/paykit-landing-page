@@ -9,6 +9,8 @@ from pathlib import Path
 
 
 def refresh_page(root, version, slug):
+    if version != 'coming-soon':
+        raise ValueError('Invalid documentation version')
     root = Path(root)
     blueprint_path = root / f'automation/blueprints/{version}.json'
     document_path = root / f'content/docs/{version}.json'
@@ -53,7 +55,7 @@ def refresh_page(root, version, slug):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--version', choices=['released', 'coming-soon'], required=True)
+    parser.add_argument('--version', choices=['coming-soon'], required=True)
     parser.add_argument('--page', choices=['overview'], required=True,
                         help='This first increment supports the overview page only')
     args = parser.parse_args()

@@ -6,7 +6,7 @@ export function documentationMetadata(page: DocumentationPage, route: string): M
   return {
     title,
     description: page.description,
-    alternates: { canonical: route },
+    alternates: { canonical: route, types: { "text/markdown": `${route}/index.md` } },
     robots: { index: false, follow: true },
     openGraph: {
       type: "article",

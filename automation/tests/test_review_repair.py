@@ -113,14 +113,14 @@ class ReviewRepairTests(unittest.TestCase):
         cases = [f'{spec}:7:5 › Other passing fixture case' for spec in specs]
         cases += [f'tests/browser/docs-footer.spec.ts:14:3 › native {device} sidebar footer shows coverage and Pubky credit once'
                   for device in ('desktop', 'phone')]
-        cases += [f'{search}:5:5 › {track} {device} search covers both tracks by default'
-                  for track in ('released', 'coming-soon') for device in ('desktop', 'phone')]
+        cases += [f'{search}:5:5 › {device} search returns the canonical article'
+                  for device in ('desktop', 'phone')]
         cases += [f'{search}:70:5 › search endpoint rejects bad input and has no GET query interface',
                   f'{search}:87:5 › handled search failure is generic and recoverable']
         cases += [f'{docs}:305:7 › {track}: reach the Point of Sale example with only the keyboard at phone width'
-                  for track in ('released', 'coming-soon')]
-        cases += [f'{docs}:334:5 › Coming soon Point of Sale puts the prerequisites link before the checklist in both formats',
-                  f'{docs}:372:5 › Coming soon Point of Sale visually indents soft wraps without touching shell command bytes']
+                  for track in ('coming-soon',)]
+        cases += [f'{docs}:334:5 › Point of Sale puts the prerequisites link before the checklist in both formats',
+                  f'{docs}:372:5 › Point of Sale visually indents soft wraps without touching shell command bytes']
         browser = {'candidate': candidate, 'planned': len(cases), 'passed': len(cases), 'identities': cases}
         files = {}
         for case in cases:
@@ -195,7 +195,7 @@ class ReviewRepairTests(unittest.TestCase):
         return self.cli('--gate', self.gate, '--feedback', self.feedback, '--journal', self.journal, *flags, ok=ok)
 
     def note(self, key, blocking=True):
-        return {'key': key, 'blocking': blocking, 'location': '/docs/coming-soon/boundaries#test',
+        return {'key': key, 'blocking': blocking, 'location': '/docs/boundaries#test',
                 'recommendation': 'Synthetic grounded change for the test.'}
 
     def test_early_repair_leaves_room_for_an_independent_reader_batch(self):
@@ -558,7 +558,7 @@ class ReviewRepairTests(unittest.TestCase):
                 elif fault == 'missing-phone-case':
                     raw['browser']['identities'][-1] = 'tests/browser/docs.spec.ts:372:5 › Other phone case'
                 elif fault == 'missing-search-case':
-                    raw['browser']['identities'] = [s.replace('released phone search covers both tracks by default',
+                    raw['browser']['identities'] = [s.replace('phone search returns the canonical article',
                                                              'Other search case') for s in raw['browser']['identities']]
                 elif fault == 'missing-footer-drawer-case':
                     raw['browser']['identities'] = [s.replace('native phone sidebar footer shows coverage and Pubky credit once',

@@ -16,7 +16,7 @@ SCRIPT = Path(__file__).parents[1] / 'refresh_resources.py'
 
 
 class RefreshResourcesTests(unittest.TestCase):
-    def fixture(self, version='released'):
+    def fixture(self, version='coming-soon'):
         # Reuse the owned glossary fixture, preserving its original seven pages.
         owner = glossary_fixtures.RefreshGlossaryTests()
         self.addCleanup(owner.doCleanups)
@@ -53,7 +53,7 @@ class RefreshResourcesTests(unittest.TestCase):
 
     def test_bootstraps_resources_only_in_each_version_from_frozen_evidence(self):
         module = self.module()
-        for version in ('released', 'coming-soon'):
+        for version in ('coming-soon',):
             with self.subTest(version=version):
                 root, sources, original, blueprint, existing, manifest = self.fixture(version)
                 before, frozen = self.snapshot(root), self.snapshot(sources)
@@ -85,8 +85,8 @@ class RefreshResourcesTests(unittest.TestCase):
             canonical.replace('github.com', 'user:secret@github.com'), canonical + '?token=synthetic',
             canonical.replace('/terms.txt', '/../terms.txt'), canonical.replace('/terms.txt', '/%74erms.txt'),
             canonical.replace('/terms.txt', '//terms.txt'), canonical + '\n', canonical + '#unsafe',
-            '/docs/coming-soon/overview#fixture', '/docs/released/unknown',
-            '/docs/released/overview#missing', '/docs/released/overview?unsafe=true']
+            '/docs/coming-soon/overview#fixture', '/docs/unknown',
+            '/docs/overview#missing', '/docs/overview?unsafe=true']
         for target in ('section', 'sourceLinks'):
             for href in invalid:
                 with self.subTest(target=target, href=href):
@@ -94,10 +94,10 @@ class RefreshResourcesTests(unittest.TestCase):
                     page = blueprint['pages'][-1]
                     links = page['sections'][0]['links'] if target == 'section' else page['sourceLinks']
                     links.append({'label': 'Synthetic invalid link', 'href': href})
-                    (root / 'automation/blueprints/released.json').write_bytes(encode(blueprint))
+                    (root / 'automation/blueprints/coming-soon.json').write_bytes(encode(blueprint))
                     before = self.snapshot(root)
                     with self.assertRaisesRegex(ValueError, '[Rr]esources.*link'):
-                        module.refresh_resources(root, 'released', sources)
+                        module.refresh_resources(root, 'coming-soon', sources)
                     self.assertEqual(self.snapshot(root), before)
 
     def test_requires_indexed_public_source_bytes_for_every_primary_link_and_evidence(self):
@@ -121,10 +121,10 @@ class RefreshResourcesTests(unittest.TestCase):
                     index['files'][0][{'hash': 'sha256', 'bytes': 'bytes', 'url': 'url'}[mutation]] = {
                         'hash': '0' * 64, 'bytes': 0, 'url': 'https://private.invalid/file'}[mutation]
                 (sources / 'index.json').write_bytes(encode(index))
-                (root / 'automation/blueprints/released.json').write_bytes(encode(blueprint))
+                (root / 'automation/blueprints/coming-soon.json').write_bytes(encode(blueprint))
                 before = self.snapshot(root)
                 with self.assertRaisesRegex(ValueError, '[Ss]ource|[Ee]vidence'):
-                    module.refresh_resources(root, 'released', sources)
+                    module.refresh_resources(root, 'coming-soon', sources)
                 self.assertEqual(self.snapshot(root), before)
 
     def test_requires_resources_title_prose_and_primary_link_in_every_section(self):
@@ -146,10 +146,10 @@ class RefreshResourcesTests(unittest.TestCase):
                     section['links'] = section['links'][1:]
                 else:
                     section['links'][0]['label'] = ' '
-                (root / 'automation/blueprints/released.json').write_bytes(encode(blueprint))
+                (root / 'automation/blueprints/coming-soon.json').write_bytes(encode(blueprint))
                 before = self.snapshot(root)
                 with self.assertRaisesRegex(ValueError, '[Rr]esources'):
-                    module.refresh_resources(root, 'released', sources)
+                    module.refresh_resources(root, 'coming-soon', sources)
                 self.assertEqual(self.snapshot(root), before)
 
     def test_update_and_same_day_repeat_preserve_all_other_bytes_and_mtimes(self):
@@ -158,12 +158,12 @@ class RefreshResourcesTests(unittest.TestCase):
         page = copy.deepcopy(blueprint['pages'][-1])
         page['description'] = 'Prior synthetic resource description.'
         document['pages'].append(page)
-        target = root / 'content/docs/released.json'
+        target = root / 'content/docs/coming-soon.json'
         target.write_bytes(encode(document))
-        module.refresh_resources(root, 'released', sources)
+        module.refresh_resources(root, 'coming-soon', sources)
         self.assertEqual(json.loads(target.read_bytes())['pages'], document['pages'][:-1] + [blueprint['pages'][-1]])
         before = self.snapshot(root)
-        self.assertEqual(module.refresh_resources(root, 'released', sources)['changedFiles'], [])
+        self.assertEqual(module.refresh_resources(root, 'coming-soon', sources)['changedFiles'], [])
         self.assertEqual(self.snapshot(root), before)
 
     def test_utc_generation_day_is_persisted_not_build_or_release_time(self):
@@ -179,19 +179,19 @@ class RefreshResourcesTests(unittest.TestCase):
                 case.assertIs(tz, timezone.utc)
                 return datetime.fromisoformat(cls.day + 'T00:01:00+00:00')
         with patch.object(refresh_glossary, 'datetime', Clock):
-            module.refresh_resources(root, 'released', sources)
-            first = json.loads((root / 'content/docs/released.json').read_bytes())
+            module.refresh_resources(root, 'coming-soon', sources)
+            first = json.loads((root / 'content/docs/coming-soon.json').read_bytes())
             self.assertEqual(first['lastUpdated'], Clock.day)
             Clock.day = '2026-02-04'
-            result = module.refresh_resources(root, 'released', sources)
-            self.assertEqual(json.loads((root / 'content/docs/released.json').read_bytes()), {**first, 'lastUpdated': Clock.day})
-            self.assertEqual(set(result['changedFiles']), {'content/docs/released.json', 'public/docs-manifest.json'})
+            result = module.refresh_resources(root, 'coming-soon', sources)
+            self.assertEqual(json.loads((root / 'content/docs/coming-soon.json').read_bytes()), {**first, 'lastUpdated': Clock.day})
+            self.assertEqual(set(result['changedFiles']), {'content/docs/coming-soon.json', 'public/docs-manifest.json'})
 
     def test_rejects_source_mismatches_and_inexact_evidence_without_output_writes(self):
         module = self.module()
         mutations = [('sourceCommit', 'b' * 40), ('index-commit', 'b' * 40), ('index-repository', 'private/other'),
             ('sourceHash', '0' * 64), ('excerpt', 'Wrong synthetic excerpt.'), ('startLine', True),
-            ('startLine', 0), ('endLine', 99), ('version', 'coming-soon'), ('commit', 'b' * 40),
+            ('startLine', 0), ('endLine', 99), ('version', 'released'), ('commit', 'b' * 40),
             ('path', '../terms.txt'), ('path', '/terms.txt'), ('path', 'missing.txt'), ('raw', None),
             ('missing-mapping', None), ('unknown-mapping', None), ('duplicate-id', None), ('shared-conflict', None)]
         for field, value in mutations:
@@ -212,13 +212,13 @@ class RefreshResourcesTests(unittest.TestCase):
                 elif field == 'duplicate-id':
                     blueprint['evidence'].append(copy.deepcopy(blueprint['evidence'][0]))
                 elif field == 'shared-conflict':
-                    (root / 'automation/evidence/released.json').write_bytes(encode(existing + [{**blueprint['evidence'][0], 'claim': 'Conflict'}]))
+                    (root / 'automation/evidence/coming-soon.json').write_bytes(encode(existing + [{**blueprint['evidence'][0], 'claim': 'Conflict'}]))
                 else:
                     blueprint['evidence'][0][field] = value
-                (root / 'automation/blueprints/released.json').write_bytes(encode(blueprint))
+                (root / 'automation/blueprints/coming-soon.json').write_bytes(encode(blueprint))
                 before = self.snapshot(root)
                 with self.assertRaisesRegex(ValueError, '[Ss]ource|[Ee]vidence'):
-                    module.refresh_resources(root, 'released', sources)
+                    module.refresh_resources(root, 'coming-soon', sources)
                 self.assertEqual(self.snapshot(root), before)
 
     def test_unique_reference_sections_and_page_are_required(self):
@@ -245,11 +245,11 @@ class RefreshResourcesTests(unittest.TestCase):
                     page['sections'][0]['id'] = 'docs-title'
                 else:
                     document['pages'].extend([copy.deepcopy(page), copy.deepcopy(page)])
-                    (root / 'content/docs/released.json').write_bytes(encode(document))
-                (root / 'automation/blueprints/released.json').write_bytes(encode(blueprint))
+                    (root / 'content/docs/coming-soon.json').write_bytes(encode(document))
+                (root / 'automation/blueprints/coming-soon.json').write_bytes(encode(blueprint))
                 before = self.snapshot(root)
                 with self.assertRaisesRegex(ValueError, '[Rr]esources'):
-                    module.refresh_resources(root, 'released', sources)
+                    module.refresh_resources(root, 'coming-soon', sources)
                 self.assertEqual(self.snapshot(root), before)
 
     def test_cli_uses_the_shared_renderer_and_requires_version_absolute_sources(self):
@@ -257,12 +257,12 @@ class RefreshResourcesTests(unittest.TestCase):
         for script in (SCRIPT, SCRIPT.with_name('refresh_glossary.py')):
             (root / 'automation' / script.name).write_bytes(script.read_bytes())
         command = [sys.executable, '-B', str(root / 'automation/refresh_resources.py')]
-        result = subprocess.run(command + ['--version', 'released', '--sources', str(sources)], capture_output=True, text=True, cwd=root)
+        result = subprocess.run(command + ['--version', 'coming-soon', '--sources', str(sources)], capture_output=True, text=True, cwd=root)
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(json.loads(result.stdout)['page'], 'released/resources')
-        self.assertEqual(json.loads((root / 'content/docs/released.json').read_bytes())['pages'][-1]['slug'], 'resources')
-        for args in ([], ['--version', 'released'], ['--version', 'unknown', '--sources', str(sources)],
-                     ['--version', 'released', '--sources', '../frozen']):
+        self.assertEqual(json.loads(result.stdout)['page'], 'coming-soon/resources')
+        self.assertEqual(json.loads((root / 'content/docs/coming-soon.json').read_bytes())['pages'][-1]['slug'], 'resources')
+        for args in ([], ['--version', 'coming-soon'], ['--version', 'unknown', '--sources', str(sources)],
+                     ['--version', 'coming-soon', '--sources', '../frozen']):
             before = self.snapshot(root)
             self.assertNotEqual(subprocess.run(command + args, capture_output=True, cwd=root).returncode, 0)
             self.assertEqual(self.snapshot(root), before)
@@ -315,10 +315,10 @@ class RefreshResourcesTests(unittest.TestCase):
         page = blueprint['pages'][-1]
         page['links'] = []  # Not rendered by DocsPage; must not hide sourceLinks.
         page['sourceLinks'][0]['href'] = 'javascript:alert(1)'
-        (root / 'automation/blueprints/released.json').write_bytes(encode(blueprint))
+        (root / 'automation/blueprints/coming-soon.json').write_bytes(encode(blueprint))
         before = self.snapshot(root)
         with self.assertRaisesRegex(ValueError, 'Resources.*link'):
-            module.refresh_resources(root, 'released', sources)
+            module.refresh_resources(root, 'coming-soon', sources)
         self.assertEqual(self.snapshot(root), before)
 
 

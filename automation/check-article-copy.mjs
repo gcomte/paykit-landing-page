@@ -41,11 +41,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     inspect(doc, doc.version, 'candidate');
   } else {
     const read = path => JSON.parse(readFileSync(path, 'utf8'));
-    for (const track of ['released', 'coming-soon']) {
-      const doc = read(`content/docs/${track}.json`);
-      inspect(read(`automation/blueprints/${track}.json`), doc.version, `blueprints/${track}`);
-      inspect(doc, doc.version, `content/${track}`);
-    }
+    const doc = read('content/docs/coming-soon.json');
+    inspect(read('automation/blueprints/coming-soon.json'), doc.version, 'blueprints');
+    inspect(doc, doc.version, 'content');
   }
   if (issues.length) {
     console.error('Keep source coverage in the Covers Paykit footer, not article copy:\n' + issues.join('\n'));
