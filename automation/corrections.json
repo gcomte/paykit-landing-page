@@ -194,7 +194,7 @@
         "app/llms.txt/route.ts",
         "app/index.md/route.ts",
         "app/docs/index.md/route.ts",
-        "app/docs/[version]/[slug]/index.md/route.ts",
+        "app/docs/[slug]/index.md/route.ts",
         "components/Landing.tsx",
         "next.config.ts",
         "tests/docs-llms.test.mjs",
@@ -263,7 +263,7 @@
       "id": "generated-version-aware-glossary",
       "requirement": "Implement the proposed automatically generated glossary in each retained documentation snapshot: useful alphabetically ordered terms, clear definitions grounded in that version's exact public source, term-level evidence mappings and links to matching-version guides. Publish it in the existing docs navigation as a reference page with matching Markdown, llms coverage and actual version/generation-date footer. Fresh public authoring and different-agent factual review apply; never manually maintain generated definitions or mix source versions. Preserve the six core pages and maintain the complete selected-source page set on future release refreshes, now eight pages after the separately approved Resources increment.",
       "implementationStatus": "shipped-live-verified",
-      "enforcedBy": ["components/docs/content.ts", "components/docs/DocsPage.tsx", "automation/refresh_glossary.py", "automation/blueprints/released.json", "automation/blueprints/coming-soon.json", "automation/WEEKLY.md"]
+      "enforcedBy": ["components/docs/content.ts", "components/docs/DocsPage.tsx", "automation/refresh_glossary.py", "automation/blueprints/coming-soon.json", "automation/WEEKLY.md"]
     },
     {
       "id": "weekly-sunday-documentation-automation",
