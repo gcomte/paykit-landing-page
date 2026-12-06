@@ -3,6 +3,7 @@ import Image from "next/image";
 import { InquiryForm, Teaser } from "./Interactions";
 import Features from "./Features";
 import PaymentIllustration from "./PaymentIllustration";
+import DocsTeaser from "./docs/DocsTeaser";
 
 function Arrow({
   diagonal = false,
@@ -218,13 +219,14 @@ export default function Landing({
             className="brand-lockup"
             aria-label="Paykit — the open payment coordination protocol"
           >
-            <span className="wordmark">Paykit</span>
+            <span className="wordmark">Paykit</span>{" "}
             <span className="brand-tagline title-accent">
               the open payment coordination protocol
             </span>
           </a>
           <nav className="desktop-nav" aria-label="Main navigation">
             <a href="#how-it-works">How it works</a>
+            <a href="/docs">Docs</a>
           </nav>
           <a href="#try-paykit" className="button button-orange header-cta">
             Try Paykit <Arrow />
@@ -236,6 +238,7 @@ export default function Landing({
             </summary>
             <nav className="mobile-nav" aria-label="Mobile navigation">
               <a href="#how-it-works">How it works</a>
+              <a href="/docs">Docs</a>
               <a href="#try-paykit">Try Paykit</a>
             </nav>
           </details>
@@ -280,7 +283,7 @@ export default function Landing({
               </span>
               <span className="poster-caption">
                 <span>
-                  <strong>Meet Paykit</strong>
+                  <strong>Meet Paykit</strong>{" "}
                   <span>Watch the introduction</span>
                 </span>
                 <Arrow diagonal />
@@ -298,7 +301,7 @@ export default function Landing({
             <div>
               <p className="eyebrow">ANIMATED ILLUSTRATION</p>
               <h2 id="how-title">
-                Pay a person.
+                Pay a person.{" "}
                 <span className="muted title-accent">
                   Let your wallet handle the payment logistics.
                 </span>
@@ -518,6 +521,8 @@ export default function Landing({
             </span>
           </a>
         </section>
+
+        <DocsTeaser />
 
         <section className="foundation" aria-labelledby="foundation-title">
           <div className="foundation-inner section-pad">
@@ -743,6 +748,7 @@ export default function Landing({
             <a href="https://pubky.app/" target="_blank" rel="noreferrer">
               Community <Arrow diagonal />
             </a>
+            <a href="/llms.txt">llms.txt <Arrow /></a>
             <a href="#contact">
               Get in touch <Arrow />
             </a>

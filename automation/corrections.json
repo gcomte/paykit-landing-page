@@ -1,0 +1,693 @@
+{
+  "schemaVersion": 1,
+  "policy": "Preserve every user requirement, but deliver small agreed increments rather than treating the whole backlog as a prerequisite for each release. The simple-iterative-delivery correction governs scope and sequencing. Keep public-source confidentiality, truthful version/content claims, existing authorization and the last working deployment.",
+  "landingDocs": {
+    "sectionId": "docs-teaser",
+    "beforeSectionAriaLabelledby": "foundation-title",
+    "beforeSectionHeading": "Your data. Your choice.",
+    "mainHref": "/docs",
+    "version": "default",
+    "featuredSlugs": [
+      "flows",
+      "wallets",
+      "point-of-sale"
+    ],
+    "copySource": "generated selected page titles and descriptions",
+    "responsiveWidths": [
+      375,
+      768,
+      1440
+    ]
+  },
+  "privateContext": {
+    "talosConsultationRequired": true,
+    "defaultClassification": "private",
+    "sourceBoundaryMode": "instruction-based-public-evidence-v1",
+    "enforcedIsolationRequired": false,
+    "requiresProtectedRunnerSetup": false,
+    "purpose": "The private coordinator consults Talos on every run and material process investigation to locate leads only, never to supply publication facts.",
+    "publicAuthorInput": "Separate fresh public author and reviewer tasks: public policies, independently anonymously fetched approved immutable public source identities/bytes and necessary public artifacts only. Do not query Talos/private storage or use earlier conversations, memory or pretrained Paykit facts as evidence; no private excerpts, summaries, titles, links, queries or hashes.",
+    "handoff": "Talos leads remain coordinator-only until independent anonymous public verification against approved repositories and frozen commits. Public author/reviewer independently inspect exact public bytes, never private retrieval metadata or coordinator factual assurances.",
+    "publicLogs": "Consultation outcome and independently verified public metadata only; no private snippets, summaries, titles, links, queries, hashes or paraphrases.",
+    "onUnavailableOrUnverifiable": "Block new publication or unsupported assertions, preserve last good documentation and report a non-sensitive diagnostic. Omit facts without public support, never paraphrase or declassify them.",
+    "securityLimit": "The user's instruction-based correction supersedes mandatory enforced-isolation, protected-runner, native receipt, canary/privacy certification, restricted-tool/SDK grant, disabled-memory and credential-relay prerequisites and accepts reduced confidentiality assurance. Fresh tasks are hygiene, not access isolation; tools and runtime remain unchanged. Independent public-evidence review cannot prove absence of private influence or that no private knowledge was used. Historical rejected evidence, stopped components and exhausted run budgets remain preserved."
+  },
+  "requirements": [
+    {
+      "id": "docs-article-copy-no-source-coverage",
+      "instructionSource": "explicit user correction",
+      "requirement": "Keep documentation coverage in the existing “Covers Paykit …” sidebar footer. In either track, do not announce the selected Paykit snapshot, release, branch, tag or commit in article headings, prose, lists, link labels, diagram text or captions. Describe behavior and prerequisites directly. Retain immutable source link destinations, evidence, machine-readable catalogue metadata, technical compatibility requirements and exact runnable dependency pins. Check the author blueprint and the generated articles before publishing.",
+      "implementationStatus": "implemented",
+      "enforcedBy": [
+        "automation/check-article-copy.mjs",
+        "automation/refresh_development.py",
+        "tests/docs-article-copy.test.mjs"
+      ]
+    },
+    {
+      "id": "standalone-docs-markdown",
+      "supersedes": "The docs-responsive-markdown-action instruction to preserve the old Markdown export bytes only; the HTML heading requirement remains in force.",
+      "instructionSource": "Explicit user approval to clean up and retain the standalone docs Markdown export.",
+      "requirement": "Keep the raw /markdown and /index.md routes, but start the Docs export with the article title and summary. Omit HTML-only site navigation, the self-link and redundant UI anchors. Keep section anchors and the optional outline, exact technical content and code, meaningful diagram alternatives, sources and persisted version/date. Separate lists only where Markdown would otherwise merge them. Apply this through the shared export, not generated prose.",
+      "implementationStatus": "implemented",
+      "enforcedBy": ["components/docs/DocumentationExport.tsx", "components/docs/markdown.ts", "tests/docs-markdown.test.mjs", "tests/browser/docs.spec.ts", "automation/WEEKLY.md"]
+    },
+    {
+      "id": "docs-responsive-markdown-action",
+      "instructionSource": "Explicit user correction to the Docs heading layout.",
+      "requirement": "On HTML documentation pages, place a single Markdown link at the right of the page eyebrow, above the title. Show View as Markdown when the content column can fit both labels with the heading gap; otherwise show Markdown. Keep the existing destination, keyboard access and Markdown export bytes. Treat this as shared renderer behaviour for the docs entry and both version tracks, not as generated prose or a reason to bump generation dates.",
+      "implementationStatus": "implemented",
+      "enforcedBy": [
+        "components/docs/DocumentArticle.tsx",
+        "components/docs/MarkdownHeadingRow.tsx",
+        "components/docs/docs.module.css",
+        "tests/browser/docs.spec.ts",
+        "automation/WEEKLY.md"
+      ]
+    },
+    {
+      "id": "docs-sidebar-footer-placement",
+      "instructionSource": "Explicit user presentation follow-up using the Pubky App Specs sidebar as the reference.",
+      "reference": "https://pubky.org/pubky-app-specs/",
+      "requirement": "On HTML docs pages only, use the native sidebar footer (desktop and mobile drawer) for one Covers Paykit version and persisted Last updated date from the page’s generated snapshot, including the default docs entry. Keep the tag/ref/label fallback and the GitHub Releases link; put powered by pubky.org immediately below, with pubky.org linking to https://pubky.org/ without prefetch. Keep article Source references and Back to top; no credit or relocated metadata on the landing page. Supersedes only the previous visible-in-article-footer placement; do not restore duplicate provenance panels or version switchers. Preserve legacy Markdown and llms/index bytes, generation and provenance.",
+      "implementationStatus": "implemented-pending-independent-review",
+      "enforcedBy": [
+        "components/docs/DocsPage.tsx",
+        "tests/docs-footer.test.mjs",
+        "tests/browser/docs-footer.spec.ts",
+        "tests/docs-presentation-policy.test.mjs",
+        "automation/review_repair.py"
+      ]
+    },
+    {
+      "id": "docs-live-action-inputs-and-signals",
+      "userText": "that's good, let's go ahead with that.",
+      "instructionSource": "Explicit approval of the follow-up for the first live wallet lookup and POS link readiness, 2026-11-23.",
+      "requirement": "When the first action after a local demo tells a reader to call a live API, say what the app must supply and what those inputs refer to. When it tells the reader to wait, name the observable result or state that allows the reader to continue. If the detail cannot be stated accurately in a short sentence from the exact public source, point directly to the applicable version-matched input or readiness step. Do not invent application-specific choices, imply that starting or queueing is completion, or add a live walkthrough. Apply this in the existing writing and evaluation roles; regenerate rather than hand-editing output. Do not add a review stage or change scheduling or SDK execution scope.",
+      "implementationStatus": "implemented",
+      "enforcedBy": [
+        "automation/skills/writing.md",
+        "automation/skills/evaluation.md",
+        "tests/docs-demo-language.test.mjs"
+      ]
+    },
+    {
+      "id": "docs-plain-language-demos",
+      "userText": "much better. And remember, we want to fix mainly the docs generation, not the docs itself, so that whenever we regenerate the docs, the results will be better",
+      "instructionSource": "Explicit approval of demo terminology and generation-first correction, 2026-11-23.",
+      "requirement": "Teach the author and evaluator to call downloadable runnable examples demos in reader-facing titles, descriptions, guide prose, captions and links. Keep test fixture for actual test setup and preserve exact code, filenames, source quotations and expected stdout. Separate each local demo from live integration. Explain action-critical terms at first use and give the first supported next action or a version-matched reference, with actor and preconditions. Use pinned public sources, omit unsupported details, and correct generation inputs and regenerate instead of hand-editing published output. Preserve weekly cadence, older-snapshot policy and deferred SDK execution.",
+      "implementationStatus": "implemented",
+      "enforcedBy": [
+        "automation/skills/writing.md",
+        "automation/skills/evaluation.md",
+        "tests/docs-demo-language.test.mjs"
+      ]
+    },
+    {
+      "id": "docs-footer-version-release-link",
+      "userText": "Covers Paykit v0.1.1-rc9  --> the version should always link to the github releases page",
+      "instructionSource": "Explicit user footer correction, 2026-11-23.",
+      "requirement": "Link the actual covered version label in every existing docs version/date footer to https://github.com/pubky/paykit-rs/releases, in HTML and matching Markdown. Link the version text only; preserve the stored date, version selection, article content and technical source links. Use the shared footer, not manually edited generated snapshots, and do not reintroduce the provenance panel or version switcher.",
+      "implementationStatus": "implemented",
+      "enforcedBy": [
+        "components/docs/DocsPage.tsx",
+        "tests/docs-footer.test.mjs",
+        "tests/docs-llms-generation.test.mjs",
+        "tests/browser/docs-footer.spec.ts"
+      ]
+    },
+    {
+      "id": "docs-footer-only-version-presentation",
+      "supersededBy": "docs-sidebar-footer-placement",
+      "supersededPresentationScope": "Only visible-in-article-footer placement on HTML docs pages; preserve the original coverage, date, source and export contract.",
+      "userText": "It's not helpful. The comment \"Covers Paykit v0.1.1-rc9\" in the footer is enough.",
+      "instructionSource": "Explicit follow-up user presentation instruction, 2026-11-22.",
+      "requirement": "Global presentation only: remove the shared Documentation source/provenance header box entirely from HTML and matching Markdown, including its duplicate Source commit/View exact source chrome; do not hide it or relocate its commit/tree link into another visible box or footer. Show actual version labels (tag/ref/label) only in the existing Covers Paykit version/date footers. Keep the persisted generation date unchanged, both retained URL sets, the decided default, page navigation, Next steps, Markdown action, llms.txt link, article sections/code/diagrams and technical Source references. Preserve source mappings, source/commit identity validation, public-source/privacy/review boundaries and internal readiness metadata. Keep the compact llms/index version/source/commit/date catalogue and its technical titles/descriptions; components/docs/llms.ts remains unchanged. No generated content/evidence/locks/manifests/blueprints/assets/date edits or corpus refresh for this deletion. Future actual regeneration still derives all representations from the same generated snapshot/build, with no manual generated edits; newest published release selection, normal no-op/shared-input controls and the older snapshot remain unchanged. This scoped display correction supersedes only earlier expectations for a visible provenance panel, not technical source or metadata obligations.",
+      "implementationStatus": "implemented-pending-independent-review",
+      "enforcedBy": [
+        "components/docs/DocsPage.tsx",
+        "tests/docs-footer.test.mjs",
+        "tests/docs-markdown.test.mjs",
+        "tests/docs-presentation-policy.test.mjs",
+        "tests/docs-llms.test.mjs",
+        "tests/docs-llms-generation.test.mjs",
+        "tests/browser/docs.spec.ts",
+        "automation/COORDINATOR.md",
+        "automation/WEEKLY.md",
+        "automation/skills/writing.md",
+        "automation/skills/evaluation.md"
+      ],
+      "enforcementScope": "One shared UI deletion and scoped presentation-policy/assertion migration only; independent review, build/browser checks and publication remain coordinator-owned. No source, private-context, runtime/auth/security, dependency, SDK or scheduling changes."
+    },
+    {
+      "id": "docs-global-presentation-cleanup",
+      "supersededBy": "docs-footer-only-version-presentation",
+      "supersededPresentationScope": "Only the visible Documentation source/provenance panel expectation: actual version labels now live in existing version/date footers. Preserve all other requirements and source/privacy/review boundaries.",
+      "userText": "User authorizes removing all3 repeated global source/readiness boxes and Released/Selected source switcher.",
+      "instructionSource": "Explicit latest user presentation instruction and approved SCOPE.md, 2026-11-22.",
+      "requirement": "global presentation only. Remove the shared selected-source note, readiness aside and version row; no version switcher or substitute WIP banners/hidden duplicates. Use actual version labels (tag/ref/label), retaining both retained URL sets, the decided default, version/date footers and source references. Keep readiness metadata internal and source-validated; preserve article technical qualifications, limitations, code, diagrams and links without implying production readiness. The compact llms/index guide omits global readiness notices, duplicated attribution links and the generic production-readiness disclaimer, retaining current versions/commits/dates/sources and all generated descriptions/links. All representations derive from the same generated snapshot/build on actual regeneration; no manual generated edits or presentation-only corpus/date bumps. Preserve weekly newest published release discovery and the older snapshot. Imports must run `tests/docs-presentation-policy.test.mjs` plus route/guide, producer and weekly skip regressions; independent review and coordinator-owned build/browser/publication remain separate.",
+      "implementationStatus": "implemented-pending-independent-review",
+      "enforcedBy": [
+        "components/docs/DocsPage.tsx",
+        "components/docs/llms.ts",
+        "tests/docs-markdown.test.mjs",
+        "tests/docs-llms.test.mjs",
+        "tests/docs-presentation-policy.test.mjs",
+        "tests/browser/docs.spec.ts",
+        "automation/COORDINATOR.md",
+        "automation/WEEKLY.md",
+        "automation/skills/writing.md",
+        "automation/skills/evaluation.md"
+      ],
+      "enforcementScope": "Shared presentation and bounded regressions only; no new Paykit facts, generated edits, source-selection change, independent approval, SDK execution or publication."
+    },
+    {
+      "id": "llms-txt-valuable-guide-v2",
+      "supersededBy": "docs-global-presentation-cleanup",
+      "supersededPresentationScope": "Global presentation only: retired shared notice/switcher UI and compact-guide readiness boilerplate. Preserve all public-source/privacy/source-validation rules, internal readiness metadata, technical qualifications and unrelated requirements.",
+      "proposal": {
+        "url": "https://llmstxt.org/",
+        "version": 2,
+        "modified": "2026-08-10",
+        "repository": "AnswerDotAI/llms-txt",
+        "commit": "3700a0a624a4a004c6a246789b37f389940b1b58",
+        "path": "nbs/index.qmd"
+      },
+      "requirement": "The superseding small increment makes llms.txt the LLM-facing entry, keeping exactly one existing visible accessible llms.txt homepage footer action and removing only the full-copy homepage View as Markdown action. The informal proposal v2 requires only H1; adopt its useful short blockquote summary, non-heading interpretation/version/readiness guidance before H2 resource lists and [name](url): concise descriptions. Generate only from actual published documentation metadata/getDocumentation: default documented snapshot first, exact labels/commits/source URLs/readiness notices and all matching-version technical page titles/descriptions; no future-selector leakage, newest-upstream/production-ready inference, copied maintained narrative or new Paykit facts. No new Paykit facts are permitted. Filter for LLM value: no full-homepage projection, navigation/social/marketing/forms/contact/calendar/teaser/copyright content and no llms-full.txt. /index.md is the identical compact guide with text/markdown; llms.txt is text/plain; both utf-8/nosniff. /docs/index.md and /docs/{version}/{slug}/index.md alias current docs /markdown bodies exactly, including version/date/source and invalid-route 404s. Preserve legacy homepage /markdown, all existing docs /markdown and human Docs per-page actions. Add relative same-origin describedby /llms.txt and alternate text/markdown HTTP Link discovery in existing Next headers with later specific rules; preserve all CSP/security values and metadataBase. Escape literal labels/text locally; the 8 KB bounded usefulness test is a project choice, not a proposal requirement. Keep generated docs/assets/examples/manifests/dates/packages byte-identical and do not force docs regeneration for this presentation slice. Preserve homepage wording/design and the three explicit lexical JSX spaces, Sunday 05:00 UTC, existing runtime/auth/security/fork and deferred SDK/sandbox scope. Imports run format/value/alias/discovery/source-identity regressions, including the explicit older-body fixture, legacy fidelity and actual-producer process-watch tests with unrelated skip controls; app/index.md is watched. Independent review and coordinator-owned build/browser/production HTTP/publication readback remain separate gates; local tests are not delivery approval. User requirement: “of course everything including the llms.txt must always be regenerated whenever the docs are regenerated”. Recompute all derived HTML/Markdown representations, including llms.txt, /index.md and per-page Markdown, from the same generated snapshot/build on every actual docs regeneration; no manual copy or independent updater. Propagate persisted version/source/date/title/description metadata through the real content reader, guide and routes. Normal no-change skips remain skips; identical regenerated inputs may yield identical bytes. Each snapshot’s stored generation dates remain truthful, never build/request freshness; retained older snapshots remain unchanged unless they are actually regenerated. Run tests/docs-llms-generation.test.mjs as a bounded real producer-to-reader regression before imports: actual producer bytes in disposable state through actual content.ts (including its cache wrapper), llms/index aliases and legacy technical Markdown/HTML. This conditional rule does not force generation for a presentation-only change. The synthetic fixture is not full public generation, independent approval, scheduled-run acceptance or SDK execution.",
+      "implementationStatus": "implemented-pending-independent-review",
+      "enforcedBy": [
+        "components/docs/llms.ts",
+        "app/llms.txt/route.ts",
+        "app/index.md/route.ts",
+        "app/docs/index.md/route.ts",
+        "app/docs/[version]/[slug]/index.md/route.ts",
+        "components/Landing.tsx",
+        "next.config.ts",
+        "tests/docs-llms.test.mjs",
+        "tests/docs-llms-generation.test.mjs",
+        "tests/docs-markdown.test.mjs",
+        "tests/homepage-markdown.test.mjs",
+        "tests/browser/docs-llms.spec.ts",
+        "tests/browser/docs-homepage-markdown.spec.ts",
+        "automation/weekly_check.py",
+        "automation/tests/test_weekly_check.py",
+        "automation/COORDINATOR.md",
+        "automation/WEEKLY.md",
+        "automation/skills/writing.md",
+        "automation/skills/evaluation.md"
+      ],
+      "enforcementScope": "Supersedes earlier homepage-action/full-copy LLM-index and optional llms-full expectations only. Retain existing compatibility and historical records; this generated metadata guide is not a new export framework, docs regeneration, independent approval, deployment or SDK execution."
+    },
+    {
+      "id": "homepage-reviewed-markdown-export",
+      "supersededBy": "llms-txt-valuable-guide-v2",
+      "requirement": "Historical homepage export increment, superseded for its visible action and llms coverage by llms-txt-valuable-guide-v2: retain GET /markdown as compatibility, but remove the homepage View as Markdown action and keep the single existing llms.txt action. Preserve existing docs source identities and links. Derive it read-only from the actual homepage entry and root layout, shared visible content and generated selected-source DocsTeaser metadata, with no parallel frozen copy and no new Paykit facts. Preserve the same contact email and request-time conference predicate before and at its cutoff, all interactive payment steps and illustrative warning, feature qualifications, FAQ answers, form labels/choices/privacy note, meaningful image alternatives and block-card destinations. Omit only the explicitly tested decorative/control-only boundaries; never execute client hooks in the exporter. Future imports retain the export and run bounded HTML/shared-source versus consumed-Markdown parity and producer-watch regressions. Preserve generated docs, dates, source snapshots, manifests, assets and existing docs routes; no forced regeneration for this presentation increment. Keep Sunday 05:00 UTC, runtime/authentication/security and allowed fork unchanged; SDK/sandbox and broader redesign remain deferred. Independent review and coordinator-owned build/browser/publication/readback are still required; implementation tests are not deployment approval. Keep lexical word boundaries explicit in shared markup; whitespace-only repairs preserving visible wording and design are routine implementation decisions, not user approval gates. Check rendered captions and shared chrome as well as headings; avoid CSS-specific export exceptions.",
+      "implementationStatus": "implemented-pending-independent-review",
+      "enforcedBy": [
+        "app/markdown/route.ts",
+        "components/homepage/markdown.tsx",
+        "components/interactionContent.ts",
+        "components/Landing.tsx",
+        "app/llms.txt/route.ts",
+        "tests/homepage-markdown.test.mjs",
+        "tests/homepage-markdown-observe.py",
+        "tests/browser/docs-homepage-markdown.spec.ts",
+        "automation/weekly_check.py",
+        "automation/tests/test_weekly_check.py",
+        "automation/COORDINATOR.md",
+        "automation/WEEKLY.md",
+        "automation/skills/writing.md",
+        "automation/skills/evaluation.md"
+      ],
+      "enforcementScope": "Bounded actual-homepage presentation and parity/process tests, not a universal Markdown codec, factual re-authoring, independent approval or deployment. Historical preview milestones remain historical."
+    },
+    {
+      "id": "generated-version-aware-resources",
+      "requirement": "Generate a concise Resources reference page in each retained documentation version from approved public sources. Categorize useful references by reader task, with short source-supported descriptions, entry-level exact evidence and verified immutable pubky/paykit-rs links at that version's documented commit. Link the official upstream developer skill, never copy or maintain it. Include Resources in Reference navigation, HTML, Markdown, llms and actual version/generation-date footer. Preserve the seven existing pages when adding Resources and maintain all eight selected-source pages on future weekly refreshes; retain the older version's Resources unchanged during normal selected-release updates. Require a fresh public author and different independent factual reviewer, plus code review and actual software/deployment checks. Correct generation inputs and regenerate; never manually maintain generated prose, source metadata or dates. Do not imply inspected sources, reachable links or fixture repacking establish SDK execution. Keep Sunday 05:00 UTC and all private/public, authorization and no-change boundaries unchanged.",
+      "enforcedBy": [
+        "automation/refresh_resources.py",
+        "components/docs/content.ts",
+        "automation/WEEKLY.md",
+        "automation/skills/writing.md",
+        "automation/skills/evaluation.md",
+        "automation/tests/test_refresh_resources.py",
+        "tests/docs-resources.test.mjs",
+        "tests/resources-policy.test.mjs",
+        "tests/browser/docs-resources.spec.ts"
+      ],
+      "enforcementScope": "Approved Resources increment and future eight-page maintenance; an instruction record is not generated-content approval, deployment or a completed scheduled run."
+    },
+    {
+      "id": "newest-published-release-selection",
+      "requirement": "Each documentation run discovers the newest published GitHub release on pubky/paykit-rs/releases and uses that release's literal tag instead of statically pinning v0.1.1-rc9. Include published prereleases, exclude drafts/unpublished records, and order by publication time rather than semantic version, commit creation time or GitHub's stable-only latest alias. Freeze the selected release/tag/object/peeled commit once per run and pass it to preparation/generation/review; do not switch sources midway if another release appears. Never fall back to a default branch, stale tag or unassociated tag. The dynamic policy belongs in docs-generation.json; actual generated documents retain the concrete covered tag/commit. A changed selected tag triggers refresh even at the same commit. Preserve the separately retained stable snapshot and existing Sunday 05:00 UTC cadence, public evidence/review/QA/publication boundaries and skip-without-date-bump behavior.",
+      "implementationStatus": "shipped-live-verified",
+      "supersedes": "Earlier static RC9 or literal-only selected-source instructions; exact ref preservation still applies AFTER release discovery.",
+      "enforcedBy": ["docs-generation.json", "automation/release_source.py", "automation/check_source.py", "automation/weekly_check.py", "automation/prepare_development.py", "automation/refresh_development.py", "automation/WEEKLY.md"]
+    },
+    {
+      "id": "generated-version-aware-glossary",
+      "requirement": "Implement the proposed automatically generated glossary in each retained documentation snapshot: useful alphabetically ordered terms, clear definitions grounded in that version's exact public source, term-level evidence mappings and links to matching-version guides. Publish it in the existing docs navigation as a reference page with matching Markdown, llms coverage and actual version/generation-date footer. Fresh public authoring and different-agent factual review apply; never manually maintain generated definitions or mix source versions. Preserve the six core pages and maintain the complete selected-source page set on future release refreshes, now eight pages after the separately approved Resources increment.",
+      "implementationStatus": "shipped-live-verified",
+      "enforcedBy": ["components/docs/content.ts", "components/docs/DocsPage.tsx", "automation/refresh_glossary.py", "automation/blueprints/released.json", "automation/blueprints/coming-soon.json", "automation/WEEKLY.md"]
+    },
+    {
+      "id": "weekly-sunday-documentation-automation",
+      "requirement": "After implementing and live-verifying the docs version/date footer, continue the same source-check, public authoring, independent review, generation, tests and authorized publication workflow as a weekly automation on Sunday morning, not daily. Retain the existing 05:00 UTC time slot with an explicit UTC timezone. Register exactly one Paykit weekly job, leave unrelated jobs alone, and report changed, unchanged and failed outcomes. Follow the explicitly configured newest-published-release policy; freeze its selected tag and commit once per run, without switching to a default branch or an unassociated tag. An unchanged check does not run generation or bump the footer date.",
+      "implementationStatus": "implemented-pending-review-and-registration",
+      "enforcedBy": ["automation/weekly_check.py", "automation/prepare_development.py", "automation/WEEKLY.md", "automation/tests/test_weekly_check.py", "automation/tests/test_prepare_development.py"],
+      "enforcementScope": "Read-only live-baseline/source/process decision and public source preparation; native Hermes agent coordinator uses existing author/review/generate/test/Git/Vercel tools. Coordinator instructions and bounded commands preserve the six-hour start; this is not a universal hard kill or access-isolation mechanism. Agent-coordinator no-change runs still use a model, but skip public author/reviewer workers, preparation, generation, dates and commits. No attempted-input checkpoint. Same-day identical process-only generation may conservatively retry. Register only after independent review and publication, then verify actual cadence/timezone/next fire; future execution and report delivery remain distinct.",
+      "supersedes": "Older daily 05:00 UTC scheduling references; cadence is now weekly Sunday 05:00 UTC."
+    },
+    {
+      "id": "docs-version-update-footer",
+      "supersededBy": "docs-sidebar-footer-placement",
+      "supersededPresentationScope": "Only visible-in-article-footer placement on HTML docs pages; preserve the original coverage, date, source and export contract.",
+      "requirement": "Show the covered Paykit release/source version and documentation last-updated date in the footer of every documentation page, including the Docs entry, but not on the landing page. Use the version actually covered by that page, preserving the separate released/development snapshots. Automatically stamp and persist a UTC day-granularity date for that documented version on each actual docs generation run, including explicit/forced generation; do not use the site build/request time or merely the upstream release date. Unchanged-source checks that skip generation leave the date unchanged. Preserve this metadata through future generation and matching Markdown exports. Use pubky/pubky-knowledge-base-v2 as the public UX reference, while keeping both requested fields in the Paykit docs footer.",
+      "implementationStatus": "shipped-live-verified",
+      "reference": "https://github.com/pubky/pubky-knowledge-base-v2/",
+      "enforcedBy": ["components/docs/DocsPage.tsx", "automation/refresh_page.py", "automation/refresh_development.py", "automation/tests/test_footer_generation_date.py", "tests/docs-footer.test.mjs", "tests/browser/docs-footer.spec.ts"],
+      "enforcementScope": "Root lastUpdated records the UTC documentation generation day for that documented version. Both active generators stamp it; HTML and Markdown share the docs footer. Site builds and unchanged checks do not stamp it. Deployment still requires independent review and verification."
+    },
+    {
+      "id": "small-development-source-refresh",
+      "requirement": "When the agreed selected development source changes, generate all existing development pages and their evidence/version-bound derivatives from that pinned public snapshot rather than relabelling stale pages. Preserve the released snapshot. Keep generation simple; do not enable scheduling or claim SDK/example execution. Reuse an existing dependency lock graph only for a library manifest unchanged except package version; otherwise require a new dependency resolution.",
+      "enforcedBy": ["automation/refresh_development.py", "automation/tests/test_refresh_development.py", "automation/README.md"]
+    },
+    {
+      "id": "simple-source-change-check",
+      "requirement": "Before overview authoring, compare the exact chosen public branch/tag commit with its documented source. Skip unchanged source without model/generation/commit work; report lookup errors rather than treating them as no change. Keep a force option for explicit refreshes or generation-process changes. The first increment is read-only source checking, not automatic process fingerprinting, source-version migration, unattended generation or scheduling.",
+      "enforcedBy": ["automation/check_source.py", "automation/tests/test_check_source.py", "automation/COORDINATOR.md"]
+    },
+    {
+      "id": "simple-iterative-delivery",
+      "requirement": "Return to the initial goal: automatically maintained public documentation. Prefer simple existing tools and small useful releases. Keep all requirements as a backlog, agree the next small increment, implement only that scope, run proportionate source/review/build checks, ship it, then discuss the result and next increment with the user. Do not implement all requirements at once or make speculative edge cases, transaction systems, universal semantic codecs, exhaustive adversarial qualification or multi-hour review machinery prerequisites. Stop the current complex engineering lanes; preserve their history without adopting or resuming them from late results. Do not manually fix generated prose; improve the generation inputs/process. Scheduling and additional features wait for their own agreed increment.",
+      "enforcedBy": [
+        "automation/COORDINATOR.md"
+      ],
+      "enforcementScope": "Coordinator operating policy; no claim of new runtime enforcement or completed automated publication."
+    },
+    {
+      "id": "expanded-independent-review-coverage",
+      "requirement": "User-approved mandatory perspectives: source/version factual accuracy; newcomer discovery and successful docs-only use; four separate wallet/POS hands-on guide walkthroughs across the two documented versions; security/privacy; failure/recovery; editorial clarity; usability/accessibility; visual design; and diagram correctness and explanatory value. Visual/design reviewers inspect actual rendered pages and diagrams, including readability, modern comfortable hierarchy, mobile layout and unnecessary noise. Diagram review checks semantic correctness, directed relationships, usefulness, removal/improvement opportunities and missing helpful diagrams, not only successful rendering. Independent actual task identities and exact artifact/source binding are required. Reviewers report evidence-backed findings rather than silently rewriting and approving their own fixes; the author improves generation inputs/process, regenerates and obtains independent retesting. Begin with isolated examples; later end-to-end wallet/POS infrastructure is separate future scope. All mandatory review evidence and output gates must be implemented and exercised before accepted publication; policies and role names alone are not running reviewers or approval.",
+      "enforcedBy": [
+        "automation/COORDINATOR.md",
+        "automation/skills/coordinator.md",
+        "automation/skills/evaluation.md",
+        "automation/tests/test_review_budget_policy.py"
+      ],
+      "enforcementScope": "Approved mandatory scope and policy/preservation regression at this increment; expanded runtime review consumers and actual new reviewer receipts are not yet installed or accepted."
+    },
+    {
+      "id": "generated-glossary-and-resources",
+      "requirement": "Automatically generate a glossary and Paykit resources page from approved, exact-version public sources with claim/link-description mappings and useful cross-links. The glossary explains terms as used in the selected documentation and distinguishes version-dependent meanings. Resources are categorized, relevant to Paykit, truthfully labeled and described from supporting sources; a successful HTTP response alone does not establish relevance or description accuracy. pubky.org/resources is information-design inspiration, not permission to copy its content or import unapproved/private facts. Keep the six core documentation pages and add the reference pages without creating a Develop/contribution/API-reference section. User corrections change the durable generation process, not hand-maintained generated prose.",
+      "enforcedBy": [
+        "automation/COORDINATOR.md",
+        "automation/skills/writing.md",
+        "automation/skills/evaluation.md",
+        "automation/tests/test_review_budget_policy.py"
+      ],
+      "enforcementScope": "Approved mandatory generation scope; implementation, generated reference content and source-bound review are pending and not implied by this policy entry."
+    },
+    {
+      "id": "every-page-markdown-and-reviewed-llm-exports",
+      "supersededBy": "llms-txt-valuable-guide-v2",
+      "requirement": "Every public content page, including the homepage, versioned docs, glossary and resources, has a corresponding Markdown version and visible View as Markdown action. API endpoints and internal error responses are not content pages. The global footer links to llms.txt. After the human-facing content passes required review, a deterministic packaging job derives Markdown and the llms.txt index from that same reviewed content without new model-authored facts or unreviewed summaries. Validate complete page/index coverage, version/source identity, links, code blocks, warnings and meaningful diagram alternatives; exports must not silently drop qualifications or code. llms-full.txt is recommended but optional until separately selected. Match the behavior of the public Pubky knowledge-base reference without requiring a framework rewrite. New artifacts, footer links and parity checks must actually exist before claiming delivery.",
+      "enforcedBy": [
+        "automation/COORDINATOR.md",
+        "automation/skills/writing.md",
+        "automation/skills/evaluation.md",
+        "automation/tests/test_review_budget_policy.py"
+      ],
+      "enforcementScope": "Approved mandatory export scope and policy regression only here; no Markdown endpoints, footer export link or generated LLM exports are installed by recording this requirement."
+    },
+    {
+      "id": "sandboxed-doc-execution-playgrounds",
+      "requirement": "Actual documentation execution reviewers use disposable, verified execution playgrounds with no production credentials or sensitive host mounts, controlled network access and bounded CPU/memory/disk/time, separate state per attempt and task-owned cleanup. A fresh directory, scrubbed environment or an instruction to avoid dangerous actions is not verified execution containment. Start with isolated examples and no real payments. If a suitable facility is unavailable, execution review is blocked rather than silently running on the working server or treating unexecuted checks as passed. This testing requirement is separate from the accepted instruction-based public/private knowledge boundary: keep the existing Hermes runtime/provider/authentication, broad tools, backend/image/mounts/security unchanged, do not resurrect retired privacy-runner qualification or build a privileged substitute as an assumed prerequisite. Verify any needed new access/scope before enabling a testing facility. Extra allocation alone does not resolve missing containment access.",
+      "enforcedBy": [
+        "automation/COORDINATOR.md",
+        "automation/skills/coordinator.md",
+        "automation/skills/evaluation.md",
+        "automation/tests/test_review_budget_policy.py"
+      ],
+      "enforcementScope": "Mandatory execution-review prerequisite; sandbox availability and negative controls must be verified before an execution claim. No sandbox is created or certified by this entry."
+    },
+    {
+      "id": "six-hour-budgets-and-every-run-accounting",
+      "requirement": "User-approved prospective doubling: newly started full generation/review cycles have a 21600-second (six-hour) overall cap. Phase planning targets are generation/build 3600 seconds, independent review 10800 seconds, correction/retest 5400 seconds, and exports/final QA/deployment 1800 seconds. Initial implementation has a separate 14400-second (four-hour) checkpoint, never charged silently to the generation lease. Two concurrent workers and two shared repair rounds remain unchanged. Phase/reviewer allocations are planning targets, not extra approval deadlines, and cannot extend the shared cap. Preserve all historical/current run deadlines, repair ledgers and failed/late verdicts; do not backfill historical timings or invent approvals. Every run, including success, failure, timeout, blocked and no-change, produces a user-visible budget report: observed elapsed versus allocated by phase and reviewer/task, remaining/overrun, outcome, coverage left unfinished, and an evidence-based more-allocation assessment with reason and any justified suggested extra time. Distinguish wall-clock phase/run time from aggregate overlapping worker time, and mark missing observations or assessments unknown rather than measured zero or completed. Include startup, queue/wait, tools, retries and finalization within the observed clock; expose untracked time. Distinguish time shortages from tooling/access/dependency/quality blockers; more time is not a cure for unavailable sandbox access. Recommendations affect future planning only, never silently extend a current run. This every-run notification requirement supersedes the former silent no-change policy without enabling model work, generation, commits or successful-input changes on no-change. Reports do not confer acceptance or activate scheduling.",
+      "enforcedBy": [
+        "automation/config.json",
+        "automation/pipeline.py",
+        "automation/COORDINATOR.md",
+        "automation/README.md",
+        "automation/skills/coordinator.md",
+        "automation/skills/evaluation.md",
+        "automation/tests/test_review_budget_policy.py",
+        "automation/tests/test_run_budget.py"
+      ],
+      "enforcementScope": "Prospective budget/reporting implementation and regression checks; historical records are untouched. New review/output features still require their own implementation and independent verification before accepted publication."
+    },
+    {
+      "id": "configurable-documentation-source",
+      "requirement": "Root docs-generation.json is the single authoritative public source selector: exact repository pubky/paykit-rs and newest-release discovery policy under the latest user correction. Resolve the newest published release including prereleases, then preserve its literal tag/kind/object/commit; never pretend a branch exists or fall back to master/default_branch. Older literal branch/tag mode may remain for explicit fixtures/manual operations, but the public scheduled default is dynamic. Freeze the exact object, peeled commit, kind and literal ref with atomic movement checks. Keep the existing two version slots: released is strictly verified published stable; coming-soon follows the selected ref, is the default /docs and metadata source and supplies homepage main/three featured links. Retain separately labeled stable docs and unchanged page/card count, placement and responsive design. Config changes are generation/acceptance/publication inputs; invalid/missing/unavailable source fails closed.",
+      "enforcedBy": [
+        "docs-generation.json",
+        "automation/pipeline.py",
+        "components/docs/content.ts",
+        "app/docs/page.tsx",
+        "components/docs/DocsTeaser.tsx",
+        "automation/tests/test_generation_selection.py",
+        "tests/docs-runner.test.mjs",
+        "tests/browser/docs.spec.ts",
+        "tests/browser/landing-docs.spec.ts"
+      ]
+    },
+    {
+      "id": "precise-regeneration-triggers",
+      "requirement": "Regenerate only when the selected release tag, selected source commit or generation-process input bytes/tools differ from the deployment-confirmed last-success, or an explicit begin --force requests a fresh full attempt. First/missing legacy trigger keys regenerate safely. Tag-object-only movement with the same commit, unrelated default branch/stable-release/registry observations, timestamps and ignored runtime state do not independently trigger generation. Preserve full immutable source/artifact fingerprints separately from the decision fingerprint. Failed/attempted inputs never become last-success; advance only after existing exact-SHA deployment and stable-alias checks. Process-only/forced runs require authoring and independent review of all pages even without source deltas. Force is attempt-local and bypasses no validation/review/lease/repair/publication gate; daily runs do not use --reuse-candidate. Preserve 21600 seconds, worker2, repair2; scheduling stays OFF during user review. No generated hand-fixes or old approval reuse.",
+      "enforcedBy": [
+        "automation/pipeline.py",
+        "automation/README.md",
+        "automation/COORDINATOR.md",
+        "automation/skills/coordinator.md",
+        "automation/tests/test_generation_selection.py"
+      ]
+    },
+    {
+      "id": "truthful-readiness-metadata",
+      "supersededBy": "docs-global-presentation-cleanup",
+      "supersededPresentationScope": "Global presentation only: retired shared notice/switcher UI and compact-guide readiness boilerplate. Preserve all public-source/privacy/source-validation rules, internal readiness metadata, technical qualifications and unrelated requirements.",
+      "requirement": "Do not infer global readiness from 0.x/stable/prerelease labels or absence of a warning. Preserve explicit upstream wording at its exact version/component scope and snapshot. Provenance questions alone do not approve warning removal. A README heading is not evidence for a renderer-injected readiness judgment: repair the producer/mapping, retain clearly attributed operator caution and omit fabricated upstream evidence. Independent review includes deterministic metadata, labels, warnings, source links and all rendered assertions, not only authored blueprints.",
+      "enforcedBy": [
+        "automation/pipeline.py",
+        "automation/skills/sources.md",
+        "automation/skills/writing.md",
+        "automation/skills/evaluation.md",
+        "automation/tests/test_generation_selection.py"
+      ]
+    },
+    {
+      "id": "development-preview-hosting",
+      "requirement": "User authorizes early/incremental development previews and another accessible Vercel development project if necessary, superseding older project/location prohibitions. No new integration is implemented by this proposal. Verify an actual safe public preview URL and exact SHA; previews never advance successful-input checkpoints, waive acceptance or enable scheduling. Keep the official paykit.to domain untouched; do not broaden GitHub permissions or change runtime/authentication/security.",
+      "enforcedBy": [
+        "automation/COORDINATOR.md",
+        "automation/README.md",
+        "automation/skills/coordinator.md",
+        "automation/tests/test_generation_selection.py"
+      ]
+    },
+    {
+      "id": "server-local-unprivileged-documentation-jobs",
+      "requirement": "Run orchestration, author/reviewer tasks, tests and eventual scheduling on the existing user-controlled always-on server, not GitHub-hosted Actions; GitHub is source control and Vercel is hosting. Preserve existing provider/authentication, broad tools, profile and Docker backend/image/mount/security. Supersedes the earlier protected-runner/separate-administrator setup requirement: use the existing Hermes runtime and ordinary bounded delegation/CLI without new service setup, sudo or root model/build/review jobs. Preserve independent evidence review, task-owned cleanup, publication gates and original shared repair/deadline accounting; historical rejected work remains stopped.",
+      "enforcedBy": [
+        "automation/local-execution-policy.json",
+        "automation/LOCAL-EXECUTION.md",
+        "automation/tests/test_local_execution_policy.py",
+        "automation/COORDINATOR.md"
+      ],
+      "enforcementScope": "Policy regression and ordinary existing-runtime scope only; not runtime isolation certification, content approval, publication or scheduling approval. Protected-runner qualification is no longer a prerequisite."
+    },
+    {
+      "id": "instruction-boundary-public-evidence-review",
+      "requirement": "Supersedes hard-isolation/root-runner prerequisites with instruction-based-public-evidence-v1, accepting reduced confidentiality assurance and leaving existing runtime/tools unchanged. The private coordinator still consults Talos every run/material investigation; public author/reviewer must not query Talos/private storage or use prior conversations, memory, pretrained Paykit facts or private excerpts/summaries/titles/links/queries/hashes as evidence. Use separate fresh public tasks and only independently anonymously fetched approved immutable public primary sources. Reuse per-claim/example API/expected behavior/diagram node and directed-edge mapping with canonical repo/commit/path/lines/excerpt/full-file SHA/evidence ID/classification and occurrence location; a section citation is not blanket support. A different agent gets the complete candidate/mapping/exact artifact hash and independently enumerates material claims from prose/examples/diagrams to find unmapped claims, then checks actual public source context, entailment, qualifications, facts versus specification intent, version/readiness/application responsibility and package availability. Report missing/unsupported/overstated/contradicted claims with locations/evidence IDs/public-source explanations; omit unsupported assertions, never paraphrase/declassify private knowledge. No author self-approval. Active review uses real different authorRunId/reviewerRunId, four distinct walker reporterRunIds separate from both, and publicEvidenceAudit with exactly checkedTargets/checkedEvidenceIds/unmappedClaims/unsupportedClaims/nonempty notes; read-only review-targets returns exact current duplicate-free inventories, never PASS. Coordinator writes reports directly from actual delegate output, not retired nativebridge review_submission. Inventory attestation is not technical proof of each claim. Public review can establish support but provides no proof of private-knowledge absence. Preserve all prior design, walkthrough, validation, publication, exact-SHA stable-alias checkpoint and scheduling requirements and original budgets; no privacy certification/native receipt/protected setup is prerequisite.",
+      "enforcedBy": [
+        "automation/local-execution-policy.json",
+        "automation/SOURCE-BOUNDARY.md",
+        "automation/COORDINATOR.md",
+        "automation/LOCAL-EXECUTION.md",
+        "automation/skills/sources.md",
+        "automation/skills/writing.md",
+        "automation/skills/diagrams.md",
+        "automation/skills/evaluation.md",
+        "automation/tests/test_local_execution_policy.py"
+      ],
+      "enforcementScope": "Explicit role instructions, public source mapping, independent semantic review and policy regression; no enforced tool/storage isolation or absence-of-private-influence claim."
+    },
+    {
+      "id": "mandatory-talos-public-source-boundary",
+      "requirement": "Consult Talos for every Paykit run and material development/process investigation, while treating all retrieved context as private until independently verified from approved public snapshots. Private facts, including paraphrases, never become public documentation evidence.",
+      "enforcedBy": [
+        "automation/SOURCE-BOUNDARY.md",
+        "automation/COORDINATOR.md",
+        "automation/skills/sources.md"
+      ]
+    },
+    {
+      "id": "landing-docs-section",
+      "requirement": "The URL root has a dedicated, visually consistent, responsive Docs section immediately before Your data. Your choice., with the main Docs entry plus exactly three noteworthy documentation pages.",
+      "enforcedBy": [
+        "components/docs/DocsTeaser.tsx",
+        "tests/browser/landing-docs.spec.ts"
+      ]
+    },
+    {
+      "id": "generated-teaser-copy",
+      "requirement": "Featured card titles, descriptions and default selected-source links come from generated documentation, with the single selector in root docs-generation.json; no parallel hand-maintained copy or Released-only default. Preserve placement, design, responsive checks and exactly three featured pages plus the main Docs link.",
+      "enforcedBy": [
+        "components/docs/DocsTeaser.tsx",
+        "automation/pipeline.py"
+      ]
+    },
+    {
+      "id": "persistent-user-corrections",
+      "requirement": "Read this register on every import/regeneration. Preserve prior corrections, add new ones with executable checks, and include the register and affected site components in change detection. Do not rely only on conversation memory.",
+      "enforcedBy": [
+        "AGENTS.md",
+        "automation/COORDINATOR.md",
+        "automation/pipeline.py"
+      ]
+    },
+    {
+      "id": "existing-stable-development-alias",
+      "requirement": "The existing development project's stable alias must serve the intended working branch, not merely its preview URL. The actual personal alias and account settings stay in ignored deployment configuration, never portable upstream files.",
+      "enforcedBy": [
+        ".automation/deployment.json",
+        "automation/COORDINATOR.md"
+      ]
+    },
+    {
+      "id": "temporary-preview-is-not-acceptance",
+      "requirement": "The one-time user-requested early preview is not a successful automated trial, must not advance successful inputs, and does not enable scheduling or relax subsequent validation.",
+      "enforcedBy": [
+        "automation/pipeline.py",
+        "automation/COORDINATOR.md"
+      ]
+    },
+    {
+      "id": "lossless-stdout-optional-single-lf",
+      "requirement": "User-authorized prospective correction: preserve raw stdout including its terminator in returned/saved reports and per-command raw files. Distinguish raw-byte equality from protocol match; accept only string stdout equal to exact expected text or that exact text plus one U+000A LF. Keep legacy no-LF reports; reject every other whitespace/content/type difference without strip/rstrip/splitlines normalization. If optional walkthrough status is supplied it must be exactly pass; absence remains legacy-compatible. Preserve existing exact integer-zero instruction-mode exit codes, independent identities, artifact/run, guide/archive and public-evidence audit gates. All old failed/late/incomplete reports retain their original outcomes; changed acceptance-source bytes require fresh reports under new actual run/artifact/role IDs, not relabeled old receipts.",
+      "enforcedBy": [
+        "automation/pipeline.py",
+        "automation/COORDINATOR.md",
+        "automation/skills/evaluation.md",
+        "automation/README.md",
+        "automation/tests/test_stdout_contract.py"
+      ],
+      "enforcementScope": "Prospective protocol and policy regressions only; not independent review, a generation lease, publication or scheduling approval."
+    },
+    {
+      "id": "measured-review-shared-deadline",
+      "requirement": "User-authorized prospective guidance: estimate future phases from measured end-to-end startup, reads, final hash checks and report-finalization costs plus uncertainty and cleanup/full-validation reserve. Phase targets are planning only; propagate the actual shared absolute run deadline instead of ad hoc 120/300-second phase approval cutoffs rejecting completed reviews within the genuine lease. Keep whole-run 21600 seconds, two concurrent workers, two shared repairs and bounded owned cleanup unchanged. Never extend/reopen old/current hard deadlines, relabel old failed/late outcomes, borrow reviews, reset repairs or waive publication/stable-alias/exact-source/other gates. Insufficient real remaining time fails honestly; this correction grants no new lease.",
+      "enforcedBy": [
+        "automation/COORDINATOR.md",
+        "automation/skills/evaluation.md",
+        "automation/README.md",
+        "automation/tests/test_stdout_contract.py"
+      ],
+      "enforcementScope": "Future planning and executable policy regression only; existing deadlines, repair ledgers and failed/withheld verdicts remain unchanged."
+    },
+    {
+      "id": "iterative-small-public-preview-first",
+      "requirement": "The user prefers early, small incremental public website previews and useful parallel work within the existing two-worker limit, rather than waiting for complete automation replacement. Preserve the exact last deployed public content and source mapping; independent review and parent-owned build/browser/publication remain required for this preview. A preview is not strict-profile approval, normal generation, accepted automated publication or documentation execution evidence. All SDK, guide walkthrough and playground checks are not_run_deferred and nonblocking until explicitly resumed. Previews never advance successful inputs, alter old failed strategies/counters, import rejected candidates or weaken normal publication authority; scheduling stays OFF. Deliver only working visible links and disclose the exact shipped and pending route scope.",
+      "enforcedBy": [
+        "automation/ITERATIVE-PREVIEW.md",
+        "tests/iterative-preview-policy.test.mjs",
+        "tests/docs-markdown.test.mjs"
+      ],
+      "enforcementScope": "Operator preference and focused read-only presentation tests for the separately labeled development preview only. No approval/generation/helper/policy mechanism is changed or certified."
+    },
+    {
+      "id": "docs-newcomer-reading-review",
+      "requirement": "Add a distinct fresh public-only newcomer reader after candidate generation and factual review and before publication. Start with actual rendered entry and record discovery journeys before full inventory, then read all selected pages/Markdown. Assess purpose, wallet versus POS choice, prerequisites, terminology, limits and next steps, without author hints, source-code context, private memory/Talos or SDK/guide-command execution. Bind an immutable actual independent report to current captured body bytes and raw index SHA, actual unique author/factual/newcomer dispatch IDs and exact entry/page scope. Missing, stale, incomplete, malformed, failed or blocking review refuses publication; blocker severity must block, while explained nonblocking preferences are logged. Feed actionable findings into source-grounded generation instructions/blueprint, regenerate and freshly re-review final views with factual and newcomer roles; never patch generated output or flip reports. Include the stage in future weekly refreshes; no-change skips every author/reviewer. Preserve all other source/privacy/publication gates, Sunday 05:00 UTC, two concurrent workers, two shared repairs and the original deadline.",
+      "enforcedBy": [
+        "automation/newcomer_review.py",
+        "automation/skills/newcomer-review.md",
+        "automation/COORDINATOR.md",
+        "automation/WEEKLY.md",
+        "automation/skills/writing.md",
+        "automation/skills/evaluation.md",
+        "automation/weekly_check.py",
+        "automation/tests/test_newcomer_review.py",
+        "automation/tests/test_weekly_check.py"
+      ],
+      "enforcementScope": "Real stdlib capture and read-only binding/report gate plus synthetic CLI/committed-history regressions; semantic approval requires the actual independent newcomer reading. No generated content change, human-study/SDK certification, deployment or native scheduler integration is claimed."
+    },
+    {
+      "id": "weekly-stable-release-and-demo-locks",
+      "requirement": "Check Released independently for the highest published stable SemVer and keep Coming soon on newest published release by publication time. Freeze exact tag/object/commit for each track. Generate, independently review and publish only affected snapshots; preserve the other track. Resolve fresh Cargo locks automatically when a demo manifest or its pinned source changes, using only metadata resolution without inherited credentials. Verify the selected dependency and ship the exact lock bytes with each matching archive. Do not build or run Rust demos, expand the Sunday schedule, or publish on failed verification.",
+      "enforcedBy": [
+        "automation/WEEKLY.md",
+        "automation/weekly_check.py",
+        "automation/prepare_development.py",
+        "automation/refresh_development.py",
+        "automation/demo_locks.py",
+        "automation/tests/test_weekly_check.py",
+        "automation/tests/test_refresh_development.py",
+        "automation/tests/test_demo_locks.py"
+      ],
+      "enforcementScope": "Weekly source selection and dependency-lock generation; no expanded reviewer lanes, SDK execution or sandbox changes."
+    },
+    {
+      "id": "docs-editorial-clarity-review",
+      "requirement": "After factual and newcomer review, require a distinct public-only editorial reader on the current rendered HTML and Markdown of each regenerated track. Check wording, terminology, step order, actors, prerequisites and observable next actions. Bind the actual report to the exact bundle and separate role IDs; refuse publication for missing, stale, incomplete, failed or blocking reports. Fix material findings in the generation process or source-grounded inputs, regenerate and re-review changed bytes. Record minor suggestions without forcing rewrites. Skip this stage on normal no-change; keep one Sunday coordinator, existing privacy gates, original deadline and shared repair limit. Deliver approved roadmap increments one by one and report only remaining items and a recommended next increment after each verified deployment.",
+      "enforcedBy": [
+        "automation/WEEKLY.md",
+        "automation/COORDINATOR.md",
+        "automation/skills/editorial-review.md",
+        "automation/skills/writing.md",
+        "automation/skills/evaluation.md",
+        "automation/newcomer_review.py",
+        "automation/tests/test_newcomer_review.py",
+        "automation/tests/test_weekly_check.py"
+      ],
+      "enforcementScope": "Editorial role and binding gate within the existing weekly workflow. No extra schedule, changes to generated content in the process-only deployment, or SDK execution."
+    },
+    {
+      "id": "paykit-security-privacy-review",
+      "requirement": "On refreshed tracks only, require a separate public-only security/privacy reading review after factual, newcomer and editorial acceptance. Inspect actual rendered HTML and Markdown for secret and identifier handling, sensitive diagnostics, public/private and demo/production boundaries, and unsupported security or privacy assurances. Bind the report to the same final bundle and actual independent role IDs. Material hazards block publication; record minor suggestions without forcing rewrites. Verify repaired generation inputs against exact immutable public evidence and regenerate and re-review changed output. No exploit testing, guide/demo execution, payments, sandbox or extra schedule.",
+      "enforcedBy": [
+        "automation/WEEKLY.md",
+        "automation/COORDINATOR.md",
+        "automation/skills/security-privacy-review.md",
+        "automation/newcomer_review.py",
+        "automation/tests/test_newcomer_review.py",
+        "automation/tests/test_weekly_check.py"
+      ],
+      "enforcementScope": "Defensive documentation reading and artifact/role binding only, not a product security audit or runtime assurance."
+    },
+    {
+      "id": "paykit-failure-recovery-review",
+      "requirement": "For refreshed tracks only, require a distinct public-only failure/recovery reader after security/privacy acceptance. Review exact rendered pages for pending, definite-failure and unknown-outcome distinctions; safe rechecks and retries; documented recovery boundaries; and safe escalation. Require same-version immutable public evidence for behavior claims. Bind the passing report and three prior reader reports to the same capture and six real role IDs. Material unsafe or unsupported guidance blocks; verify repaired generation inputs, regenerate and re-review changed bytes. Keep cadence, deadline, worker cap and shared repairs unchanged. No guide execution, induced failures, live payments, sandbox or other new specialist.",
+      "enforcedBy": [
+        "automation/WEEKLY.md",
+        "automation/COORDINATOR.md",
+        "automation/skills/failure-recovery-review.md",
+        "automation/newcomer_review.py",
+        "automation/tests/test_newcomer_review.py",
+        "automation/tests/test_weekly_check.py"
+      ],
+      "enforcementScope": "Reader-facing failure/recovery documentation only; no product execution or payment/recovery assurance."
+    },
+    {
+      "id": "paykit-usability-accessibility-review",
+      "requirement": "On refreshed tracks only, require a distinct public-only usability/accessibility reader after failure/recovery. Check version-specific guide discovery, navigation, usable structure and alternatives from the exact rendered HTML and Markdown. Bind the passing report and four prior reader reports to one final capture and seven actual role IDs. Separately verify current-build phone-width keyboard-only journeys to the matching Point of Sale guide and first code example for both snapshots. Material barriers or missing evidence block publication; log minor suggestions and preserve existing cadence and repair limits. No guide execution, aesthetic redesign, human study or conformance claim.",
+      "enforcedBy": [
+        "automation/WEEKLY.md",
+        "automation/COORDINATOR.md",
+        "automation/skills/usability-accessibility-review.md",
+        "automation/newcomer_review.py",
+        "automation/tests/test_newcomer_review.py",
+        "automation/tests/test_weekly_check.py",
+        "tests/browser/docs.spec.ts"
+      ],
+      "enforcementScope": "Documentation reading and named current-build browser checks only, not a full assistive-technology audit."
+    },
+    {
+      "id": "paykit-visual-design-review",
+      "requirement": "On refreshed tracks only, capture actual same-build all-route visual artifacts at both named viewports, then use a distinct public-only visual design reader after usability/accessibility. Check visual hierarchy, legibility, layout and consistency. Bind HTML/Markdown, actual screenshot bytes, all prior reader reports and eight real role identities to the exact final candidate. Material barriers or missing evidence block; minor preferences are nonblocking. Keep existing cadence, limits and publication scope. No redesign, guide execution, accessibility certification or diagram accuracy review in this increment.",
+      "enforcedBy": [
+        "automation/WEEKLY.md",
+        "automation/COORDINATOR.md",
+        "automation/skills/visual-design-review.md",
+        "automation/capture-visual-review.mjs",
+        "tests/docs-visual-capture.test.mjs",
+        "automation/newcomer_review.py",
+        "automation/weekly_check.py",
+        "automation/tests/test_newcomer_review.py",
+        "automation/tests/test_weekly_check.py"
+      ],
+      "enforcementScope": "Independent design reading of actual two-viewport rendered evidence, not a redesign or complete accessibility or diagram audit."
+    },
+    {
+      "id": "paykit-diagram-accuracy-usefulness-review",
+      "requirement": "On refreshed tracks only, bind each actual rendered diagram occurrence, caption/alternative, exact served existing SVG and Mermaid, and immutable document source to the final reader/visual capture. After visual design require a separate public-only diagram reader to check every pictured node and directed edge against exact-version public source lines, compare caption and text alternatives, and assess teaching usefulness. Missing evidence or material errors block. Keep prior gates, cadence and repair limits unchanged; no automatic diagram regeneration, redesign or guide execution in this stage.",
+      "enforcedBy": [
+        "automation/WEEKLY.md",
+        "automation/COORDINATOR.md",
+        "automation/skills/diagram-accuracy-usefulness-review.md",
+        "automation/capture-visual-review.mjs",
+        "automation/diagram-observations.mjs",
+        "tests/docs-diagram-observations.test.mjs",
+        "automation/newcomer_review.py",
+        "automation/tests/test_newcomer_review.py",
+        "automation/tests/test_weekly_check.py"
+      ],
+      "enforcementScope": "Independent public-source diagram reading and rendered-artifact binding only."
+    },
+    {
+      "id": "paykit-shared-review-feedback-loop",
+      "requirement": "For every weekly review, batch exact grounded material feedback, keep minor preferences out of the repair, and continue on verified repaired bytes. Reserve at least one of the two shared rounds for readers. After safe factual/QA admission, collect the seven independent reader reports even if one reports a material issue, without treating it as approval. Reject unchanged, repeated or non-improving material repair attempts. Fail closed on missing evidence, deadline or limits; retain all existing final exact-byte approvals and unchanged no-change, cadence, release and publishing scope. Treat the previously observed shared-state deployment scope and caller Payment Request ID wording as material author/evaluator checks only when supported at the frozen source revision.",
+      "enforcedBy": [
+        "automation/WEEKLY.md",
+        "automation/COORDINATOR.md",
+        "automation/skills/writing.md",
+        "automation/skills/evaluation.md",
+        "automation/review_repair.py",
+        "automation/tests/test_review_repair.py",
+        "automation/tests/test_weekly_check.py"
+      ],
+      "enforcementScope": "Bounded coordinator feedback and candidate repair admission only; no new scheduler, approval bypass, generated-prose edit or SDK execution."
+    },
+    {
+      "id": "paykit-refresh-preview-and-recurring-facts",
+      "requirement": "On a real refresh, retain private, candidate-bound HTML and Markdown before acting on review decisions, including when publication is blocked. Report generated but unpublished separately from failed generation. Prevent recurring factual errors by checking the selected source for all relevant occurrences of supervisor-owned rechecks, per-endpoint removal failures and optional authorized backup restore before publication versus fresh setup. Preserve no-change behavior and all existing review and publication gates.",
+      "enforcedBy": [
+        "automation/WEEKLY.md",
+        "automation/COORDINATOR.md",
+        "automation/skills/writing.md",
+        "automation/skills/evaluation.md",
+        "automation/newcomer_review.py",
+        "automation/tests/test_newcomer_review.py"
+      ],
+      "enforcementScope": "Private rendered previews and explicit factual checks inside existing authoring/review. No new external preview, SDK execution, approval substitute or schedule change."
+    },
+    {
+      "id": "paykit-pos-mobile-early-qa",
+      "requirement": "On Coming soon Point of Sale, put the existing version-matched trust and production prerequisites link before the integration checklist in HTML and Markdown. At phone width visibly indent soft-wrapped demo command lines without changing shell text. Verify both in early browser QA on every selected Coming soon build; keep the independent visual gate and all existing review, repair, and schedule limits.",
+      "enforcedBy": [
+        "automation/WEEKLY.md",
+        "automation/skills/writing.md",
+        "components/docs/DocsPage.tsx",
+        "components/docs/docs.module.css",
+        "tests/browser/docs.spec.ts"
+      ],
+      "enforcementScope": "Scoped presentation and QA; no new Paykit facts, source selection, review stage or deployment scope."
+    },
+    {
+      "id": "paykit-improving-early-repair-and-durable-fixes",
+      "supersedes": "paykit-shared-review-feedback-loop",
+      "supersedesScope": "Only the weekly two-round ceiling in the improving early case. Retain all other feedback admission, approval, time, and publication rules.",
+      "requirement": "When fresh review of changed bytes shows progress but grounded material issues remain, continue repairing while the original deadline and bounded allowance permit it. Keep two shared rounds normally; a second improving early repair leaves one reader repair available, three total only in that case. For every material generated-doc defect, correct the current generation inputs and address recurrence in a reusable skill, exact-version checklist, source mapping logic, example recipe, renderer or regression. Have independent process review confirm the reusable input will be consumed by a fresh run. Preserve the previous good publication if any material acceptance condition remains unmet.",
+      "enforcedBy": [
+        "automation/WEEKLY.md",
+        "automation/review_repair.py",
+        "automation/skills/writing.md",
+        "automation/skills/evaluation.md",
+        "automation/tests/test_review_repair.py",
+        "automation/tests/test_weekly_check.py"
+      ],
+      "enforcementScope": "Prospective weekly repair admission and durable generation inputs only; no schedule, review bypass, SDK execution, upstream change or direct generated-prose edit."
+    },
+    {
+      "id": "weekly-eight-hours-fifteen-repairs",
+      "supersedes": "Earlier weekly time, round, reservation and no-progress limits in six-hour-budgets-and-every-run-accounting, paykit-shared-review-feedback-loop, paykit-improving-early-repair-and-durable-fixes and their references. Historical receipts, closed runs and separate deferred execution budgets are unchanged.",
+      "requirement": "A new weekly cycle has one eight-hour (28800-second) deadline from the original start, at most two concurrent workers and up to 15 shared material repair rounds. At most 13 may be early-stage repairs, preserving at least two for reader findings; readers may use all unused rounds. A new material early blocker after reader feedback requires fresh evaluation and uses an early slot. Batch related findings. Stop on unchanged failed bytes, two unsuccessful repairs of the same stable material issue, unavailable evidence, insufficient remaining time for all required checks or exhaustion. Confirmed interruptions on identical inputs do not spend a material repair. Preserve every independent review and publication requirement; do not advance a failed run's successful-input checkpoint.",
+      "enforcedBy": ["automation/WEEKLY.md", "automation/weekly_check.py", "automation/review_repair.py", "automation/review_checkpoint.py", "automation/config.json", "automation/tests/test_weekly_check.py", "automation/tests/test_review_repair.py", "automation/tests/test_review_checkpoint.py"]
+    },
+    {
+      "id": "weekly-resumable-reviews",
+      "requirement": "Keep one weekly coordinator and publish only after its full final review. Persist frozen sources, the generated draft, rendered views and each independent review with its input identity. If a reviewer is interrupted by infrastructure, retry only its unfinished review against the identical inputs. A material rejection requires repair, regeneration and fresh review of changed inputs, not an infrastructure retry. Keep the original deadline, repair allowance and publication authority. Select the protected Rust pair as the real resolver user before source preparation on refresh; report an unsafe toolchain ancestor rather than bypassing it.",
+      "enforcedBy": ["automation/WEEKLY.md", "automation/REVIEW-CHECKPOINTS.md", "automation/review_checkpoint.py", "automation/tests/test_review_checkpoint.py", "automation/tests/test_checkpoint_handoff.py", "automation/review_repair.py", "automation/tests/test_review_repair.py", "automation/demo_locks.py", "automation/tests/test_demo_locks.py", "automation/weekly_check.py", "automation/tests/test_weekly_check.py"],
+      "enforcementScope": "Private weekly stage recovery and refresh preflight; no additional cron schedules, automatic release approval, or changes to generated content."
+    }
+  ]
+}
