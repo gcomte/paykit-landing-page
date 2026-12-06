@@ -14,8 +14,8 @@ test('incremental preview preference is recorded without granting normal accepta
   assert.match(entry.requirement, /scheduling stays OFF/);
   for (const file of entry.enforcedBy) assert.ok(existsSync(file), file);
   const note = readFileSync('automation/ITERATIVE-PREVIEW.md', 'utf8');
-  assert.match(note, /13 of 14/);
-  assert.match(note, /homepage Markdown.*pending/i);
+  assert.match(note, /historical preview inventory.*superseded/i);
+  assert.match(note, /canonical documentation and Markdown routes.*WEEKLY\.md/i);
   assert.match(note, /tested_not_approved/);
   assert.match(note, /parent.*build.*browser.*publication/i);
   assert.match(note, /not_run_deferred/);

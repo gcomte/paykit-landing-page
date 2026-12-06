@@ -4,7 +4,7 @@ Status: `tested_not_approved`. The parent owns independent review, full build, b
 
 ## Exact first slice
 
-Markdown/actions cover 13 of 14 currently existing public content routes: `/docs` and the six published articles in each of `released` and `coming-soon`. GET `/docs/markdown` and `/docs/<version>/<slug>/markdown` invoke their actual existing page entry and documentation layout. `/llms.txt` indexes only those working Markdown views using published titles and source commits. Both existing page footers link to `/llms.txt`. The homepage Markdown view/action is pending; no nonworking homepage export link is exposed. Glossary/resources pages do not currently exist and are not invented by this increment.
+Historical preview inventory (superseded): current canonical documentation and Markdown routes and scope are specified in [WEEKLY.md](WEEKLY.md). Do not use the former preview route or article count as a generation target.
 
 Content and assets are reused byte-for-byte from deployed site commit `9963e6fd6f3de11f66dd887fdaa88efe0abfa52a`, authenticated against its complete 163-body source map before edits. The development body remains rc8 commit `ddd699676ac18ad8c53d8bf8bac4266951b79c30`, not the rc9 selector configured for a future generation. Existing warnings and source labels are preserved, not reinterpreted or corrected. No upstream source fetch, prose authoring, regeneration or SDK work occurs.
 

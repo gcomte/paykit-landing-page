@@ -1,5 +1,5 @@
 import { loader, type MetaData, type Source, type VirtualFile } from "fumadocs-core/source";
-import type { Documentation, DocumentationPage, DocumentationVersion } from "./content";
+import type { Documentation, DocumentationPage } from "./content";
 
 // Virtual files are just a Fumadocs view of the generated snapshot. The virtual
 // folders preserve editorial order without becoming part of the public URLs.
@@ -14,7 +14,7 @@ type DocsConfig = {
   metaData: MetaData;
 };
 
-export function documentationSource(documentation: Documentation, version: DocumentationVersion, isEntry = false) {
+export function documentationSource(documentation: Documentation, isEntry = false) {
   const folders = groups.map(([key, title]) => ({ key, title, pages: documentation.pages.filter((page) => page.group === title) }))
     .filter(({ pages }) => pages.length);
   const files: VirtualFile<DocsConfig>[] = [{ type: "meta", path: "meta.json", data: { pages: folders.map(({ key }) => key) } }];
@@ -30,8 +30,8 @@ export function documentationSource(documentation: Documentation, version: Docum
     }
   }
   return loader<Source<DocsConfig>>({
-    baseUrl: `/docs/${version}`,
+    baseUrl: "/docs",
     source: { files },
-    ...(isEntry && { url: (slugs) => slugs[0] === "overview" ? "/docs" : `/docs/${version}/${slugs.join("/")}` }),
+    ...(isEntry && { url: (slugs) => slugs[0] === "overview" ? "/docs" : `/docs/${slugs.join("/")}` }),
   });
 }

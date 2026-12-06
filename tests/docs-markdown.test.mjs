@@ -42,8 +42,8 @@ export function sourceLoader(overrides = {}, transform = (_file, source) => sour
   return load;
 }
 
-export async function renderedExport(load, version = 'coming-soon', slug = 'overview') {
-  const props = await load('components/docs/document.ts').resolvePage(Promise.resolve({ version, slug }));
+export async function renderedExport(load, slug = 'overview') {
+  const props = await load('components/docs/document.ts').resolvePage(Promise.resolve({ slug }));
   return load('components/docs/DocumentationExport.tsx').default(props);
 }
 
@@ -52,10 +52,10 @@ export async function renderedEntryExport(load) {
 }
 
 test('Markdown GET uses the shared route resolver and explicit document export, including source and internal readiness boundaries', async () => {
-  const route = 'app/docs/[version]/[slug]/markdown/route.ts';
+  const route = 'app/docs/[slug]/markdown/route.ts';
   assert.ok(existsSync(route), 'the existing article needs a working read-only Markdown route');
   const load = sourceLoader();
-  const response = await load(route).GET(new Request('https://example.invalid/docs/coming-soon/overview/markdown'), { params: Promise.resolve({ version: 'coming-soon', slug: 'overview' }) });
+  const response = await load(route).GET(new Request('https://example.invalid/docs/overview/markdown'), { params: Promise.resolve({ slug: 'overview' }) });
   assert.equal(response.status, 200);
   assert.match(response.headers.get('content-type'), /^text\/markdown; charset=utf-8$/);
   const markdown = await response.text();
@@ -78,32 +78,32 @@ export function observations(html) {
   return JSON.parse(p.stdout);
 }
 
-test('all sixteen published articles preserve observed prose, ordered links, code, headings, images, IDs and list ownership', async () => {
+test('all eight published articles preserve observed prose, ordered links, code, headings, images, IDs and list ownership', async () => {
   const load = sourceLoader();
   const view = load('components/docs/markdown.ts').documentationMarkdown;
   const rows = [];
-  for (const version of ['released', 'coming-soon']) {
+  for (const version of ['coming-soon']) {
     const d = JSON.parse(readFileSync(`content/docs/${version}.json`, 'utf8'));
     for (const page of d.pages) {
-      const tree = await renderedExport(load, version, page.slug);
+      const tree = await renderedExport(load, page.slug);
       const html = renderToStaticMarkup(tree);
       const markdown = view(tree);
       const [expected, actual] = observations([html, marked.parse(markdown)]);
-      rows.push({ route: `/docs/${version}/${page.slug}`, html, markdown, expected, actual });
+      rows.push({ route: `/docs/${page.slug}`, html, markdown, expected, actual });
     }
   }
   if (process.env.PAYKIT_MARKDOWN_EVIDENCE) writeFileSync(process.env.PAYKIT_MARKDOWN_EVIDENCE, JSON.stringify(rows, null, 2) + '\n');
-  assert.equal(rows.length, 16);
+  assert.equal(rows.length, 8);
   for (const row of rows) assert.deepEqual(row.actual, row.expected, row.route);
 });
 
-test('documentation Markdown is a standalone article on the entry and both version tracks', async () => {
+test('documentation Markdown is a standalone article on the entry and every article', async () => {
   const load = sourceLoader();
   const serialize = load('components/docs/markdown.ts').documentationMarkdown;
   const views = [await renderedEntryExport(load)];
-  for (const version of ['released', 'coming-soon']) {
+  for (const version of ['coming-soon']) {
     const { pages } = await load('components/docs/content.ts').getDocumentation(version);
-    for (const { slug } of pages) views.push(await renderedExport(load, version, slug));
+    for (const { slug } of pages) views.push(await renderedExport(load, slug));
   }
   for (const tree of views) {
     const body = serialize(tree);
@@ -145,11 +145,11 @@ test('Docs index has a matching Markdown view of the actual selected overview ro
 
 test('every Docs export omits the self-link and keeps the footer llms index', async () => {
   const load = sourceLoader();
-  for (const version of ['released', 'coming-soon']) {
+  for (const version of ['coming-soon']) {
     const d = JSON.parse(readFileSync(`content/docs/${version}.json`, 'utf8'));
     for (const page of d.pages) {
-      const html = renderToStaticMarkup(await renderedExport(load, version, page.slug));
-      assert.ok(!html.includes(`href="/docs/${version}/${page.slug}/markdown"`), 'no export self-link');
+      const html = renderToStaticMarkup(await renderedExport(load, page.slug));
+      assert.ok(!html.includes(`href="/docs/${page.slug}/markdown"`), 'no export self-link');
       assert.ok(html.includes('href="/llms.txt"'), 'documentation footer index');
     }
   }
@@ -169,22 +169,22 @@ test('llms.txt GET lists only existing Markdown views with exact published title
   const [index] = observations([marked.parse(text)]);
   const targets = ['/docs/index.md'];
   const catalogue = load('components/docs/content.ts');
-  for (const version of [catalogue.defaultDocumentationVersion, ...catalogue.documentationVersions.filter((v) => v !== catalogue.defaultDocumentationVersion)]) {
+  for (const version of [catalogue.defaultDocumentationVersion]) {
     const d = JSON.parse(readFileSync(`content/docs/${version}.json`, 'utf8'));
     assert.ok(text.includes(d.version.commit));
     for (const page of d.pages) {
-      const target = `/docs/${version}/${page.slug}/index.md`;
+      const target = `/docs/${page.slug}/index.md`;
       targets.push(target);
       assert.ok(index.links.some(([href, label]) => href === target && label === page.title));
-      assert.equal((await load('app/docs/[version]/[slug]/index.md/route.ts').GET(new Request('https://example.invalid' + target), { params: Promise.resolve({ version, slug: page.slug }) })).status, 200);
+      assert.equal((await load('app/docs/[slug]/index.md/route.ts').GET(new Request('https://example.invalid' + target), { params: Promise.resolve({ slug: page.slug }) })).status, 200);
     }
   }
   assert.deepEqual(index.links.filter(([href]) => href.endsWith('/index.md')).map(([href]) => href), targets);
   // Keep the original future-selector regression independent of the live corpus:
   // the selected RC9 snapshot may now legitimately be the published body.
   const contentPath = path.resolve('components/docs/content.ts');
-  const futureSelector = { schemaVersion: 1, source: { repository: 'pubky/paykit-rs', kind: 'tag', ref: 'v0.1.1-rc9' }, defaultVersion: 'coming-soon' };
-  const content = sourceLoader({ [path.resolve('docs-generation.json')]: futureSelector })(contentPath);
+  const policy = JSON.parse(readFileSync('docs-generation.json', 'utf8'));
+  const content = sourceLoader({ [path.resolve('docs-generation.json')]: policy })(contentPath);
   const publishedFixture = structuredClone(await content.getDocumentation('coming-soon'));
   publishedFixture.version = { ...publishedFixture.version,
     label: 'Previously published fixture', tag: 'synthetic-previous', ref: 'synthetic-previous', kind: 'tag',
@@ -195,7 +195,8 @@ test('llms.txt GET lists only existing Markdown views with exact published title
   const previousText = await (await previousLoad(route).GET()).text();
   assert.ok(previousText.includes(publishedFixture.version.commit));
   assert.ok(previousText.includes(publishedFixture.version.label));
-  assert.ok(!previousText.includes('v0.1.1-rc9'), 'the configured future selector is not the published body identity');
+  assert.ok(!previousText.includes(policy.source.selection), 'release policy is not the published body identity');
+  assert.ok(!previousText.includes((await content.getDocumentation('coming-soon')).version.commit));
 });
 
 test('shared article and footer qualifications survive the actual export route and parsed Markdown', async () => {
@@ -211,7 +212,7 @@ test('shared article and footer qualifications survive the actual export route a
     return source.replace(title, `${title}<p>{'Synthetic route qualification: ~~may~~ &copy; [not a link](x).'}</p>`)
       .replace(footer, `${footer}<aside role="note">Synthetic layout qualification: only after review.<a href={'https://example.invalid/a?q=x&copy;=y#fragment'}>Original context</a></aside>`);
   });
-  const response = await load('app/docs/[version]/[slug]/markdown/route.ts').GET(new Request('https://example.invalid'), { params: Promise.resolve({ version: 'coming-soon', slug: 'overview' }) });
+  const response = await load('app/docs/[slug]/markdown/route.ts').GET(new Request('https://example.invalid'), { params: Promise.resolve({ slug: 'overview' }) });
   const markdown = await response.text();
   const [expected, actual] = observations([renderToStaticMarkup(await renderedExport(load)), marked.parse(markdown)]);
   assert.deepEqual(actual, expected);
@@ -242,8 +243,8 @@ test('exact existing code boundary retains blank lines, CRLF, tabs, spaces, fenc
 test('unexamined element types refuse instead of silently dropping content; invalid routes keep not-found behavior', async () => {
   const load = sourceLoader();
   assert.throws(() => load('components/docs/markdown.ts').documentationMarkdown(React.createElement('table', null, 'new content')), /Unsupported published documentation element/);
-  for (const [version, slug] of [['unknown', 'overview'], ['released', '../wallets'], ['coming-soon', 'not-a-page']]) {
-    await assert.rejects(load('app/docs/[version]/[slug]/markdown/route.ts').GET(new Request('https://example.invalid'), { params: Promise.resolve({ version, slug }) }), /404/);
+  for (const slug of ['unknown', '../wallets', 'not-a-page']) {
+    await assert.rejects(load('app/docs/[slug]/markdown/route.ts').GET(new Request('https://example.invalid'), { params: Promise.resolve({ slug }) }), /404/);
   }
 });
 
@@ -251,10 +252,10 @@ test('unexamined element types refuse instead of silently dropping content; inva
 test('docs routes omit global source/readiness boxes and switcher while retaining actual provenance', async () => {
   const load = sourceLoader();
   const content = load('components/docs/content.ts');
-  for (const version of [content.defaultDocumentationVersion, ...content.documentationVersions.filter((v) => v !== content.defaultDocumentationVersion)]) {
+  for (const version of [content.defaultDocumentationVersion]) {
     const doc = await content.getDocumentation(version);
     for (const page of doc.pages) {
-      const tree = await renderedExport(load, version, page.slug);
+      const tree = await renderedExport(load, page.slug);
       const html = renderToStaticMarkup(tree);
       const forbidden = [
         ['source aside', 'data-testid="docs-version-marker"'],

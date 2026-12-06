@@ -19,7 +19,7 @@ for (const width of widths) {
     expect(policy.version).toBe("default");
     expect(policy.featuredSlugs).toEqual(featuredSlugs);
     expect(policy.responsiveWidths).toEqual(widths);
-    const documentation = JSON.parse(await readFile(path.join(process.cwd(), "content/docs/coming-soon.json"), "utf8")) as { pages: GeneratedPage[] };
+    const documentation = JSON.parse(await readFile(path.join(process.cwd(), "content/docs/coming-soon.json"), "utf8")) as { version: {tag?: string; ref?: string; label: string}; pages: GeneratedPage[] };
     const errors: string[] = [];
     page.on("pageerror", (error) => errors.push(error.message));
     await page.emulateMedia({ reducedMotion: "reduce" });
@@ -34,7 +34,7 @@ for (const width of widths) {
     const mainLink = section.locator('a[href="/docs"]');
     await expect(mainLink).toBeVisible();
     await expect(mainLink).toHaveAccessibleName(/docs/i);
-    const cards = section.locator('a[href^="/docs/coming-soon/"]');
+    const cards = section.locator('a[href^="/docs/"]');
     await expect(cards).toHaveCount(3);
     await expect(section.getByRole("link")).toHaveCount(4);
     await expect(section.locator('a[href*="released"]')).toHaveCount(0);
@@ -42,7 +42,7 @@ for (const width of widths) {
       const entry = documentation.pages.find((candidate) => candidate.slug === slug);
       expect(entry, `generated selected metadata must include ${slug}`).toBeTruthy();
       const card = cards.nth(index);
-      await expect(card).toHaveAttribute("href", `/docs/coming-soon/${slug}`);
+      await expect(card).toHaveAttribute("href", `/docs/${slug}`);
       await expect(card.getByRole("heading", { level: 3 })).toHaveText(entry!.title);
       await expect(card.locator("p")).toHaveText(entry!.description);
     }
@@ -86,12 +86,12 @@ for (const width of widths) {
       expect((await request.get(href)).status(), href).toBe(200);
       await page.keyboard.press("Tab");
     }
-    for (const href of ["/docs", ...featuredSlugs.map((slug) => `/docs/coming-soon/${slug}`)]) {
+    for (const href of ["/docs", ...featuredSlugs.map((slug) => `/docs/${slug}`)]) {
       const link = section.locator(`a[href="${href}"]`);
       await link.focus();
       await page.keyboard.press("Enter");
       await expect(page).toHaveURL(new RegExp(`${href}$`));
-      await expect(page.getByRole("article")).toHaveAttribute("data-doc-version", "coming-soon");
+      await expect(page.getByRole("article")).toHaveAttribute("data-doc-version", documentation.version.tag ?? documentation.version.ref ?? documentation.version.label);
       await page.goto("/");
     }
     expect(errors).toEqual([]);

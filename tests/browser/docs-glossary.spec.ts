@@ -12,8 +12,8 @@ type Documentation = {
 
 // Uses the real generated corpora and parent's fresh production build, not
 // intercepted responses. Missing glossary or metadata is an acceptance failure.
-for (const version of ["released", "coming-soon"] as const) {
-  test(`${version} glossary: ordered anchors, Reference navigation, versioned exports and readable bounds`, async ({ page, request }) => {
+for (const version of ["coming-soon"] as const) {
+  test(`${version} glossary: ordered anchors, Reference navigation, canonical exports and readable bounds`, async ({ page, request }) => {
     // Every term is clicked and checked at both widths with real scrolling.
     test.setTimeout(120_000);
     const documentation: Documentation = JSON.parse(await readFile(`content/docs/${version}.json`, "utf8"));
@@ -21,7 +21,7 @@ for (const version of ["released", "coming-soon"] as const) {
     expect(glossary, "generate the actual source-bound glossary before browser QA").toBeTruthy();
     expect(glossary!.group).toBe("Reference");
     expect(glossary!.kind).toBe("reference");
-    const route = `/docs/${version}/glossary`;
+    const route = `/docs/glossary`;
     expect((await page.goto(route))?.status()).toBe(200);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(glossary!.title);
     await expect(page.getByTestId("docs-page-kind")).toHaveText("Reference");

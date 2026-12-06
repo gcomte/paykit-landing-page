@@ -23,7 +23,7 @@ class NewcomerReviewTests(unittest.TestCase):
                                'sourceUrl': 'https://github.com/pubky/paykit-rs/tree/' + 'a' * 40},
                     'lastUpdated': '2026-11-20', 'pages': [{'slug': 'overview'}, {'slug': 'wallets'}]}
         self.document.write_text(json.dumps(self.doc))
-        self.routes = ['/docs', '/docs/coming-soon/overview', '/docs/coming-soon/wallets']
+        self.routes = ['/docs', '/docs/overview', '/docs/wallets']
         self.bodies = {route + suffix: ((b'<html>Synthetic reader page</html>\n' if not suffix
                                        else b'# Synthetic reader page\n') + route.encode())
                        for route in self.routes for suffix in ('', '/index.md')}
@@ -576,7 +576,7 @@ class NewcomerReviewTests(unittest.TestCase):
         self.doc['pages'][1]['sections'] = []
         self.document.write_text(json.dumps(self.doc))
         route = self.routes[1]
-        asset = '/docs-assets/coming-soon/sample'
+        asset = '/docs-assets/sample'
         assets = {'svg': b'<svg xmlns="http://www.w3.org/2000/svg"><text>test</text></svg>', 'mmd': b'graph TD\n A --> B\n'}
         for kind, data in assets.items():
             relative = asset + '.' + kind
@@ -751,7 +751,7 @@ class NewcomerReviewTests(unittest.TestCase):
                    ('reviewerTaskId', ''), ('reviewerTaskId', 'synthetic-author-task'),
                    ('reviewerTaskId', 'synthetic-factual-task'), ('inputManifestSha256', '0' * 64),
                    ('checkedRoutes', self.routes[:-1]), ('checkedRoutes', self.routes + [self.routes[0]]),
-                   ('checkedRoutes', self.routes + ['/docs/coming-soon/unknown']),
+                   ('checkedRoutes', self.routes + ['/docs/unknown']),
                    ('passed', False), ('passed', 'true'), ('passed', 1),
                    ('summary', ''), ('summary', 'unknown'), ('journeys', []), ('journeys', {}),
                    ('journeys', ['unknown']), ('findings', {}), ('unansweredQuestions', None),

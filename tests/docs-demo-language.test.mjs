@@ -39,7 +39,7 @@ test('selected docs name the demo downloads and overview entry points', () => {
     assert.ok(download, `${slug} guide is missing its download`);
     assertDemoName(download.label, `${slug} download label`);
 
-    const entry = links(overview).find(({ href }) => href === `/docs/coming-soon/${slug}`);
+    const entry = links(overview).find(({ href }) => href === `/docs/${slug}`);
     assert.ok(entry, `overview is missing its link to ${slug}`);
     assertDemoName(entry.label, `overview ${slug} link label`);
   }

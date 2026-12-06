@@ -25,11 +25,11 @@ test("homepage Markdown HTTP response preserves rendered primary headings", asyn
   expect(actual).toEqual(expected);
   expect(markdown).toContain("Illustrative payment options, not a list of supported integrations.");
   expect(markdown).toContain("This website doesn’t store your inquiry.");
-  expect(markdown).toContain("/docs/coming-soon/wallets");
-  expect(markdown).toContain("/docs/coming-soon/point-of-sale");
+  expect(markdown).toContain("/docs/wallets");
+  expect(markdown).toContain("/docs/point-of-sale");
   const index = await request.get("/llms.txt");
   expect(index.status()).toBe(200);
-  expect(await index.text()).toContain("/docs/coming-soon/overview/index.md");
+  expect(await index.text()).toContain("/docs/overview/index.md");
   expect(errors).toEqual([]);
 });
 

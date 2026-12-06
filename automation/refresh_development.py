@@ -16,7 +16,7 @@ import time
 import tomllib
 
 import demo_locks
-from release_source import validate_frozen
+from release_source import configured_sources, require_selected_corpus, validate_frozen, source_metadata_issues
 from refresh_glossary import _validate_resources
 
 AUDIENCES = ('wallet', 'point-of-sale')
@@ -32,10 +32,10 @@ def digest(body):
     return hashlib.sha256(body).hexdigest()
 
 
-def lock_plan(sources, index, previous, metadata, version, cargo_bin, deadline):
+def lock_plan(sources, index, previous, metadata, bound, cargo_bin, deadline):
     same_source = metadata['commit'] == previous['version']['commit']
     old_data, new_data = ((sources / path).read_bytes() for path in (PREVIOUS_LIB, LIB))
-    if cargo_bin is not None or version == 'released':
+    if cargo_bin is not None or bound:
         receipt = index.get('previousLibraryManifest', {})
         if (receipt.get('path') != PREVIOUS_LIB or receipt.get('commit') != index.get('previousCommit')
                 or receipt.get('sha256') != digest(old_data)
@@ -50,13 +50,11 @@ def lock_plan(sources, index, previous, metadata, version, cargo_bin, deadline):
         raise ValueError('Cargo lock package metadata differs from the frozen library manifest')
     if same_source:
         lock_fields = ('version', 'dependencies', 'rustVersion')
-        if version == 'released':
-            lock_fields += ('checksum',)
         if any(pkg.get(k) != old_pkg.get(k) for k in lock_fields):
             raise ValueError('Cargo lock metadata changed without a new source commit')
         return 'reuse'
     old_library['package']['version'] = new_library['package']['version']
-    if (version == 'coming-soon' and cargo_bin is None and not index.get('object') and old_library == new_library
+    if (not bound and cargo_bin is None and not index.get('object') and old_library == new_library
             and all(pkg[k] == old_pkg[k] for k in ('dependencies', 'rustVersion'))):
         return 'legacy_repin'  # Older manual CLI, only after confirming the manifest.
     if cargo_bin is None or deadline is None:
@@ -76,18 +74,15 @@ def repin_legacy(locked, commit, version):
     return '[[package]]'.join(parts).encode()
 
 
-def example_outputs(root, version, metadata, plan, cargo_bin, deadline, bound):
+def example_outputs(root, metadata, plan, cargo_bin, deadline, bound):
     pkg = metadata['packages']['paykit-lib']
     commit, rust = metadata['commit'], pkg['rustVersion']
     if not re.fullmatch(r'[0-9]+\.[0-9]+(?:\.[0-9]+)?', rust):
         raise ValueError('Cargo lock rust-version must be a numeric Rust version')
-    if version == 'released':
-        dependency = f'{{ version = "={pkg["version"]}" }}'
-    else:
-        dependency = f'{{ git = "https://github.com/pubky/paykit-rs", rev = "{commit}" }}'
+    dependency = f'{{ git = "https://github.com/pubky/paykit-rs", rev = "{commit}" }}'
     outputs, resolved = {}, []
     for audience in AUDIENCES:
-        base = f'public/docs-examples/{version}'
+        base = 'public/docs-examples'
         prefix = f'{base}/{audience}'
         manifest = (f'[package]\nname = "paykit-{audience}-demo"\nversion = "0.0.0"\nedition = "2021"\n'
                     f'rust-version = "{rust}"\n\n[workspace]\nresolver = "3"\n\n[dependencies]\npaykit-lib = {dependency}\n').encode()
@@ -101,7 +96,7 @@ def example_outputs(root, version, metadata, plan, cargo_bin, deadline, bound):
             locked = (root / prefix / 'Cargo.lock').read_bytes()
             if plan == 'legacy_repin':
                 locked = repin_legacy(locked, commit, pkg['version'])
-        demo_locks.validate_lock(locked, version, commit, pkg)
+        demo_locks.validate_lock(locked, commit, pkg)
         files = {'Cargo.toml': manifest, 'Cargo.lock': locked,
                  'rust-toolchain.toml': f'[toolchain]\nchannel = "{rust}"\nprofile = "minimal"\n'.encode(),
                  'src/main.rs': (root / f'automation/recipes/{audience}.rs').read_bytes()}
@@ -112,16 +107,17 @@ def example_outputs(root, version, metadata, plan, cargo_bin, deadline, bound):
                 entry.size, entry.mode, entry.mtime = len(data), 0o644, 0
                 tar.addfile(entry, io.BytesIO(data))
                 outputs[f'{prefix}/{name}'] = data
-        outputs[f'{base}/paykit-{audience}-{version}.tar.gz'] = gzip.compress(archive.getvalue(), mtime=0)
+        outputs[f'{base}/paykit-{audience}.tar.gz'] = gzip.compress(archive.getvalue(), mtime=0)
     return outputs, resolved
 
 
 def refresh_development(root, sources, *, version='coming-soon', cargo_bin=None, deadline=None):
-    if version not in ('coming-soon', 'released'):
+    if version != 'coming-soon':
         raise ValueError('Invalid documentation version')
     if deadline is not None and (not math.isfinite(deadline) or deadline <= time.time()):
         raise ValueError('Documentation generation time budget expired')
     root, sources = Path(root), Path(sources)
+    require_selected_corpus(root)
     read = lambda path: json.loads(path.read_bytes())
     index = read(sources / 'index.json')
     metadata = copy.deepcopy(index['version'])
@@ -130,14 +126,16 @@ def refresh_development(root, sources, *, version='coming-soon', cargo_bin=None,
     previous_bytes = (root / document_path).read_bytes()
     previous = json.loads(previous_bytes)
     config = read(root / 'docs-generation.json')
-    source = config['releasedSource' if version == 'released' else 'source']
-    bound = 'releasedSource' in config
+    source = configured_sources(config)[version]
+    bound = 'selection' in source
     frozen = {'sourceSelection': {k: index[k] for k in ('repository', 'kind', 'ref')},
               'sourcePolicy': index.get('sourcePolicy'), 'sourceCommit': index['commit'],
               'release': metadata.get('release')}
     if bound or 'object' in index:
         frozen.update(sourceObject=index.get('object'), qualifiedRef=metadata.get('qualifiedRef'))
     validate_frozen(source, frozen, index['commit'], require_object=bound)
+    if bound and source_metadata_issues(metadata, frozen):
+        raise ValueError('Displayed source identity contradicts the frozen selection')
     if (blueprint['sourceCommit'] != index['commit'] or metadata['commit'] != index['commit']
             or not re.fullmatch('[0-9a-f]{40}', index['commit'])
             or metadata['kind'] != index['kind'] or metadata['ref'] != index['ref']
@@ -152,12 +150,6 @@ def refresh_development(root, sources, *, version='coming-soon', cargo_bin=None,
         raise ValueError('Displayed source identity contradicts the frozen selection')
     if sorted(p['slug'] for p in blueprint['pages']) != sorted(p['slug'] for p in previous['pages']):
         raise ValueError('Refresh every existing page in the selected snapshot together')
-    pkg = metadata['packages']['paykit-lib']
-    if version == 'released' and (metadata.get('releaseUrl') != metadata['release']['html_url']
-            or pkg.get('published') is not True or pkg.get('yanked') is not False
-            or pkg.get('verifiedSource', {}).get('sourceCommit') != metadata['commit']
-            or not re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+(?:\+[a-zA-Z0-9.-]+)?', pkg['version'])):
-        raise ValueError('Released demo requires a published package verified against the selected stable source')
     evidence_ids = set()
     for row in blueprint['evidence']:
         path = Path(row['path'])
@@ -179,8 +171,8 @@ def refresh_development(root, sources, *, version='coming-soon', cargo_bin=None,
         input=encode({'version': metadata, 'pages': blueprint['pages']}), capture_output=True, timeout=30)
     if copy_check.returncode:
         raise ValueError(copy_check.stderr.decode() or 'Article copy check failed')
-    plan = lock_plan(sources, index, previous, metadata, version, cargo_bin, deadline)
-    outputs, resolved = example_outputs(root, version, metadata, plan, cargo_bin, deadline, bound)
+    plan = lock_plan(sources, index, previous, metadata, bound, cargo_bin, deadline)
+    outputs, resolved = example_outputs(root, metadata, plan, cargo_bin, deadline, bound)
     warning = next(((i, line) for i, line in enumerate((sources / 'README.md').read_text().splitlines(), 1)
                     if 'not for production' in line.lower()), None)
     metadata['readiness'] = {'status': 'unassessed', 'attribution': 'documentation-policy',
@@ -200,18 +192,25 @@ def refresh_development(root, sources, *, version='coming-soon', cargo_bin=None,
             for block in section.get('code', []):
                 if 'artifact' in block:
                     name = block.pop('artifact')
-                    block['code'] = outputs[f'public/docs-examples/{version}/' + name].decode()
+                    block['code'] = outputs['public/docs-examples/' + name].decode()
     outputs[document_path] = encode(document)
     outputs[f'automation/evidence/{version}.json'] = encode(blueprint['evidence'])
     lock = read(root / 'automation/sources.lock.json')
+    lock.pop('released', None)
     lock[version] = {k: v for k, v in metadata.items() if k != 'readiness'}
     lock['repository'], lock['defaultVersion'] = index['repository'], config['defaultVersion']
-    if version == 'coming-soon':
-        lock['selectedSource'] = {'repository': index['repository'], **{k: metadata[k] for k in ('kind', 'ref', 'commit', 'object', 'qualifiedRef')}}
-        if 'selection' in source:
-            lock['selectedSource']['sourcePolicy'] = source
+    lock['selectedSource'] = {'repository': index['repository'], **{k: metadata[k] for k in ('kind', 'ref', 'commit', 'object', 'qualifiedRef')}}
+    if 'selection' in source:
+        lock['selectedSource']['sourcePolicy'] = source
     outputs['automation/sources.lock.json'] = encode(lock)
     manifest = read(root / 'public/docs-manifest.json')
+    for field in ('pageRefresh', 'versionRefresh'):
+        if manifest.get(field, {}).get('version') == 'released':
+            del manifest[field]
+    for field in ('sources', 'contentHashes'):
+        manifest[field].pop('released', None)
+        if set(manifest[field]) - {version}:
+            raise ValueError('Unexpected public documentation corpus')
     manifest['sources'][version] = {k: metadata[k] for k in ('commit', source_field, 'ref', 'kind')}
     manifest['contentHashes'][version] = digest(outputs[document_path])
     if previous_bytes != outputs[document_path] or 'versionRefresh' not in manifest:
@@ -233,7 +232,7 @@ def refresh_development(root, sources, *, version='coming-soon', cargo_bin=None,
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--sources', type=Path, required=True, help='Frozen public snapshot directory with index.json and version metadata')
-    parser.add_argument('--version', choices=('coming-soon', 'released'), default='coming-soon')
+    parser.add_argument('--version', choices=('coming-soon',), default='coming-soon')
     parser.add_argument('--cargo-bin', type=Path, help='Trusted installed toolchain bin directory, not a Rustup shim or repository path')
     parser.add_argument('--deadline', type=float, help='Absolute deadlineEpoch from the original weekly gate')
     args = parser.parse_args()

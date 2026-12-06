@@ -6,22 +6,22 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { marked } from 'marked';
 import { sourceLoader, renderedExport, observations } from './docs-markdown.test.mjs';
 
-const versions = ['released', 'coming-soon'];
+const versions = ['coming-soon'];
 
-test('Resources static routes cover both retained versions without weakening 404 guards', async () => {
+test('Resources uses the canonical route without weakening 404 guards', async () => {
   const load = sourceLoader();
   const content = load('components/docs/content.ts');
   assert.equal(content.isDocumentationSlug('resources'), true);
-  const entry = load('app/docs/[version]/[slug]/page.tsx');
+  const entry = load('app/docs/[slug]/page.tsx');
   const params = entry.generateStaticParams();
-  assert.equal(params.length, 16);
+  assert.equal(params.length, 8);
   assert.equal(entry.dynamicParams, false);
-  assert.deepEqual(params.filter(({ slug }) => slug === 'resources'), versions.map((version) => ({ version, slug: 'resources' })));
-  assert.equal(typeof load('app/docs/[version]/[slug]/markdown/route.ts').GET, 'function');
-  for (const [version, slug] of [['unknown', 'resources'], ['released', '../resources'], ['coming-soon', 'not-a-page']]) {
-    await assert.rejects(entry.default({ params: Promise.resolve({ version, slug }) }), /404/);
-    await assert.rejects(load('app/docs/[version]/[slug]/markdown/route.ts').GET(new Request('https://example.invalid'), {
-      params: Promise.resolve({ version, slug }),
+  assert.deepEqual(params.filter(({ slug }) => slug === 'resources'), [{ slug: 'resources' }]);
+  assert.equal(typeof load('app/docs/[slug]/markdown/route.ts').GET, 'function');
+  for (const slug of ['unknown', '../resources', 'not-a-page']) {
+    await assert.rejects(entry.default({ params: Promise.resolve({ slug }) }), /404/);
+    await assert.rejects(load('app/docs/[slug]/markdown/route.ts').GET(new Request('https://example.invalid'), {
+      params: Promise.resolve({ slug }),
     }), /404/);
   }
 });
@@ -55,7 +55,7 @@ test('synthetic Resources uses the real standalone Markdown, llms and persisted 
   for (const version of versions) {
     const document = documents[version];
     const page = document.pages.find(({ slug }) => slug === 'resources');
-    const html = renderToStaticMarkup(await renderedExport(load, version, 'resources'));
+    const html = renderToStaticMarkup(await renderedExport(load, 'resources'));
     assert.match(html, /^<article><div><h1>Resources<\/h1>/);
     assert.ok(html.includes(document.version.commit));
     assert.ok(!html.includes(document.version.readiness.notice));
@@ -67,11 +67,11 @@ test('synthetic Resources uses the real standalone Markdown, llms and persisted 
     assert.ok(html.includes(`Covers Paykit <a href="https://github.com/pubky/paykit-rs/releases">${document.version.tag}</a>`));
     assert.ok(html.includes(`dateTime="${document.lastUpdated}"`));
     assert.ok(!html.includes('aria-label="Documentation version"'));
-    const route = `/docs/${version}/resources`;
+    const route = `/docs/resources`;
     assert.ok(!html.includes(`href="${route}/markdown"`));
     assert.ok(index.links.some(([href, title]) => href === `${route}/index.md` && title === 'Resources'));
-    const response = await load('app/docs/[version]/[slug]/markdown/route.ts').GET(new Request(`https://example.invalid${route}/markdown`), {
-      params: Promise.resolve({ version, slug: 'resources' }),
+    const response = await load('app/docs/[slug]/markdown/route.ts').GET(new Request(`https://example.invalid${route}/markdown`), {
+      params: Promise.resolve({ slug: 'resources' }),
     });
     assert.equal(response.status, 200);
     const markdown = await response.text();
@@ -85,10 +85,10 @@ test('synthetic Resources uses the real standalone Markdown, llms and persisted 
       for (const link of section.links) assert.ok(actual.links.some(([href]) => href === link.href));
     }
   }
-  assert.deepEqual(documents, before, 'rendering must not mutate either snapshot');
+  assert.deepEqual(documents, before, 'rendering must not mutate the snapshot');
 });
 
-test('both real generated Resources pages have commit-matched evidence and pinned primary source links', async () => {
+test('the generated Resources page has commit-matched evidence and pinned primary source links', async () => {
   const load = sourceLoader();
   const llms = observations([marked.parse(await (await load('app/llms.txt/route.ts').GET()).text())])[0];
   for (const version of versions) {
@@ -121,7 +121,7 @@ test('both real generated Resources pages have commit-matched evidence and pinne
       const target = new URL(href, 'https://example.invalid');
       assert.equal(target.origin, 'https://example.invalid');
       assert.equal(target.search, '');
-      const related = document.pages.find(({ slug }) => `/docs/${version}/${slug}` === target.pathname);
+      const related = document.pages.find(({ slug }) => `/docs/${slug}` === target.pathname);
       assert.ok(related, `matching-version target: ${href}`);
       if (target.hash) assert.ok(['docs-content', 'docs-title', ...related.sections.flatMap(({ id }) => [id, `${id}-title`])].includes(target.hash.slice(1)));
       return false;
@@ -147,14 +147,14 @@ test('both real generated Resources pages have commit-matched evidence and pinne
       }
       assert.ok(section.links?.map(checkLink).some(Boolean), `${version}/${section.id}: primary snapshot link required`);
     }
-    const html = renderToStaticMarkup(await renderedExport(load, version, 'resources'));
+    const html = renderToStaticMarkup(await renderedExport(load, 'resources'));
     assert.ok(html.includes(`Covers Paykit <a href="https://github.com/pubky/paykit-rs/releases">${document.version.tag ?? document.version.ref ?? document.version.label}</a>`));
     assert.ok(html.includes(`dateTime="${document.lastUpdated}"`));
     assert.ok(html.includes(document.version.commit));
-    assert.ok(!html.includes(`href="/docs/${version}/resources/markdown"`));
-    assert.ok(llms.links.some(([href, title]) => href === `/docs/${version}/resources/index.md` && title === page.title));
-    const response = await load('app/docs/[version]/[slug]/markdown/route.ts').GET(new Request('https://example.invalid'), {
-      params: Promise.resolve({ version, slug: 'resources' }),
+    assert.ok(!html.includes(`href="/docs/resources/markdown"`));
+    assert.ok(llms.links.some(([href, title]) => href === `/docs/resources/index.md` && title === page.title));
+    const response = await load('app/docs/[slug]/markdown/route.ts').GET(new Request('https://example.invalid'), {
+      params: Promise.resolve({ slug: 'resources' }),
     });
     assert.equal(response.status, 200);
     const [expected, actual] = observations([html, marked.parse(await response.text())]);

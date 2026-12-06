@@ -4,7 +4,7 @@ import { useId, useLayoutEffect, useRef, useState, type ComponentProps, type For
 import Link from "next/link";
 import { RootProvider } from "fumadocs-ui/provider/next";
 import type { SharedProps } from "fumadocs-ui/contexts/search";
-import { isSearchHit, searchQueryLimit, searchTrackLabels, type SearchHit } from "./search-contract";
+import { isSearchHit, searchQueryLimit, type SearchHit } from "./search-contract";
 import styles from "./docs.module.css";
 
 type Results = { kind: "idle" | "loading" | "error" } | { kind: "results"; hits: SearchHit[] };
@@ -63,7 +63,7 @@ function SearchPanel({ dismiss }: { dismiss: () => void }) {
     try {
       const response = await fetch("/docs/search", {
         method: "POST", cache: "no-store", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ query: terms, scope: "all" }), signal: request.signal,
+        body: JSON.stringify({ query: terms }), signal: request.signal,
       });
       failure = "status";
       if (!response.ok) throw new Error();
@@ -86,7 +86,7 @@ function SearchPanel({ dismiss }: { dismiss: () => void }) {
   const status = result.kind === "results"
     ? result.hits.length ? `Showing ${result.hits.length} ${result.hits.length === 1 ? "result" : "results"}.` : "No matching pages."
     : result.kind === "error" ? "Search is unavailable. Try again."
-    : result.kind === "loading" ? "Searching…" : "Search Released and Coming soon documentation.";
+    : result.kind === "loading" ? "Searching…" : "Search the Paykit documentation.";
 
   return (
     <dialog ref={dialog} className={styles.searchDialog} aria-labelledby={`${id}-title`} onCancel={(event) => {
@@ -121,7 +121,7 @@ function SearchPanel({ dismiss }: { dismiss: () => void }) {
           {result.hits.map((hit) => (
             <li key={hit.url}><a href={hit.url}>
               <strong>{hit.title}</strong>
-              <span>{searchTrackLabels[hit.track]} · {hit.version}</span>
+              <span>{hit.version}</span>
             </a></li>
           ))}
         </ul>

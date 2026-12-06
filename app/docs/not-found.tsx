@@ -5,8 +5,8 @@ export default function DocumentationNotFound() {
     <main className={styles.notFound}>
       <p className={styles.eyebrow}>PAYKIT DOCS · 404</p>
       <h1>Page not found.</h1>
-      <p>This documentation page or version doesn’t exist.</p>
-      <a href="/docs">Go to the released documentation <span aria-hidden="true">→</span></a>
+      <p>This documentation page doesn’t exist.</p>
+      <a href="/docs">Go to the documentation <span aria-hidden="true">→</span></a>
     </main>
   );
 }

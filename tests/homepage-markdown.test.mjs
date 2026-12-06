@@ -128,11 +128,11 @@ test("llms indexes curated technical Markdown without changing docs source ident
   const [index] = observe([marked.parse(body)]);
   assert.ok(!index.links.some(([href]) => href === "/markdown"), "legacy full-homepage export is not an LLM guide resource");
   assert.ok(index.links.some(([href]) => href === "/docs/index.md"));
-  for (const version of ["released", "coming-soon"]) {
+  for (const version of ["coming-soon"]) {
     const doc = await load("components/docs/content.ts").getDocumentation(version);
     assert.ok(body.includes(doc.version.commit));
     assert.ok(index.links.some(([href]) => href === doc.version.sourceUrl));
-    for (const page of doc.pages) assert.ok(index.links.some(([href, label]) => href === `/docs/${version}/${page.slug}/index.md` && label === page.title));
+    for (const page of doc.pages) assert.ok(index.links.some(([href, label]) => href === `/docs/${page.slug}/index.md` && label === page.title));
   }
 });
 
@@ -197,7 +197,7 @@ test("future generated card metadata updates both homepage formats without a par
   for (const slug of featured) {
     const page = doc.pages.find((page) => page.slug === slug);
     assert.ok(actual.headings.some(([, text]) => text === page.title));
-    assert.ok(actual.links.some(([href, label]) => href === content.documentationPath(content.defaultDocumentationVersion, slug) && label.includes(page.description)));
+    assert.ok(actual.links.some(([href, label]) => href === `/docs/${slug}` && label.includes(page.description)));
   }
 });
 

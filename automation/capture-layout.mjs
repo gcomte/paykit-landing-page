@@ -16,25 +16,24 @@ try {
   browser = await chromium.launch();
   const page = await browser.newPage();
   const evidence = [];
-  for (const version of ['released', 'coming-soon']) {
-    for (const width of [1440, 375]) {
-      await page.setViewportSize({ width, height: 1000 });
-      for (const slug of ['overview', 'components', 'flows']) {
-        await page.goto(`${origin}/docs/${version}/${slug}`);
-        if (slug === 'overview') await page.screenshot({ path: `.automation/screenshots/${version}-overview-${width}.png` });
-        for (const image of await page.locator('article img').all()) {
-          await image.scrollIntoViewIfNeeded();
-          const box = await image.boundingBox();
-          const src = await image.getAttribute('src');
-          const svg = await (await page.request.get(origin + src)).text();
-          const view = svg.match(/viewBox="([^"]+)"/)[1].split(' ').map(Number);
-          const labelPixels = 16 * box.width / view[2];
-          if (labelPixels < 12 || labelPixels > 24) throw new Error(`Unhelpful diagram scale ${labelPixels}px: ${src} at ${width}`);
-          if (box.width > width || await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)) throw new Error('Diagram overflow');
-          evidence.push({ version, width, slug, src, renderedWidth: box.width, renderedHeight: box.height, labelPixels });
-        }
-        if (slug !== 'overview') await page.locator('article figure').first().screenshot({ path: `.automation/screenshots/${version}-${slug}-${width}.png` });
+  const version = 'coming-soon';
+  for (const width of [1440, 375]) {
+    await page.setViewportSize({ width, height: 1000 });
+    for (const slug of ['overview', 'components', 'flows']) {
+      await page.goto(`${origin}/docs/${slug}`);
+      if (slug === 'overview') await page.screenshot({ path: `.automation/screenshots/${version}-overview-${width}.png` });
+      for (const image of await page.locator('article img').all()) {
+        await image.scrollIntoViewIfNeeded();
+        const box = await image.boundingBox();
+        const src = await image.getAttribute('src');
+        const svg = await (await page.request.get(origin + src)).text();
+        const view = svg.match(/viewBox="([^"]+)"/)[1].split(' ').map(Number);
+        const labelPixels = 16 * box.width / view[2];
+        if (labelPixels < 12 || labelPixels > 24) throw new Error(`Unhelpful diagram scale ${labelPixels}px: ${src} at ${width}`);
+        if (box.width > width || await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)) throw new Error('Diagram overflow');
+        evidence.push({ version, width, slug, src, renderedWidth: box.width, renderedHeight: box.height, labelPixels });
       }
+      if (slug !== 'overview') await page.locator('article figure').first().screenshot({ path: `.automation/screenshots/${version}-${slug}-${width}.png` });
     }
   }
   await writeFile('.automation/screenshots/geometry.json', JSON.stringify(evidence, null, 2));

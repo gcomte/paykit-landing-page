@@ -37,6 +37,8 @@ jobs:
       # Some Node tests launch Chromium to check rendered diagrams and screenshots.
       - name: Install Chromium headless shell for unit tests
         run: npx playwright install --with-deps --only-shell chromium
+      - name: Check documentation release selection
+        run: python3 -B -m unittest discover -s automation/tests -p test_release_source.py
       - name: Run unit tests
         run: npm test
       - name: Generate Next.js types

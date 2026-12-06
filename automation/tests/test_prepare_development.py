@@ -43,6 +43,8 @@ class PrepareDevelopmentTests(unittest.TestCase):
         spec = importlib.util.spec_from_file_location('prepare_development', SCRIPT)
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
+        from test_release_source import allow_concrete_fixture
+        allow_concrete_fixture(module)
         temporary = tempfile.TemporaryDirectory(prefix='synthetic-preparation-')
         self.addCleanup(temporary.cleanup)
         root = Path(temporary.name) / 'site'
@@ -99,6 +101,17 @@ class PrepareDevelopmentTests(unittest.TestCase):
     def prepare(self, module, root, output, commit=NEW):
         with patch.object(urllib.request.OpenerDirector, 'open', side_effect=self.http):
             return module.prepare_development(root, output, commit)
+
+
+    def test_pinned_issue_template_config_is_inert_evidence_not_a_general_yaml_allowlist(self):
+        root, output, module = self.fixture()
+        name = '.github/ISSUE_TEMPLATE/config.yml'
+        (root / 'automation/blueprints/coming-soon.json').write_text(json.dumps({'evidence': [{'path': name}]}))
+        self.replies[f'{RAW}/{NEW}/{name}'] = b'blank_issues_enabled: false\n'
+        self.prepare(module, root, output)
+        self.assertEqual((output / name).read_bytes(), self.replies[f'{RAW}/{NEW}/{name}'])
+        with self.assertRaises(ValueError):
+            module.require_source_path('.github/workflows/build.yml')
 
     def test_a_renamed_evidence_file_is_not_required_at_its_old_path(self):
         root, output, module = self.fixture()
@@ -448,12 +461,12 @@ class PrepareDevelopmentTests(unittest.TestCase):
 
     def policy_fixture(self):
         from test_release_source import POLICY, release
-        root, output, module = self.fixture()
-        source = {'repository': 'pubky/paykit-rs', 'kind': 'tag', 'ref': 'synthetic/v-next'}
+        root, output, module = self.fixture(ref='v0.1.1-rc9')
+        source = {'repository': 'pubky/paykit-rs', 'kind': 'tag', 'ref': 'v0.1.1-rc9'}
         (root / 'docs-generation.json').write_text(json.dumps({'source': POLICY}))
         selected = release(tag=source['ref'])
         frozen = {'action': 'refresh_needed', 'sourcePolicy': POLICY, 'sourceSelection': source,
-                  'sourceCommit': NEW, 'release': {k: selected[k] for k in ('id', 'tag_name', 'published_at', 'prerelease', 'html_url')}}
+                  'sourceObject': OBJECT, 'qualifiedRef': self.qualified, 'sourceCommit': NEW, 'release': {k: selected[k] for k in ('id', 'tag_name', 'published_at', 'prerelease', 'html_url')}}
         selection = output.parent / 'gate.json'
         selection.write_text(json.dumps(frozen))
         self.replies[API + '/releases/' + str(selected['id'])] = json.dumps(selected).encode()
@@ -496,21 +509,13 @@ class PrepareDevelopmentTests(unittest.TestCase):
         index = json.loads((output / 'index.json').read_bytes())
         self.assertEqual(index['ref'], frozen['sourceSelection']['ref'])
 
-    def test_standalone_preparation_discovers_newest_once_then_checks_expected_commit(self):
-        from test_release_source import release
-        root, output, module, _, frozen = self.policy_fixture()
-        self.replies[API + '/releases?per_page=100&page=1'] = json.dumps([
-            release(1, 'old', '2030-01-01T00:00:00Z', prerelease=False),
-            release(tag=frozen['sourceSelection']['ref'])]).encode()
+    def test_dynamic_preparation_requires_frozen_selection_before_http(self):
+        root, output, module, _, _ = self.policy_fixture()
         with patch.object(urllib.request.OpenerDirector, 'open', side_effect=self.http):
-            try:
+            with self.assertRaisesRegex(ValueError, 'frozen selection'):
                 module.prepare_development(root, output, NEW)
-            except (KeyError, AttributeError) as error:
-                self.fail('Standalone preparation must resolve the release policy: ' + str(error))
-        index = json.loads((output / 'index.json').read_bytes())
-        self.assertEqual(index['version']['release'], frozen['release'])
-        self.assertEqual(self.calls.count(API + '/releases?per_page=100&page=1'), 1)
-        self.assertEqual(index['commit'], NEW)
+        self.assertEqual(self.calls, [])
+        self.assertFalse(output.exists())
 
     def test_frozen_selection_is_validated_against_policy_before_http(self):
         root, output, module, selection, frozen = self.policy_fixture()
@@ -559,27 +564,24 @@ class PrepareDevelopmentTests(unittest.TestCase):
         self.assertIs(index.get('publicOnly'), True)
 
     def stable_fixture(self, previous='d' * 40):
-        from test_release_source import POLICY, STABLE, release
+        from test_release_source import POLICY, release
         root, output, module = self.fixture(ref='v1.2.3')
-        (root / 'docs-generation.json').write_text(json.dumps({'source': POLICY, 'releasedSource': STABLE}))
-        document = root / 'content/docs/released.json'
+        (root / 'docs-generation.json').write_text(json.dumps({'source': POLICY}))
+        document = root / 'content/docs/coming-soon.json'
         document.write_text(json.dumps({'version': {'commit': previous}}))
-        blueprint = root / 'automation/blueprints'
-        (blueprint / 'released.json').write_bytes((blueprint / 'coming-soon.json').read_bytes())
-        (blueprint / 'coming-soon.json').write_text('{"evidence":[{"path":"wrong-coming-soon.md"}]}')
         files = [] if previous == NEW else json.loads(self.replies[self.compare_url])['files']
         compare = comparison(previous, NEW, files)
         self.replies[API + f'/compare/{previous}...{NEW}'] = json.dumps(compare).encode()
         self.replies.setdefault(f'{RAW}/{previous}/paykit-lib/Cargo.toml', self.previous)
         row = release(tag='v1.2.3', prerelease=False)
         frozen = {'sourceSelection': {'repository': 'pubky/paykit-rs', 'kind': 'tag', 'ref': row['tag_name']},
-                  'sourcePolicy': STABLE, 'release': {k: v for k, v in row.items() if k != 'draft'},
+                  'sourcePolicy': POLICY, 'release': {k: v for k, v in row.items() if k != 'draft'},
                   'sourceCommit': NEW, 'sourceObject': OBJECT, 'qualifiedRef': self.qualified,
                   'documentationCommit': previous, 'documentationContentHash': hashlib.sha256(document.read_bytes()).hexdigest()}
         self.replies[API + '/releases/' + str(row['id'])] = json.dumps(row).encode()
         gate = output.parent / 'gate.json'
-        gate.write_text(json.dumps({'action': 'refresh_needed', 'refreshVersions': ['released'],
-                                    'sourceCommit': 'e' * 40, 'selections': {'released': frozen}}))
+        gate.write_text(json.dumps({'action': 'refresh_needed', 'refreshVersions': ['coming-soon'],
+                                    'sourceCommit': 'e' * 40, 'selections': {'coming-soon': frozen}}))
         return root, output, module, gate, frozen
 
     def publish_fixture_package(self, package, *, yanked=False, fault=None):
@@ -607,14 +609,14 @@ class PrepareDevelopmentTests(unittest.TestCase):
         self.replies[f'{RAW}/{NEW}/{package}/src/synthetic.rs'] = rust if fault != 'rust' else b'// Different source\n'
         return archive_url
 
-    def test_released_cli_uses_its_frozen_selection_and_verifies_available_crates(self):
+    def test_stable_cli_uses_frozen_selection_and_reports_registry_observations(self):
         root, output, module, gate, frozen = self.stable_fixture()
         lib = self.publish_fixture_package('paykit-lib')
         sdk = self.publish_fixture_package('paykit-sdk')
         ffi = self.publish_fixture_package('paykit-ffi', yanked=True)
         stdout = io.StringIO()
         with patch.object(module, '__file__', str(root / 'automation/prepare_development.py')), \
-                patch.object(sys, 'argv', ['prepare_development.py', '--version', 'released', '--output', str(output),
+                patch.object(sys, 'argv', ['prepare_development.py', '--version', 'coming-soon', '--output', str(output),
                                           '--commit', NEW, '--selection', str(gate)]), \
                 patch.object(urllib.request.OpenerDirector, 'open', side_effect=self.http), \
                 contextlib.redirect_stdout(stdout):
@@ -628,54 +630,60 @@ class PrepareDevelopmentTests(unittest.TestCase):
         self.assertEqual(index['object'], version['object'])
         self.assertEqual(version['object'], frozen['sourceObject'])
         self.assertEqual(version['release'], frozen['release'])
-        self.assertEqual(version['releaseUrl'], frozen['release']['html_url'])
-        for package, archive in [('paykit-lib', lib), ('paykit-sdk', sdk)]:
-            self.assertIn(archive, self.calls)
-            self.assertEqual(version['packages'][package]['verifiedSource'], {'sourceCommit': NEW, 'verifiedRustFiles': 1})
-            self.assertEqual((output / 'registry' / f'{package}.crate').read_bytes(), self.replies[archive])
-        ffi_metadata = version['packages']['paykit-ffi']
-        self.assertIs(ffi_metadata['yanked'], True)
-        self.assertIs(ffi_metadata['published'], False)
-        self.assertNotIn('referenceUrl', ffi_metadata)
-        self.assertNotIn(ffi, self.calls)
+        for package, archive in [('paykit-lib', lib), ('paykit-sdk', sdk), ('paykit-ffi', ffi)]:
+            info = version['packages'][package]
+            self.assertTrue(info['published'])
+            self.assertEqual(info['yanked'], package == 'paykit-ffi')
+            self.assertNotIn('verifiedSource', info)  # Git-pinned docs do not certify crate contents.
+            self.assertNotIn(archive, self.calls)
         self.assertFalse(any('/releases?' in url for url in self.calls))
 
     def test_released_refuses_missing_frozen_selection_or_frozen_object_drift_before_downloads(self):
         root, output, module, gate, _ = self.stable_fixture()
         with patch.object(urllib.request.OpenerDirector, 'open', side_effect=self.http):
             with self.assertRaisesRegex(ValueError, 'frozen selection'):
-                module.prepare_development(root, output, NEW, version='released')
+                module.prepare_development(root, output, NEW, version='coming-soon')
             self.assertEqual(self.calls, [])
             # A new annotated tag object at the same commit must not pass.
             self.replies[self.ref_url] = json.dumps({'ref': self.qualified, 'object': {'type': 'tag', 'sha': '9' * 40}}).encode()
             self.replies[API + '/git/tags/' + '9' * 40] = json.dumps({'sha': '9' * 40, 'object': {'type': 'commit', 'sha': NEW}}).encode()
             with self.assertRaisesRegex(ValueError, 'object.*moved|object.*frozen'):
-                module.prepare_development(root, output, NEW, selection=gate, version='released')
+                module.prepare_development(root, output, NEW, selection=gate, version='coming-soon')
         self.assertFalse(output.exists())
         self.assertNotIn(API + '/git/tags/' + '9' * 40, self.calls)
 
-    def test_released_refuses_unavailable_library_or_disagreeing_public_archive(self):
-        for fault, expected in [('missing', 'unavailable'), ('yanked', 'yanked'), ('commit', 'commit'),
-                                ('rust', 'implementation differs'), ('checksum', 'checksum'),
+    def test_stable_git_release_does_not_require_a_registry_publication(self):
+        root, output, module, gate, _ = self.stable_fixture()
+        with patch.object(urllib.request.OpenerDirector, 'open', side_effect=self.http):
+            module.prepare_development(root, output, NEW, selection=gate)
+        version = json.loads((output / 'index.json').read_bytes())['version']
+        self.assertEqual(version['tag'], 'v1.2.3')
+        self.assertTrue(all(not pkg['published'] for pkg in version['packages'].values()))
+
+    def test_optional_crate_verifier_rejects_mismatched_downloads(self):
+        from verify_stable_package import verify_published_package
+        for fault, expected in [('commit', 'commit'), ('rust', 'implementation differs'), ('checksum', 'checksum'),
                                 ('duplicate-vcs', 'VCS receipt'), ('unsafe-path', 'Unsafe source path')]:
             with self.subTest(fault=fault):
-                root, output, module, gate, _ = self.stable_fixture()
-                if fault != 'missing':
-                    self.publish_fixture_package('paykit-lib', fault=fault, yanked=fault == 'yanked')
-                with patch.object(urllib.request.OpenerDirector, 'open', side_effect=self.http):
-                    with self.assertRaisesRegex(ValueError, expected):
-                        module.prepare_development(root, output, NEW, selection=gate, version='released')
-                self.assertFalse(output.exists())
-                self.assertFalse(any('/../' in url for url in self.calls))
+                _, _, module = self.fixture()
+                url = self.publish_fixture_package('paykit-lib', fault=fault)
+                version = '0.0.1-synthetic'
+                index = json.loads(self.replies[f'https://crates.io/api/v1/crates/paykit-lib/{version}'])['version']
+                def read(path):
+                    module.require_source_path(path)
+                    return self.replies[f'{RAW}/{NEW}/{path}']
+                with self.assertRaisesRegex(ValueError, expected):
+                    verify_published_package('paykit-lib', {'version': version, 'checksum': index['checksum']},
+                                             NEW, self.replies[url], read)
 
     def test_versioned_gate_refuses_an_incomplete_or_wrong_version_selection_before_http(self):
         for fault in ('sourceObject', 'qualifiedRef', 'documentationContentHash', 'track'):
             with self.subTest(fault=fault):
                 root, output, module, gate, _ = self.stable_fixture()
                 body = json.loads(gate.read_bytes())
-                selection = body['selections']['released']
+                selection = body['selections']['coming-soon']
                 if fault == 'track':
-                    body['selections']['coming-soon'] = body['selections'].pop('released')
+                    body['selections']['WRONG'] = body['selections'].pop('coming-soon')
                 elif fault == 'documentationContentHash':
                     selection[fault] = '0' * 64
                 else:
@@ -683,7 +691,7 @@ class PrepareDevelopmentTests(unittest.TestCase):
                 gate.write_text(json.dumps(body))
                 with patch.object(urllib.request.OpenerDirector, 'open', side_effect=self.http):
                     with self.assertRaisesRegex(ValueError, 'selection|baseline'):
-                        module.prepare_development(root, output, NEW, selection=gate, version='released')
+                        module.prepare_development(root, output, NEW, selection=gate, version='coming-soon')
                 self.assertEqual(self.calls, [])
                 self.assertFalse(output.exists())
 
@@ -692,7 +700,7 @@ class PrepareDevelopmentTests(unittest.TestCase):
         from test_weekly_check import COMMIT, WeeklyCheckTests
         weekly = WeeklyCheckTests()
         self.addCleanup(weekly.doCleanups)
-        root, producer, deployed, upcoming, stable = weekly.dual_fixture()
+        root, producer, deployed, upcoming, stable = weekly.selected_fixture()
         preparation_root, output, preparation = self.fixture()
         (root / 'automation/blueprints').mkdir()
         (root / 'automation/blueprints/coming-soon.json').write_text('{"evidence":[]}')
@@ -731,7 +739,7 @@ class PrepareDevelopmentTests(unittest.TestCase):
         self.assertEqual(document.read_bytes(), original + b'\n')
 
     def test_versioned_preparation_requires_each_original_baseline_field_before_http(self):
-        for version, fixture in (('released', self.stable_fixture), ('coming-soon', self.policy_fixture)):
+        for version, fixture in (('coming-soon', self.stable_fixture), ('coming-soon', self.policy_fixture)):
             for absent in ('documentationCommit', 'documentationContentHash'):
                 with self.subTest(version=version, absent=absent):
                     root, output, module, gate, frozen = fixture()

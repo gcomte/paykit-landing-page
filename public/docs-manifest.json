@@ -1,10 +1,6 @@
 {
   "fingerprint": "832fc674a42f0046fcf3183531946976eb1567eacd0b3e8095fb9cb0c55526b6",
   "sources": {
-    "released": {
-      "commit": "dd8e75e5588cf7a0b3b45cacbab9125576ee90df",
-      "tag": "v0.1.0"
-    },
     "coming-soon": {
       "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
       "tag": "v0.1.1-rc9",
@@ -13,8 +9,7 @@
     }
   },
   "contentHashes": {
-    "released": "8d49d65a0bc5e1c3ecff4bbd70655b66af63d0e027d3b429c112c4d4a4a39426",
-    "coming-soon": "cd632022f5906b0ded2a27924a76b5dac85a772957d473dbea7de9e9f329e3a8"
+    "coming-soon": "aec5c6bea449b6d46d2905f267727f4adb5c5bb52af04fcabb75bbfb8a85f107"
   },
   "pageRefresh": {
     "version": "coming-soon",

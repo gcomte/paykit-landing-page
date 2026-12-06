@@ -1,5 +1,5 @@
 import {
-  defaultDocumentationVersion, documentationPath, documentationVersions, getDocumentation,
+  defaultDocumentationVersion, documentationPath, getDocumentation,
 } from "./content";
 
 // Only catalogue metadata, not a second Paykit narrative or homepage projection.
@@ -14,31 +14,19 @@ const text = (value: string) => value.replace(/\s+/g, " ").replace(/[&\\\x60*_[\
 });
 
 export async function documentationGuide(): Promise<string> {
-  const versions = [defaultDocumentationVersion,
-    ...documentationVersions.filter((version) => version !== defaultDocumentationVersion)];
-  const snapshots = await Promise.all(versions.map(async (version) => ({
-    version, documentation: await getDocumentation(version),
-  })));
+  const documentation = await getDocumentation(defaultDocumentationVersion);
+  const source = documentation.version;
   const lines = [
     "# Paykit", "",
     "> Documentation catalogue: payment coordination, components, flows, responsibilities, wallet and point-of-sale guides, glossary and resources.", "",
-    `Default documented snapshot: ${text(snapshots[0].documentation.version.label)} (${defaultDocumentationVersion}). Choose the matching documented snapshot below.`, "",
-  ];
-  // Snapshot provenance precedes the H2 resource lists.
-  for (const { version, documentation } of snapshots) {
-    const source = documentation.version;
-    lines.push(`${version}: ${text(source.label)}. Source commit: ${text(source.commit)}. ` +
+    `Documented release: ${text(source.label)}. Source commit: ${text(source.commit)}. ` +
       (documentation.lastUpdated ? `Generated: ${text(documentation.lastUpdated)}. ` : "") +
-      `[Exact source](<${source.sourceUrl}>).`, "");
-  }
-  lines.push("## Documentation", "",
-    `- [Docs entry](/docs/index.md): Overview for the default documented snapshot, ${text(snapshots[0].documentation.version.label)}.`, "");
-  for (const { version, documentation } of snapshots) {
-    lines.push(`## ${text(documentation.version.label)} (${version})`, "");
-    for (const page of documentation.pages) {
-      lines.push(`- [${text(page.title)}](${documentationPath(version, page.slug)}/index.md): ${text(page.description)}`);
-    }
-    lines.push("");
-  }
+      `[Exact source](<${source.sourceUrl}>).`, "",
+    `## Documentation: ${text(source.label)}`, "",
+    "- [Docs entry](/docs/index.md): Start with the Paykit overview.",
+    ...documentation.pages.map((page) =>
+      `- [${text(page.title)}](${documentationPath(page.slug)}/index.md): ${text(page.description)}`),
+    "",
+  ];
   return lines.join("\n");
 }

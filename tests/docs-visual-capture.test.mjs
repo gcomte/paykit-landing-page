@@ -29,7 +29,7 @@ async function withFixture(html, answer, check) {
       server.listen(0, '127.0.0.1', resolve);
     });
     const base = `http://127.0.0.1:${server.address().port}`;
-    const routes = ['/docs', '/docs/coming-soon/overview'];
+    const routes = ['/docs', '/docs/overview'];
     const htmlSha = createHash('sha256').update(html).digest('hex');
     const index = path.join(temp, 'reader-index.json');
     await writeFile(index, JSON.stringify({ kind: 'rendered-public-reader-input', version: 'coming-soon',

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check the public authoritative links actually emitted in both docs versions."""
+"""Check the public authoritative links emitted in the selected docs."""
 from concurrent.futures import ThreadPoolExecutor
 import json
 from pathlib import Path
@@ -27,14 +27,13 @@ def check(url):
 
 def main():
     urls = set()
-    for version in ("released", "coming-soon"):
-        document = json.loads((ROOT / f"content/docs/{version}.json").read_text())
-        urls.add(document["version"]["sourceUrl"])
-        urls.add(document["version"]["readiness"]["sourceUrl"])
-        for page in document["pages"]:
-            urls.update(link["href"] for link in page["sourceLinks"])
-            for section in page["sections"]:
-                urls.update(link["href"] for link in section.get("links", []) if link["href"].startswith("https:"))
+    document = json.loads((ROOT / "content/docs/coming-soon.json").read_text())
+    urls.add(document["version"]["sourceUrl"])
+    urls.add(document["version"]["readiness"]["sourceUrl"])
+    for page in document["pages"]:
+        urls.update(link["href"] for link in page["sourceLinks"])
+        for section in page["sections"]:
+            urls.update(link["href"] for link in section.get("links", []) if link["href"].startswith("https:"))
     with ThreadPoolExecutor(max_workers=4) as pool:
         results = list(pool.map(check, sorted(urls)))
     destination = ROOT / ".automation/external-links.json"

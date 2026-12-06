@@ -130,34 +130,19 @@ def prepared_sources(folder, track, policy, selected):
               f'registry metadata differs from package manifest: {pkg}')
         version = quote(info['version'], safe='')
         path = f'registry/{pkg}.body'
-        check(obs['bodyPath'] == path and obs['url'] == f'https://crates.io/api/v1/crates/{pkg}/{version}'
-              and type(obs['status']) is int and obs['status'] in (200, 404), f'wrong registry observation: {pkg}')
-        raw = body(path)  # A 404 body need not be JSON or contain a checksum.
-        published = obs['status'] == 200
+        check(obs['bodyPath'] == path, f'wrong registry body: {pkg}')
+        registry = preparer.registry_version(pkg, info['version'], obs, body(path))
+        published = registry is not None
         if published:
-            registry = parse(raw)['version']
-            check(registry['crate'] == pkg and registry['num'] == info['version'] and type(registry['yanked']) is bool
-                  and registry['yanked'] is info['yanked'] and registry['checksum'] == info['checksum']
-                  and repair.is_sha(info['checksum']), f'stale registry body: {pkg}')
-            published = track != 'released' or not registry['yanked']
+            check(registry['yanked'] is info['yanked'] and registry['checksum'] == info['checksum'],
+                  f'stale registry body: {pkg}')
         else:
             check(not {'checksum','yanked'}.intersection(info), f'unavailable package has registry metadata: {pkg}')
-        check(info['published'] is published and (track != 'released' or pkg != 'paykit-lib' or published),
-              f'registry availability mismatch: {pkg}')
+        check(info['published'] is published, f'registry availability mismatch: {pkg}')
         reference = f'https://docs.rs/{pkg}/{version}/{pkg.replace("-", "_")}/' if published else None
         check(info.get('referenceUrl') == reference, f'registry reference mismatch: {pkg}')
-        if track == 'released' and published:
-            archive = f'registry/{pkg}.crate'
-            check(obs['archivePath'] == archive and obs['archiveUrl'] == info['downloadUrl'] ==
-                  f'https://static.crates.io/crates/{pkg}/{pkg}-{version}.crate', f'wrong registry archive: {pkg}')
-            def source_at(name):
-                check(name in indexed, f'packaged file not indexed: {name}')
-                return body(name)
-            verified = preparer.verify_published_package(pkg, info, commit, body(archive), source_at)
-            check(encode(verified) == encode(info['verifiedSource']), f'stale package verification: {pkg}')
-        else:
-            check(not {'archivePath','archiveUrl'}.intersection(obs) and not {'downloadUrl','verifiedSource'}.intersection(info),
-                  f'unexpected archive verification: {pkg}')
+        check(not {'archivePath','archiveUrl'}.intersection(obs) and not {'downloadUrl','verifiedSource'}.intersection(info),
+              f'unexpected archive verification: {pkg}')
     return files
 
 

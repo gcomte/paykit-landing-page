@@ -9,7 +9,7 @@ import time
 import math
 from pathlib import Path
 from check_source import resolve_source_identity as resolve_source
-from release_source import configured_sources, read_public, select_sources, source_matches, source_metadata_issues
+from release_source import configured_sources, require_selected_corpus, read_public, select_sources, source_matches, source_metadata_issues
 
 
 RUN_BUDGET_SECONDS = 8 * 60 * 60
@@ -39,7 +39,7 @@ PROCESS_INPUTS = [
     'components/PaymentStory.module.css', 'lib/conference.mjs',
     'tests/homepage-markdown.test.mjs', 'tests/homepage-markdown-observe.py', 'tests/transpile-fixture.mjs',
     'tsconfig.json', 'next.config.ts', 'postcss.config.mjs', 'playwright.config.ts',
-    'tests/browser/landing-docs.spec.ts', 'public/docs-examples/coming-soon',
+    'tests/browser/landing-docs.spec.ts', 'public/docs-examples', 'public/docs-assets', 'scripts/check-docs-corpus.mjs',
     'tests/docs-*.test.mjs', 'tests/browser/docs*.spec.ts', 'tests/resources-policy.test.mjs',
     'automation/tests/test_check_source.py', 'automation/tests/test_refresh_page.py',
     'automation/tests/test_refresh_development.py', 'automation/tests/test_footer_generation_date.py',
@@ -65,6 +65,9 @@ def check_weekly(root, deployed_manifest, resolver=resolve_source, force=False, 
     if git(root, 'status', '--porcelain', '--untracked-files=normal'):
         raise ValueError('Weekly check requires a clean checkout')
     policies = configured_sources(json.loads((root / 'docs-generation.json').read_text()))
+    require_selected_corpus(root)
+    if set(deployed_manifest['sources']) != set(policies) or set(deployed_manifest['contentHashes']) != set(policies):
+        raise ValueError('Checkout or deployed documentation corpus does not match the selected version')
     documents, hashes = {}, {}
     for version in policies:
         body = (root / f'content/docs/{version}.json').read_bytes()
@@ -83,7 +86,7 @@ def check_weekly(root, deployed_manifest, resolver=resolve_source, force=False, 
     if not revision:
         raise ValueError('Missing documentation generation history')
     changed = sorted(git(root, 'diff', '--name-only', revision, 'HEAD', '--', *PROCESS_INPUTS).splitlines())
-    selections = select_sources(policies, resolver, fetcher, require_object='released' in policies)
+    selections = select_sources(policies, resolver, fetcher)
     source_changes, metadata_issues = set(), {}
     for version, frozen in selections.items():
         if not source_matches(documents[version], frozen):

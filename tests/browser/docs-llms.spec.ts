@@ -8,12 +8,10 @@ type Published = {
   pages: { slug: string; title: string; description: string; sourceLinks: { label: string; href: string }[] }[];
 };
 const config = JSON.parse(readFileSync("docs-generation.json", "utf8")) as { defaultVersion: string };
-const versions = [config.defaultVersion, ...["released", "coming-soon"].filter((v) => v !== config.defaultVersion)];
-const snapshots = versions.map((version) => ({ version,
-  documentation: JSON.parse(readFileSync(`content/docs/${version}.json`, "utf8")) as Published }));
+const doc = JSON.parse(readFileSync(`content/docs/${config.defaultVersion}.json`, "utf8")) as Published;
 const describedby = '</llms.txt>; rel="describedby"';
 
-test("llms guide has useful generated version-specific lists and the same root Markdown guide", async ({ page, request }) => {
+test("llms guide has useful a generated release catalogue and the same root Markdown guide", async ({ page, request }) => {
   const response = await request.get("/llms.txt");
   expect(response.status()).toBe(200);
   expect(response.headers()["content-type"]).toBe("text/plain; charset=utf-8");
@@ -33,21 +31,17 @@ test("llms guide has useful generated version-specific lists and the same root M
       headings: Array.from(document.querySelectorAll("h2"), (h) => h.textContent || ""),
       links: Array.from(document.querySelectorAll("a"), (a) => [a.getAttribute("href"), a.textContent]) };
   }, { html: marked.parse(body, { async: false }), guidance });
-  let previous = -1;
-  for (const { version, documentation: doc } of snapshots) {
-    expect(observed.guidance).toContain(doc.version.label);
-    expect(observed.guidance).toContain(doc.version.commit);
-    expect(observed.guidance).not.toContain(doc.version.readiness.notice);
-    expect(observed.guidance).toContain(doc.lastUpdated);
-    expect(guidance).toContain(doc.version.sourceUrl);
-    expect(guidance).not.toContain(doc.version.readiness.sourceUrl);
-    const position = observed.headings.findIndex((h) => h.includes(doc.version.label));
-    expect(position).toBeGreaterThan(previous);
-    previous = position;
-    for (const entry of doc.pages) {
-      expect(observed.links).toContainEqual([`/docs/${version}/${entry.slug}/index.md`, entry.title]);
-      expect(observed.text).toContain(entry.description);
-    }
+  expect(observed.guidance).toContain(doc.version.label);
+  expect(observed.guidance).toContain(doc.version.commit);
+  expect(observed.guidance).not.toContain(doc.version.readiness.notice);
+  expect(observed.guidance).toContain(doc.lastUpdated);
+  expect(guidance).toContain(doc.version.sourceUrl);
+  expect(guidance).not.toContain(doc.version.readiness.sourceUrl);
+  const position = observed.headings.findIndex((h) => h.includes(doc.version.label));
+  expect(position).toBeGreaterThanOrEqual(0);
+  for (const entry of doc.pages) {
+    expect(observed.links).toContainEqual([`/docs/${entry.slug}/index.md`, entry.title]);
+    expect(observed.text).toContain(entry.description);
   }
   for (const list of tokens.filter((t): t is Tokens.List => t.type === "list")) {
     for (const item of list.items) expect(item.text).toMatch(/^\[[^\n]+\]\([^)]+\): .+/);
@@ -60,11 +54,9 @@ test("llms guide has useful generated version-specific lists and the same root M
   expect(await markdown.text()).toBe(body);
 });
 
-test("HTTP Link discovery stays same-origin on homepage, docs entry and all versioned pages", async ({ request }) => {
+test("HTTP Link discovery stays same-origin on homepage, docs entry and all article pages", async ({ request }) => {
   const targets = [["/", "/index.md"], ["/docs", "/docs/index.md"]];
-  for (const { version, documentation } of snapshots) {
-    for (const entry of documentation.pages) targets.push([`/docs/${version}/${entry.slug}`, `/docs/${version}/${entry.slug}/index.md`]);
-  }
+  for (const entry of doc.pages) targets.push([`/docs/${entry.slug}`, `/docs/${entry.slug}/index.md`]);
   for (const [route, target] of targets) {
     const response = await request.get(route);
     expect(response.status(), route).toBe(200);
@@ -85,24 +77,22 @@ test("all docs .md aliases preserve exact current bodies and invalid-route statu
   expect(entry.status()).toBe(200);
   expect(entry.headers()["link"]).toBe(describedby);
   expect(await entry.body()).toEqual(await legacyEntry.body());
-  for (const { version, documentation: doc } of snapshots) {
-    for (const page of doc.pages) {
-      const base = `/docs/${version}/${page.slug}`;
-      const alias = await request.get(`${base}/index.md`);
-      const legacy = await request.get(`${base}/markdown`);
-      expect(alias.status(), base).toBe(200);
-      expect(alias.headers()["content-type"]).toBe("text/markdown; charset=utf-8");
-      expect(alias.headers()["x-content-type-options"]).toBe("nosniff");
-      expect(alias.headers()["link"]).toBe(describedby);
-      expect(await alias.body(), base).toEqual(await legacy.body());
-      const body = await alias.text();
-      expect(body).toContain(`Covers Paykit [${doc.version.tag ?? doc.version.ref ?? doc.version.label}](<https://github.com/pubky/paykit-rs/releases>)`);
-      expect(body).not.toMatch(/Source commit|View exact source/);
-      for (const source of page.sourceLinks) expect(marked.parse(body)).toContain(`href="${source.href}"`);
-      const date = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" })
-        .format(new Date(`${doc.lastUpdated}T00:00:00Z`));
-      expect(body).toContain(date);
-    }
+  for (const page of doc.pages) {
+    const base = `/docs/${page.slug}`;
+    const alias = await request.get(`${base}/index.md`);
+    const legacy = await request.get(`${base}/markdown`);
+    expect(alias.status(), base).toBe(200);
+    expect(alias.headers()["content-type"]).toBe("text/markdown; charset=utf-8");
+    expect(alias.headers()["x-content-type-options"]).toBe("nosniff");
+    expect(alias.headers()["link"]).toBe(describedby);
+    expect(await alias.body(), base).toEqual(await legacy.body());
+    const body = await alias.text();
+    expect(body).toContain(`Covers Paykit [${doc.version.tag ?? doc.version.ref ?? doc.version.label}](<https://github.com/pubky/paykit-rs/releases>)`);
+    expect(body).not.toMatch(/Source commit|View exact source/);
+    for (const source of page.sourceLinks) expect(marked.parse(body)).toContain(`href="${source.href}"`);
+    const date = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" })
+      .format(new Date(`${doc.lastUpdated}T00:00:00Z`));
+    expect(body).toContain(date);
   }
   for (const route of ["/docs/unknown/overview/index.md", "/docs/released/not-a-page/index.md"]) {
     expect((await request.get(route)).status()).toBe(404);

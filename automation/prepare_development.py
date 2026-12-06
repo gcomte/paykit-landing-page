@@ -10,7 +10,6 @@ import tomllib
 from urllib.parse import quote
 from release_source import (API, SHA, configured_sources, read_public, read_ref, release_identity,
                             select_source, validate_frozen)
-from verify_stable_package import MAX_CRATE_BYTES, verify_published_package
 
 RAW = 'https://raw.githubusercontent.com/pubky/paykit-rs'
 PACKAGES = ('paykit-lib', 'paykit-sdk', 'paykit-ffi')
@@ -28,7 +27,7 @@ def require_source_path(path):
     if (len(path) > 512 or not re.fullmatch(r'[A-Za-z0-9_./-]+', path)
             or any(part in ('', '.', '..', '.git') for part in parts)
             or parts[0] in ('previous', 'registry')
-            or not (path.endswith(('.rs', '.md')) or parts[-1] == 'Cargo.toml')):
+            or not (path == '.github/ISSUE_TEMPLATE/config.yml' or path.endswith(('.rs', '.md')) or parts[-1] == 'Cargo.toml')):
         raise ValueError('Unsafe source path: ' + path)
 
 
@@ -58,6 +57,20 @@ def read_compare(previous, commit, record):
     return compare
 
 
+def registry_version(package, version, observation, data):
+    url = f'https://crates.io/api/v1/crates/{package}/' + quote(version, safe='')
+    status = observation['status']
+    if observation['url'] != url or type(status) is not int or status not in (200, 404):
+        raise ValueError('Invalid registry observation')
+    if status == 404:
+        return None
+    row = json.loads(data)['version']
+    if (row['crate'] != package or row['num'] != version or type(row['yanked']) is not bool
+            or not re.fullmatch('[0-9a-f]{64}', row['checksum'])):
+        raise ValueError('Registry returned a different or malformed package')
+    return row
+
+
 def prepare_development(root, output, commit, selection=None, *, version='coming-soon'):
     root, output = Path(root), Path(output)
     empty_output(output)
@@ -66,9 +79,8 @@ def prepare_development(root, output, commit, selection=None, *, version='coming
     if version not in policies:
         raise ValueError('Unsupported documentation version or missing source policy')
     policy = policies[version]
-    stable = version == 'released'
-    if stable and selection is None:
-        raise ValueError('Released preparation requires a frozen selection')
+    if 'selection' in policy and selection is None:
+        raise ValueError('Release preparation requires a frozen selection')
     document = (root / f'content/docs/{version}.json').read_bytes()
     previous = json.loads(document)['version']['commit']
     blueprint = read(f'automation/blueprints/{version}.json')
@@ -85,7 +97,7 @@ def prepare_development(root, output, commit, selection=None, *, version='coming
         versioned = isinstance(gate, dict) and not weekly_fields.isdisjoint(gate)
         if versioned:
             tracks = gate.get('selections')
-            if not isinstance(tracks, dict):
+            if not isinstance(tracks, dict) or set(tracks) != {version}:
                 raise ValueError('Weekly gate requires a per-track selections map')
             frozen = tracks.get(version)
         else:
@@ -95,14 +107,14 @@ def prepare_development(root, output, commit, selection=None, *, version='coming
         baseline = {'documentationCommit': previous, 'documentationContentHash': hashlib.sha256(document).hexdigest()}
         if any(frozen.get(key) != value for key, value in baseline.items() if versioned or key in frozen):
             raise ValueError('Documentation baseline missing or changed since the frozen selection')
-    validate_frozen(policy, frozen, commit, require_object=stable or (selection is not None and 'released' in policies))
+    validate_frozen(policy, frozen, commit, require_object='selection' in policy)
     source = frozen['sourceSelection']
     kind, ref = source['kind'], source['ref']
     artifacts = {}
 
     def fetch(url, name, missing=False, limit=MAX_BYTES):
         status, data, _ = read_public(url, limit=limit, missing=missing)
-        if name.endswith(('.rs', '.md', 'Cargo.toml')) and '\x00' in data.decode('utf-8'):
+        if name.endswith(('.rs', '.md', 'Cargo.toml', '.yml')) and '\x00' in data.decode('utf-8'):
             raise ValueError('Source file is binary, not text: ' + name)
         artifacts[name] = data
         return status, data
@@ -151,8 +163,6 @@ def prepare_development(root, output, commit, selection=None, *, version='coming
                 'sourceUrl': f'https://github.com/pubky/paykit-rs/tree/{commit}', 'packages': {}}
     if 'selection' in policy:
         metadata['release'] = frozen['release']
-    if stable:
-        metadata['releaseUrl'] = frozen['release']['html_url']
     observations = []
     for package in PACKAGES:
         manifest = tomllib.loads(artifacts[package + '/Cargo.toml'].decode())
@@ -166,28 +176,13 @@ def prepare_development(root, output, commit, selection=None, *, version='coming
         status, data = fetch(url, body_path, missing=True)
         observation = {'url': url, 'status': status, 'bodyPath': body_path}
         observations.append(observation)
+        registry = registry_version(package, info['version'], observation, data)
         details = {'version': info['version'], 'rustVersion': info['rust-version'],
-                   'dependencies': manifest.get('dependencies', {}), 'published': status == 200}
+                   'dependencies': manifest.get('dependencies', {}), 'published': registry is not None}
         metadata['packages'][package] = details
-        if status == 200:
-            registry = json.loads(data)['version']
-            if (registry['crate'] != package or registry['num'] != info['version']
-                    or type(registry['yanked']) is not bool or not re.fullmatch('[0-9a-f]{64}', registry['checksum'])):
-                raise ValueError('Registry returned a different or malformed package')
-            details.update(yanked=registry['yanked'], checksum=registry['checksum'])
-            if stable and details['yanked']:
-                details['published'] = False  # An existing registry record is not an available stable package.
-            else:
-                details['referenceUrl'] = f'https://docs.rs/{package}/{version_component}/{package.replace("-", "_")}/'
-        if stable and package == 'paykit-lib' and not details['published']:
-            raise ValueError('Required Released paykit-lib package is unavailable or yanked')
-        if stable and details['published']:
-            download_url = f'https://static.crates.io/crates/{package}/{package}-{version_component}.crate'
-            archive_path = f'registry/{package}.crate'
-            data = fetch(download_url, archive_path, limit=MAX_CRATE_BYTES)[1]
-            details.update(downloadUrl=download_url,
-                           verifiedSource=verify_published_package(package, details, commit, data, source_at))
-            observation.update(archivePath=archive_path, archiveUrl=download_url)
+        if registry is not None:
+            details.update(checksum=registry['checksum'], yanked=registry['yanked'],
+                referenceUrl=f'https://docs.rs/{package}/{version_component}/{package.replace("-", "_")}/')
     index = {**source, 'publicOnly': True, 'commit': commit, 'object': object_sha, 'previousCommit': previous,
              'files': [files[path] for path in sorted(files)], 'version': metadata,
              'previousLibraryManifest': {'commit': previous, 'path': old_path, 'url': old_url,
@@ -209,7 +204,7 @@ def prepare_development(root, output, commit, selection=None, *, version='coming
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path, required=True, help='Empty task-owned absolute source directory')
-    parser.add_argument('--version', choices=('released', 'coming-soon'), default='coming-soon')
+    parser.add_argument('--version', choices=('coming-soon',), default='coming-soon')
     parser.add_argument('--commit', required=True, help='Expected exact 40-character commit from the weekly check')
     parser.add_argument('--selection', type=Path, help='Gate JSON: reuse its frozen release, never rediscover during preparation')
     args = parser.parse_args()

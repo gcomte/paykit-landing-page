@@ -1,5 +1,5 @@
 import { searchDocumentation } from "@/components/docs/search-index";
-import { isSearchScope, searchQueryLimit } from "@/components/docs/search-contract";
+import { searchQueryLimit } from "@/components/docs/search-contract";
 
 const maxBodyBytes = 2048;
 const headers = { "Cache-Control": "no-store" };
@@ -32,11 +32,11 @@ export async function POST(request: Request) {
   if (request.headers.get("Content-Type")?.split(";", 1)[0].trim().toLowerCase() !== "application/json") return invalid();
   const body = await readBody(request).catch(() => null);
   if (!body || typeof body !== "object") return invalid();
-  const { query, scope } = body as { query?: unknown; scope?: unknown };
-  if (typeof query !== "string" || query.length > searchQueryLimit || !isSearchScope(scope)) return invalid();
+  const { query } = body as { query?: unknown };
+  if (typeof query !== "string" || query.length > searchQueryLimit || "scope" in body) return invalid();
   if (!query.trim()) return Response.json([], { headers });
   try {
-    return Response.json(await searchDocumentation(query.trim(), scope), { headers });
+    return Response.json(await searchDocumentation(query.trim()), { headers });
   } catch {
     console.warn("[docs-search] index unavailable");
     return Response.json({ error: "Search is unavailable." }, { status: 503, headers });

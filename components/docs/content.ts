@@ -4,19 +4,12 @@ import path from "node:path";
 import { cache } from "react";
 import generationConfig from "../../docs-generation.json";
 
-export const documentationVersions = ["released", "coming-soon"] as const;
-export type DocumentationVersion = (typeof documentationVersions)[number];
-// Policy chooses future generation inputs, never the displayed document identity.
-const source: { repository: string; selection?: string; kind?: string; ref?: string } = generationConfig.source;
-const newestRelease = source.selection === "newest-release" && Object.keys(source).length === 2;
-const fixedRef = source.selection === undefined && typeof source.ref === "string" &&
-  ["branch", "tag"].includes(source.kind ?? "") &&
-  /^[A-Za-z0-9][A-Za-z0-9._/-]*$/.test(source.ref) &&
-  !source.ref.startsWith("refs/") && !source.ref.includes("..") &&
-  !source.ref.endsWith(".") && !source.ref.split("/").some((part) => !part || part.startsWith(".") || part.endsWith(".lock"));
-// Never silently substitute older docs for an invalid source selector.
-if (generationConfig.schemaVersion !== 1 || source.repository !== "pubky/paykit-rs" ||
-    !(newestRelease || fixedRef) || generationConfig.defaultVersion !== "coming-soon") {
+type DocumentationVersion = "coming-soon";
+// The selector chooses the next generation input; it is not the published identity.
+const source = generationConfig.source;
+if (generationConfig.schemaVersion !== 1 || generationConfig.defaultVersion !== "coming-soon" ||
+    "releasedSource" in generationConfig || source.repository !== "pubky/paykit-rs" ||
+    source.selection !== "stable-with-0.1.1-rc" || Object.keys(source).length !== 2) {
   throw new Error("Invalid docs-generation source selector.");
 }
 export const defaultDocumentationVersion: DocumentationVersion = generationConfig.defaultVersion;
@@ -60,21 +53,22 @@ export type Documentation = {
   pages: DocumentationPage[];
 };
 
-export function isDocumentationVersion(value: string): value is DocumentationVersion {
-  return documentationVersions.some((version) => version === value);
+export function coveredVersion({ version }: Documentation) {
+  return version.tag ?? version.ref ?? version.label;
 }
 
 export function isDocumentationSlug(value: string): value is DocumentationSlug {
   return documentationSlugs.some((slug) => slug === value);
 }
 
-export function documentationPath(version: DocumentationVersion, slug: DocumentationSlug) {
-  return `/docs/${version}/${slug}`;
+export function documentationPath(slug: DocumentationSlug) {
+  return `/docs/${slug}`;
 }
 
 // Content is generated and validated by the documentation pipeline. Read it on
 // the server only; never ship the complete source snapshots to the browser.
 export const getDocumentation = cache(async (version: DocumentationVersion): Promise<Documentation> => {
-  const file = path.join(process.cwd(), "content", "docs", `${version}.json`);
+  if (version !== defaultDocumentationVersion) throw new Error("Unknown documentation corpus.");
+  const file = path.join(process.cwd(), "content", "docs", "coming-soon.json");
   return JSON.parse(await readFile(file, "utf8")) as Documentation;
 });

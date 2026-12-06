@@ -54,7 +54,7 @@ def _validate_resources(page, document, version, sources, index, evidence):
                 required.add(match[1])
                 primary = True
                 continue
-            internal = re.fullmatch(r'/docs/' + re.escape(version) + r'/([a-z][a-z0-9-]*)(?:#([a-z][a-z0-9-]*))?', href)
+            internal = re.fullmatch(r'/docs/([a-z][a-z0-9-]*)(?:#([a-z][a-z0-9-]*))?', href)
             if internal:
                 target = next((p for p in document['pages'] if p['slug'] == internal[1]), None)
                 if target and (not internal[2] or internal[2] in {'docs-content', 'docs-title',
@@ -82,7 +82,7 @@ def _validate_resources(page, document, version, sources, index, evidence):
 
 def _refresh_reference(root, version, sources, slug):
     root, sources = Path(root), Path(sources)
-    if version not in ('released', 'coming-soon') or not sources.is_absolute():
+    if version != 'coming-soon' or not sources.is_absolute():
         raise ValueError('Choose an existing documentation version and absolute frozen sources directory')
     document_path = root / f'content/docs/{version}.json'
     evidence_path = root / f'automation/evidence/{version}.json'
@@ -159,7 +159,7 @@ def refresh_glossary(root, version, sources):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--version', choices=('released', 'coming-soon'), required=True)
+    parser.add_argument('--version', choices=('coming-soon',), required=True)
     parser.add_argument('--sources', type=Path, required=True,
                         help='Absolute frozen public source directory with index.json and evidence files')
     args = parser.parse_args()

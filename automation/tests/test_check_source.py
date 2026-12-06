@@ -19,14 +19,16 @@ class CheckSourceTests(unittest.TestCase):
         spec = importlib.util.spec_from_file_location('check_source', SCRIPT)
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
+        from test_release_source import allow_concrete_fixture
+        allow_concrete_fixture(module)
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
         root = Path(temporary.name)
         (root / 'content/docs').mkdir(parents=True)
-        config = {'source': {'repository': 'pubky/paykit-rs', 'kind': 'tag', 'ref': 'v-next'}}
+        config = {'source': {'repository': 'pubky/paykit-rs', 'kind': 'tag', 'ref': 'v1'}}
         (root / 'docs-generation.json').write_text(json.dumps(config))
         doc = {'version': {'commit': OLD, 'tag': 'v1'}, 'pages': [{'slug': 'overview'}]}
-        for version in ('released', 'coming-soon'):
+        for version in ('coming-soon',):
             (root / f'content/docs/{version}.json').write_text(json.dumps(doc))
         return root, module
 
@@ -38,7 +40,7 @@ class CheckSourceTests(unittest.TestCase):
         def resolve(repository, kind, ref):
             calls.append((repository, kind, ref))
             return OLD
-        result = module.check_source(root, 'released', 'overview', resolver=resolve)
+        result = module.check_source(root, 'coming-soon', 'overview', resolver=resolve)
         self.assertEqual(result['action'], 'skip')
         self.assertEqual(result['reason'], 'source_unchanged')
         self.assertEqual(calls, [('pubky/paykit-rs', 'tag', 'v1')])
@@ -48,14 +50,14 @@ class CheckSourceTests(unittest.TestCase):
 
     def test_force_requests_a_refresh_even_when_unchanged(self):
         root, module = self.fixture()
-        result = module.check_source(root, 'released', 'overview', force=True,
+        result = module.check_source(root, 'coming-soon', 'overview', force=True,
                                      resolver=lambda *args: OLD)
         self.assertEqual(result['action'], 'refresh_needed')
         self.assertEqual(result['reason'], 'forced')
 
     def test_explicit_modern_page_source_requires_complete_metadata_without_writing(self):
         root, module = self.fixture()
-        path = root / 'content/docs/released.json'
+        path = root / 'content/docs/coming-soon.json'
         original = json.loads(path.read_bytes())
         published = {**original['version'], 'kind': 'tag', 'ref': 'v1', 'label': 'v1',
                      'sourceUrl': f'https://github.com/pubky/paykit-rs/tree/{OLD}'}
@@ -66,14 +68,14 @@ class CheckSourceTests(unittest.TestCase):
                     del snapshot[absent]
                 path.write_text(json.dumps({**original, 'version': snapshot, 'lastUpdated': '2026-11-18'}))
                 before = path.read_bytes(), path.stat().st_mtime_ns
-                gate = module.check_source(root, 'released', 'overview', resolver=lambda *args: OLD)
+                gate = module.check_source(root, 'coming-soon', 'overview', resolver=lambda *args: OLD)
                 self.assertEqual(gate['action'], 'refresh_needed' if absent else 'skip')
                 self.assertEqual(gate['reason'], 'source_metadata_invalid' if absent else 'source_unchanged')
                 self.assertEqual(gate.get('sourceMetadataIssues'), [absent] if absent else None)
                 self.assertEqual((path.read_bytes(), path.stat().st_mtime_ns), before)
 
     def test_modern_catalog_snapshot_requires_consistent_ref_object_and_release(self):
-        from test_release_source import POLICY, release
+        from test_release_source import POLICY, release, stable, identity
         root, module = self.fixture()
         (root / 'docs-generation.json').write_text(json.dumps({'source': POLICY}))
         row = release()
@@ -101,7 +103,7 @@ class CheckSourceTests(unittest.TestCase):
                 path.write_text(json.dumps({**original, 'version': snapshot}))
                 before = path.read_bytes(), path.stat().st_mtime_ns
                 result = module.check_source(root, 'coming-soon', 'overview', resolver=lambda *args: identity,
-                                             fetcher=lambda _: ([row], ''))
+                                             fetcher=lambda _: ([stable(), row], ''))
                 self.assertEqual(result['action'], 'refresh_needed' if field else 'skip')
                 if field and (field != 'object' or invalid is None):
                     self.assertEqual(result.get('sourceMetadataIssues'), [field])
@@ -129,7 +131,7 @@ class CheckSourceTests(unittest.TestCase):
         def unavailable(*args):
             raise OSError('public source unavailable')
         with self.assertRaisesRegex(OSError, 'unavailable'):
-            module.check_source(root, 'released', 'overview', resolver=unavailable)
+            module.check_source(root, 'coming-soon', 'overview', resolver=unavailable)
 
     def test_resolver_keeps_tag_namespace_and_never_falls_back(self):
         from unittest.mock import patch
@@ -151,12 +153,12 @@ class CheckSourceTests(unittest.TestCase):
         import io
         import socket
         import sys
-        from test_release_source import POLICY, STABLE
+        from test_release_source import POLICY
         from unittest.mock import patch
         root, module = self.fixture()
-        (root / 'docs-generation.json').write_text(json.dumps({'source': POLICY, 'releasedSource': STABLE}))
+        (root / 'docs-generation.json').write_text(json.dumps({'source': POLICY}))
         output = io.StringIO()
-        with patch.object(sys, 'argv', ['check_source.py', '--version', 'released', '--page', 'overview']), \
+        with patch.object(sys, 'argv', ['check_source.py', '--version', 'coming-soon', '--page', 'overview']), \
                 patch.object(module, '__file__', str(root / 'automation/check_source.py')), \
                 patch.object(socket, 'getaddrinfo', side_effect=AssertionError('Offline CLI test reached DNS')), \
                 patch('release_source.read_public', side_effect=OSError('offline')) as catalog, \
@@ -172,7 +174,7 @@ class CheckSourceTests(unittest.TestCase):
 
     def test_development_policy_discovers_a_concrete_tag_and_returns_frozen_selection(self):
         from unittest.mock import patch
-        from test_release_source import POLICY, release
+        from test_release_source import POLICY, release, stable, identity
         import release_source
         root, module = self.fixture()
         (root / 'docs-generation.json').write_text(json.dumps({'source': POLICY}))
@@ -180,8 +182,8 @@ class CheckSourceTests(unittest.TestCase):
         calls = []
         def resolve(*args):
             calls.append(args)
-            return NEW
-        with patch.object(release_source, 'fetch_release_page', return_value=([release()], '')):
+            return identity(*args, commit=NEW)
+        with patch.object(release_source, 'fetch_release_page', return_value=([stable(), release()], '')):
             try:
                 result = module.check_source(root, 'coming-soon', 'overview', resolver=resolve)
             except KeyError as error:
@@ -194,18 +196,18 @@ class CheckSourceTests(unittest.TestCase):
         self.assertEqual(before, {p.relative_to(root): p.read_bytes() for p in root.rglob('*') if p.is_file()})
 
     def test_released_checks_highest_stable_not_its_current_document_tag(self):
-        from test_release_source import POLICY, STABLE, release
+        from test_release_source import POLICY, release, stable, identity
         root, module = self.fixture()
-        (root / 'docs-generation.json').write_text(json.dumps({'source': POLICY, 'releasedSource': STABLE}))
+        (root / 'docs-generation.json').write_text(json.dumps({'source': POLICY}))
         rc = release(tag='v5.0.0-rc.1', prerelease=False)
         stable = release(18, 'v1.9.0', '2030-01-02T00:00:00Z', prerelease=False)
         def resolve(repo, kind, ref):
             self.assertEqual((repo, kind, ref), ('pubky/paykit-rs', 'tag', stable['tag_name']))
             return {'sourceObject': 'c' * 40, 'sourceCommit': OLD, 'qualifiedRef': 'refs/tags/' + ref}
-        result = module.check_source(root, 'released', 'overview', resolver=resolve,
+        result = module.check_source(root, 'coming-soon', 'overview', resolver=resolve,
                                      fetcher=lambda _: ([rc, stable], ''))
         self.assertEqual(result['action'], 'refresh_needed')
-        self.assertEqual(result['sourcePolicy'], STABLE)
+        self.assertEqual(result['sourcePolicy'], POLICY)
         self.assertEqual(result['sourceObject'], 'c' * 40)
 
 if __name__ == '__main__':
