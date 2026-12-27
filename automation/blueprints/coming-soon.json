@@ -1,5 +1,5 @@
 {
-  "sourceCommit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+  "sourceCommit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
   "pages": [
     {
       "slug": "overview",
@@ -106,15 +106,15 @@
       "sourceLinks": [
         {
           "label": "Library scope",
-          "href": "https://github.com/pubky/paykit-rs/blob/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be/paykit-lib/README.md"
+          "href": "https://github.com/pubky/paykit-rs/blob/b890e0c4498ebdee4e321bcc33e0ee25c69c8292/paykit-lib/README.md"
         },
         {
           "label": "Application and payment adapter boundary",
-          "href": "https://github.com/pubky/paykit-rs/blob/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be/paykit-sdk/src/domain/adapters/mod.rs"
+          "href": "https://github.com/pubky/paykit-rs/blob/b890e0c4498ebdee4e321bcc33e0ee25c69c8292/paykit-sdk/src/domain/adapters/mod.rs"
         },
         {
           "label": "Official integration skill",
-          "href": "https://github.com/pubky/paykit-rs/blob/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be/skills/paykit/SKILL.md"
+          "href": "https://github.com/pubky/paykit-rs/blob/b890e0c4498ebdee4e321bcc33e0ee25c69c8292/skills/paykit/SKILL.md"
         }
       ]
     },
@@ -322,55 +322,55 @@
       "sourceLinks": [
         {
           "label": "SDK construction and dependencies",
-          "href": "https://github.com/pubky/paykit-rs/blob/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be/paykit-sdk/src/runtime/mod.rs"
+          "href": "https://github.com/pubky/paykit-rs/blob/b890e0c4498ebdee4e321bcc33e0ee25c69c8292/paykit-sdk/src/runtime/mod.rs"
         },
         {
           "label": "Session and payment adapter contracts",
-          "href": "https://github.com/pubky/paykit-rs/blob/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be/paykit-sdk/src/domain/adapters/mod.rs"
+          "href": "https://github.com/pubky/paykit-rs/blob/b890e0c4498ebdee4e321bcc33e0ee25c69c8292/paykit-sdk/src/domain/adapters/mod.rs"
         },
         {
           "label": "Atomic storage contract",
-          "href": "https://github.com/pubky/paykit-rs/blob/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be/paykit-sdk/src/storage/mod.rs"
+          "href": "https://github.com/pubky/paykit-rs/blob/b890e0c4498ebdee4e321bcc33e0ee25c69c8292/paykit-sdk/src/storage/mod.rs"
         },
         {
           "label": "UniFFI binding layer",
-          "href": "https://github.com/pubky/paykit-rs/blob/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be/paykit-ffi/src/lib.rs"
+          "href": "https://github.com/pubky/paykit-rs/blob/b890e0c4498ebdee4e321bcc33e0ee25c69c8292/paykit-ffi/src/lib.rs"
         },
         {
           "label": "Development request-read implementation",
-          "href": "https://github.com/pubky/paykit-rs/blob/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be/paykit-sdk/src/runtime/payment_request_read.rs"
+          "href": "https://github.com/pubky/paykit-rs/blob/b890e0c4498ebdee4e321bcc33e0ee25c69c8292/paykit-sdk/src/runtime/payment_request_read.rs"
         },
         {
           "label": "Development signed-out request-read test",
-          "href": "https://github.com/pubky/paykit-rs/blob/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be/paykit-sdk/src/runtime/tests/identity.rs"
+          "href": "https://github.com/pubky/paykit-rs/blob/b890e0c4498ebdee4e321bcc33e0ee25c69c8292/paykit-sdk/src/runtime/tests/identity.rs"
         },
         {
           "label": "Development receipt issuance and delivery views",
-          "href": "https://github.com/pubky/paykit-rs/blob/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be/paykit-sdk/src/runtime/receipts/issuance.rs"
+          "href": "https://github.com/pubky/paykit-rs/blob/b890e0c4498ebdee4e321bcc33e0ee25c69c8292/paykit-sdk/src/runtime/receipts/issuance.rs"
         },
         {
           "label": "Development FFI receipt status fields",
-          "href": "https://github.com/pubky/paykit-rs/blob/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be/paykit-ffi/src/receipts/mod.rs"
+          "href": "https://github.com/pubky/paykit-rs/blob/b890e0c4498ebdee4e321bcc33e0ee25c69c8292/paykit-ffi/src/receipts/mod.rs"
         },
         {
           "label": "App publication implementation",
-          "href": "https://github.com/pubky/paykit-rs/blob/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be/paykit-sdk/src/runtime/app_registry.rs#L310-L388"
+          "href": "https://github.com/pubky/paykit-rs/blob/b890e0c4498ebdee4e321bcc33e0ee25c69c8292/paykit-sdk/src/runtime/app_registry.rs#L310-L388"
         },
         {
           "label": "FFI client network routing",
-          "href": "https://github.com/pubky/paykit-rs/blob/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be/paykit-ffi/src/session.rs#L1044-L1070"
+          "href": "https://github.com/pubky/paykit-rs/blob/b890e0c4498ebdee4e321bcc33e0ee25c69c8292/paykit-ffi/src/session.rs#L1044-L1070"
         },
         {
           "label": "Pubky profile read routing",
-          "href": "https://github.com/pubky/paykit-rs/blob/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be/paykit-sdk/src/runtime/profiles.rs#L258-L291"
+          "href": "https://github.com/pubky/paykit-rs/blob/b890e0c4498ebdee4e321bcc33e0ee25c69c8292/paykit-sdk/src/runtime/profiles.rs#L258-L291"
         },
         {
           "label": "Migration-aware profile publication",
-          "href": "https://github.com/pubky/paykit-rs/blob/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be/paykit-sdk/src/runtime/pubky_app_profile.rs#L62-L116"
+          "href": "https://github.com/pubky/paykit-rs/blob/b890e0c4498ebdee4e321bcc33e0ee25c69c8292/paykit-sdk/src/runtime/pubky_app_profile.rs#L62-L116"
         },
         {
           "label": "Reservation-backed list sync and restart reuse",
-          "href": "https://github.com/pubky/paykit-rs/blob/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be/paykit-sdk/src/runtime/private_lists.rs#L422-L451"
+          "href": "https://github.com/pubky/paykit-rs/blob/b890e0c4498ebdee4e321bcc33e0ee25c69c8292/paykit-sdk/src/runtime/private_lists.rs#L422-L451"
         }
       ]
     },
@@ -445,7 +445,7 @@
             },
             {
               "label": "Rust SDK: claim a received request before preparation",
-              "href": "https://github.com/pubky/paykit-rs/blob/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be/paykit-sdk/src/runtime/payment_requests.rs#L352-L366"
+              "href": "https://github.com/pubky/paykit-rs/blob/b890e0c4498ebdee4e321bcc33e0ee25c69c8292/paykit-sdk/src/runtime/payment_requests.rs#L352-L366"
             }
           ],
           "diagram": {
@@ -505,7 +505,7 @@
           "links": [
             {
               "label": "Rust SDK: start or advance Encrypted Link recovery for the same peer",
-              "href": "https://github.com/pubky/paykit-rs/blob/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be/paykit-sdk/src/runtime/encrypted_links.rs#L669-L688"
+              "href": "https://github.com/pubky/paykit-rs/blob/b890e0c4498ebdee4e321bcc33e0ee25c69c8292/paykit-sdk/src/runtime/encrypted_links.rs#L669-L688"
             }
           ]
         },
@@ -556,15 +556,15 @@
             },
             {
               "label": "Rust SDK: private contact and received-request resolver inputs",
-              "href": "https://github.com/pubky/paykit-rs/blob/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be/paykit-sdk/src/runtime/payment_resolution.rs#L297-L347"
+              "href": "https://github.com/pubky/paykit-rs/blob/b890e0c4498ebdee4e321bcc33e0ee25c69c8292/paykit-sdk/src/runtime/payment_resolution.rs#L297-L347"
             },
             {
               "label": "Rust SDK: private stream receive modes",
-              "href": "https://github.com/pubky/paykit-rs/blob/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be/specs/paykit-sdk.md#receive-private-stream"
+              "href": "https://github.com/pubky/paykit-rs/blob/b890e0c4498ebdee4e321bcc33e0ee25c69c8292/specs/paykit-sdk.md#receive-private-stream"
             },
             {
               "label": "Rust SDK: Encrypted Link recovery (RecoveryRequired)",
-              "href": "https://github.com/pubky/paykit-rs/blob/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be/specs/paykit-sdk.md#encrypted-link-recovery-markers"
+              "href": "https://github.com/pubky/paykit-rs/blob/b890e0c4498ebdee4e321bcc33e0ee25c69c8292/specs/paykit-sdk.md#encrypted-link-recovery-markers"
             }
           ]
         }
@@ -572,27 +572,27 @@
       "sourceLinks": [
         {
           "label": "Public discovery implementation",
-          "href": "https://github.com/pubky/paykit-rs/blob/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be/paykit-lib/src/payment_endpoint.rs"
+          "href": "https://github.com/pubky/paykit-rs/blob/b890e0c4498ebdee4e321bcc33e0ee25c69c8292/paykit-lib/src/payment_endpoint.rs"
         },
         {
           "label": "Request parsing, serialization and sender roles",
-          "href": "https://github.com/pubky/paykit-rs/blob/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be/paykit-lib/src/payment_request/api.rs"
+          "href": "https://github.com/pubky/paykit-rs/blob/b890e0c4498ebdee4e321bcc33e0ee25c69c8292/paykit-lib/src/payment_request/api.rs"
         },
         {
           "label": "Separate public/private resolution paths",
-          "href": "https://github.com/pubky/paykit-rs/blob/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be/paykit-sdk/src/runtime/payment_resolution.rs"
+          "href": "https://github.com/pubky/paykit-rs/blob/b890e0c4498ebdee4e321bcc33e0ee25c69c8292/paykit-sdk/src/runtime/payment_resolution.rs"
         },
         {
           "label": "Local lifecycle state meanings",
-          "href": "https://github.com/pubky/paykit-rs/blob/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be/paykit-sdk/src/domain/payment_requests/mod.rs"
+          "href": "https://github.com/pubky/paykit-rs/blob/b890e0c4498ebdee4e321bcc33e0ee25c69c8292/paykit-sdk/src/domain/payment_requests/mod.rs"
         },
         {
           "label": "Development receipt issuance and delivery views",
-          "href": "https://github.com/pubky/paykit-rs/blob/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be/paykit-sdk/src/runtime/receipts/issuance.rs"
+          "href": "https://github.com/pubky/paykit-rs/blob/b890e0c4498ebdee4e321bcc33e0ee25c69c8292/paykit-sdk/src/runtime/receipts/issuance.rs"
         },
         {
           "label": "Request lifecycle reducer",
-          "href": "https://github.com/pubky/paykit-rs/blob/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be/paykit-sdk/src/domain/payment_requests/derivation/reducer.rs"
+          "href": "https://github.com/pubky/paykit-rs/blob/b890e0c4498ebdee4e321bcc33e0ee25c69c8292/paykit-sdk/src/domain/payment_requests/derivation/reducer.rs"
         }
       ]
     },
@@ -706,19 +706,19 @@
           "links": [
             {
               "label": "Paykit SDK: which homeserver version and storage backend to verify",
-              "href": "https://github.com/pubky/paykit-rs/blob/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be/paykit-sdk/README.md#L637-L649"
+              "href": "https://github.com/pubky/paykit-rs/blob/b890e0c4498ebdee4e321bcc33e0ee25c69c8292/paykit-sdk/README.md#L637-L649"
             },
             {
               "label": "Rust SDK: privileged shared-state recovery prerequisites and same-input retry",
-              "href": "https://github.com/pubky/paykit-rs/blob/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be/specs/paykit-sdk.md#L1911-L1933"
+              "href": "https://github.com/pubky/paykit-rs/blob/b890e0c4498ebdee4e321bcc33e0ee25c69c8292/specs/paykit-sdk.md#L1911-L1933"
             },
             {
               "label": "Rust SDK: restore_backup_state session and capability requirements",
-              "href": "https://github.com/pubky/paykit-rs/blob/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be/paykit-sdk/src/runtime/backup.rs#L19-L57"
+              "href": "https://github.com/pubky/paykit-rs/blob/b890e0c4498ebdee4e321bcc33e0ee25c69c8292/paykit-sdk/src/runtime/backup.rs#L19-L57"
             },
             {
               "label": "Shared storage: session scopes and identity-wide Paykit key",
-              "href": "https://github.com/pubky/paykit-rs/blob/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be/paykit-sdk/src/storage/pubky_shared.rs#L133-L139"
+              "href": "https://github.com/pubky/paykit-rs/blob/b890e0c4498ebdee4e321bcc33e0ee25c69c8292/paykit-sdk/src/storage/pubky_shared.rs#L133-L139"
             }
           ]
         },
@@ -777,23 +777,23 @@
       "sourceLinks": [
         {
           "label": "Application-owned financial responsibilities",
-          "href": "https://github.com/pubky/paykit-rs/blob/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be/paykit-sdk/src/domain/adapters/mod.rs"
+          "href": "https://github.com/pubky/paykit-rs/blob/b890e0c4498ebdee4e321bcc33e0ee25c69c8292/paykit-sdk/src/domain/adapters/mod.rs"
         },
         {
           "label": "Shared-state production requirements and privacy limits",
-          "href": "https://github.com/pubky/paykit-rs/blob/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be/paykit-sdk/src/storage/pubky_shared.rs#L97-L114"
+          "href": "https://github.com/pubky/paykit-rs/blob/b890e0c4498ebdee4e321bcc33e0ee25c69c8292/paykit-sdk/src/storage/pubky_shared.rs#L97-L114"
         },
         {
           "label": "Signed-key verification and peer pins",
-          "href": "https://github.com/pubky/paykit-rs/blob/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be/paykit-sdk/src/runtime/noise_key_authorization.rs"
+          "href": "https://github.com/pubky/paykit-rs/blob/b890e0c4498ebdee4e321bcc33e0ee25c69c8292/paykit-sdk/src/runtime/noise_key_authorization.rs"
         },
         {
           "label": "Official integration skill",
-          "href": "https://github.com/pubky/paykit-rs/blob/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be/skills/paykit/SKILL.md"
+          "href": "https://github.com/pubky/paykit-rs/blob/b890e0c4498ebdee4e321bcc33e0ee25c69c8292/skills/paykit/SKILL.md"
         },
         {
           "label": "Proposed v0.2 redesign — not implementation evidence",
-          "href": "https://github.com/pubky/paykit-rs/blob/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be/specs/v0.2/README.md"
+          "href": "https://github.com/pubky/paykit-rs/blob/b890e0c4498ebdee4e321bcc33e0ee25c69c8292/specs/v0.2/README.md"
         }
       ]
     },
@@ -1069,19 +1069,19 @@
           "links": [
             {
               "label": "Public payment lookup: get_payment_list signature and implementation",
-              "href": "https://github.com/pubky/paykit-rs/blob/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be/paykit-lib/src/payment_endpoint.rs#L284-L298"
+              "href": "https://github.com/pubky/paykit-rs/blob/b890e0c4498ebdee4e321bcc33e0ee25c69c8292/paykit-lib/src/payment_endpoint.rs#L284-L298"
             },
             {
               "label": "Public App Registry lookup: get_paykit_app_registry",
-              "href": "https://github.com/pubky/paykit-rs/blob/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be/paykit-lib/src/app_registry.rs#L485-L503"
+              "href": "https://github.com/pubky/paykit-rs/blob/b890e0c4498ebdee4e321bcc33e0ee25c69c8292/paykit-lib/src/app_registry.rs#L485-L503"
             },
             {
               "label": "Rust SDK: resolve_public_payment_request",
-              "href": "https://github.com/pubky/paykit-rs/blob/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be/paykit-sdk/src/runtime/payment_resolution.rs#L711-L736"
+              "href": "https://github.com/pubky/paykit-rs/blob/b890e0c4498ebdee4e321bcc33e0ee25c69c8292/paykit-sdk/src/runtime/payment_resolution.rs#L711-L736"
             },
             {
               "label": "Rust SDK: resolve_private_payment_request",
-              "href": "https://github.com/pubky/paykit-rs/blob/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be/paykit-sdk/src/runtime/payment_resolution.rs#L326-L338"
+              "href": "https://github.com/pubky/paykit-rs/blob/b890e0c4498ebdee4e321bcc33e0ee25c69c8292/paykit-sdk/src/runtime/payment_resolution.rs#L326-L338"
             },
             {
               "label": "Choose the application adapters",
@@ -1097,11 +1097,11 @@
             },
             {
               "label": "Rust SDK: claim a received request before preparing payment",
-              "href": "https://github.com/pubky/paykit-rs/blob/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be/paykit-sdk/src/runtime/payment_requests.rs#L352-L366"
+              "href": "https://github.com/pubky/paykit-rs/blob/b890e0c4498ebdee4e321bcc33e0ee25c69c8292/paykit-sdk/src/runtime/payment_requests.rs#L352-L366"
             },
             {
               "label": "Rust SDK: signed authorization when the session supplies a Paykit key",
-              "href": "https://github.com/pubky/paykit-rs/blob/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be/paykit-sdk/src/runtime/app_registry.rs#L853-L871"
+              "href": "https://github.com/pubky/paykit-rs/blob/b890e0c4498ebdee4e321bcc33e0ee25c69c8292/paykit-sdk/src/runtime/app_registry.rs#L853-L871"
             }
           ],
           "paragraphs": [
@@ -1112,23 +1112,23 @@
       "sourceLinks": [
         {
           "label": "Package manifest and compiler requirement",
-          "href": "https://github.com/pubky/paykit-rs/blob/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be/paykit-lib/Cargo.toml"
+          "href": "https://github.com/pubky/paykit-rs/blob/b890e0c4498ebdee4e321bcc33e0ee25c69c8292/paykit-lib/Cargo.toml"
         },
         {
           "label": "Endpoint values and public discovery implementation",
-          "href": "https://github.com/pubky/paykit-rs/blob/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be/paykit-lib/src/payment_endpoint.rs"
+          "href": "https://github.com/pubky/paykit-rs/blob/b890e0c4498ebdee4e321bcc33e0ee25c69c8292/paykit-lib/src/payment_endpoint.rs"
         },
         {
           "label": "Application-owned rail selection and execution boundary",
-          "href": "https://github.com/pubky/paykit-rs/blob/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be/paykit-sdk/src/domain/adapters/mod.rs"
+          "href": "https://github.com/pubky/paykit-rs/blob/b890e0c4498ebdee4e321bcc33e0ee25c69c8292/paykit-sdk/src/domain/adapters/mod.rs"
         },
         {
           "label": "Upstream public endpoint and fetch-limit tests",
-          "href": "https://github.com/pubky/paykit-rs/blob/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be/paykit-lib/src/tests/payment_endpoint.rs"
+          "href": "https://github.com/pubky/paykit-rs/blob/b890e0c4498ebdee4e321bcc33e0ee25c69c8292/paykit-lib/src/tests/payment_endpoint.rs"
         },
         {
           "label": "Official integration skill",
-          "href": "https://github.com/pubky/paykit-rs/blob/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be/skills/paykit/SKILL.md"
+          "href": "https://github.com/pubky/paykit-rs/blob/b890e0c4498ebdee4e321bcc33e0ee25c69c8292/skills/paykit/SKILL.md"
         }
       ]
     },
@@ -1471,19 +1471,19 @@
             },
             {
               "label": "Rust SDK: encrypted-link handshake and completion",
-              "href": "https://github.com/pubky/paykit-rs/blob/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be/specs/paykit-sdk.md#establish-encrypted-link"
+              "href": "https://github.com/pubky/paykit-rs/blob/b890e0c4498ebdee4e321bcc33e0ee25c69c8292/specs/paykit-sdk.md#establish-encrypted-link"
             },
             {
               "label": "Rust SDK: Encrypted Link recovery (RecoveryRequired)",
-              "href": "https://github.com/pubky/paykit-rs/blob/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be/specs/paykit-sdk.md#encrypted-link-recovery-markers"
+              "href": "https://github.com/pubky/paykit-rs/blob/b890e0c4498ebdee4e321bcc33e0ee25c69c8292/specs/paykit-sdk.md#encrypted-link-recovery-markers"
             },
             {
               "label": "Swift and Kotlin: set up and advance private links",
-              "href": "https://github.com/pubky/paykit-rs/blob/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be/paykit-ffi/README.md#private-links-and-stream-processing"
+              "href": "https://github.com/pubky/paykit-rs/blob/b890e0c4498ebdee4e321bcc33e0ee25c69c8292/paykit-ffi/README.md#private-links-and-stream-processing"
             },
             {
               "label": "Rust SDK: send the queued proposal to its payer",
-              "href": "https://github.com/pubky/paykit-rs/blob/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be/paykit-sdk/src/runtime/outbound_private.rs#L199-L209"
+              "href": "https://github.com/pubky/paykit-rs/blob/b890e0c4498ebdee4e321bcc33e0ee25c69c8292/paykit-sdk/src/runtime/outbound_private.rs#L199-L209"
             },
             {
               "label": "Payer wallet: claim the approved proposal before preparation",
@@ -1502,27 +1502,27 @@
       "sourceLinks": [
         {
           "label": "Package manifest and compiler requirement",
-          "href": "https://github.com/pubky/paykit-rs/blob/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be/paykit-lib/Cargo.toml"
+          "href": "https://github.com/pubky/paykit-rs/blob/b890e0c4498ebdee4e321bcc33e0ee25c69c8292/paykit-lib/Cargo.toml"
         },
         {
           "label": "Endpoint values and public discovery implementation",
-          "href": "https://github.com/pubky/paykit-rs/blob/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be/paykit-lib/src/payment_endpoint.rs"
+          "href": "https://github.com/pubky/paykit-rs/blob/b890e0c4498ebdee4e321bcc33e0ee25c69c8292/paykit-lib/src/payment_endpoint.rs"
         },
         {
           "label": "Request serialization and parser implementation",
-          "href": "https://github.com/pubky/paykit-rs/blob/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be/paykit-lib/src/payment_request/api.rs"
+          "href": "https://github.com/pubky/paykit-rs/blob/b890e0c4498ebdee4e321bcc33e0ee25c69c8292/paykit-lib/src/payment_request/api.rs"
         },
         {
           "label": "Upstream request round-trip and malformed-event tests",
-          "href": "https://github.com/pubky/paykit-rs/blob/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be/paykit-lib/src/tests/payment_request.rs"
+          "href": "https://github.com/pubky/paykit-rs/blob/b890e0c4498ebdee4e321bcc33e0ee25c69c8292/paykit-lib/src/tests/payment_request.rs"
         },
         {
           "label": "Idempotent proposal queueing contract",
-          "href": "https://github.com/pubky/paykit-rs/blob/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be/paykit-sdk/src/runtime/payment_requests.rs"
+          "href": "https://github.com/pubky/paykit-rs/blob/b890e0c4498ebdee4e321bcc33e0ee25c69c8292/paykit-sdk/src/runtime/payment_requests.rs"
         },
         {
           "label": "Official integration skill",
-          "href": "https://github.com/pubky/paykit-rs/blob/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be/skills/paykit/SKILL.md"
+          "href": "https://github.com/pubky/paykit-rs/blob/b890e0c4498ebdee4e321bcc33e0ee25c69c8292/skills/paykit/SKILL.md"
         }
       ]
     },
@@ -2069,23 +2069,23 @@
       "sourceLinks": [
         {
           "label": "Endpoint values and public discovery",
-          "href": "https://github.com/pubky/paykit-rs/blob/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be/paykit-lib/src/payment_endpoint.rs"
+          "href": "https://github.com/pubky/paykit-rs/blob/b890e0c4498ebdee4e321bcc33e0ee25c69c8292/paykit-lib/src/payment_endpoint.rs"
         },
         {
           "label": "Request, terms and proof types",
-          "href": "https://github.com/pubky/paykit-rs/blob/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be/paykit-lib/src/payment_request/types.rs"
+          "href": "https://github.com/pubky/paykit-rs/blob/b890e0c4498ebdee4e321bcc33e0ee25c69c8292/paykit-lib/src/payment_request/types.rs"
         },
         {
           "label": "Application and payment adapter responsibilities",
-          "href": "https://github.com/pubky/paykit-rs/blob/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be/paykit-sdk/src/domain/adapters/mod.rs"
+          "href": "https://github.com/pubky/paykit-rs/blob/b890e0c4498ebdee4e321bcc33e0ee25c69c8292/paykit-sdk/src/domain/adapters/mod.rs"
         },
         {
           "label": "Shared identity and private-link trust",
-          "href": "https://github.com/pubky/paykit-rs/blob/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be/paykit-sdk/README.md"
+          "href": "https://github.com/pubky/paykit-rs/blob/b890e0c4498ebdee4e321bcc33e0ee25c69c8292/paykit-sdk/README.md"
         },
         {
           "label": "Receipt issuance and derived delivery states",
-          "href": "https://github.com/pubky/paykit-rs/blob/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be/paykit-sdk/src/domain/receipts/records.rs"
+          "href": "https://github.com/pubky/paykit-rs/blob/b890e0c4498ebdee4e321bcc33e0ee25c69c8292/paykit-sdk/src/domain/receipts/records.rs"
         }
       ]
     },
@@ -2109,7 +2109,7 @@
           "links": [
             {
               "label": "Repository overview",
-              "href": "https://github.com/pubky/paykit-rs/blob/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be/README.md"
+              "href": "https://github.com/pubky/paykit-rs/blob/b890e0c4498ebdee4e321bcc33e0ee25c69c8292/README.md"
             },
             {
               "label": "Related: What Paykit does",
@@ -2131,7 +2131,7 @@
           "links": [
             {
               "label": "Library README",
-              "href": "https://github.com/pubky/paykit-rs/blob/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be/paykit-lib/README.md"
+              "href": "https://github.com/pubky/paykit-rs/blob/b890e0c4498ebdee4e321bcc33e0ee25c69c8292/paykit-lib/README.md"
             }
           ]
         },
@@ -2148,7 +2148,7 @@
           "links": [
             {
               "label": "SDK README",
-              "href": "https://github.com/pubky/paykit-rs/blob/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be/paykit-sdk/README.md"
+              "href": "https://github.com/pubky/paykit-rs/blob/b890e0c4498ebdee4e321bcc33e0ee25c69c8292/paykit-sdk/README.md"
             },
             {
               "label": "Related: Application adapters",
@@ -2170,7 +2170,7 @@
           "links": [
             {
               "label": "Mobile binding README",
-              "href": "https://github.com/pubky/paykit-rs/blob/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be/paykit-ffi/README.md"
+              "href": "https://github.com/pubky/paykit-rs/blob/b890e0c4498ebdee4e321bcc33e0ee25c69c8292/paykit-ffi/README.md"
             }
           ]
         },
@@ -2187,7 +2187,7 @@
           "links": [
             {
               "label": "Official upstream Paykit skill",
-              "href": "https://github.com/pubky/paykit-rs/blob/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be/skills/paykit/SKILL.md"
+              "href": "https://github.com/pubky/paykit-rs/blob/b890e0c4498ebdee4e321bcc33e0ee25c69c8292/skills/paykit/SKILL.md"
             }
           ]
         },
@@ -2209,7 +2209,7 @@
           "links": [
             {
               "label": "Shared-state storage contract",
-              "href": "https://github.com/pubky/paykit-rs/blob/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be/paykit-sdk/src/storage/pubky_shared.rs"
+              "href": "https://github.com/pubky/paykit-rs/blob/b890e0c4498ebdee4e321bcc33e0ee25c69c8292/paykit-sdk/src/storage/pubky_shared.rs"
             },
             {
               "label": "Related: Deployment prerequisites",
@@ -2229,7 +2229,7 @@
           "links": [
             {
               "label": "Changelog",
-              "href": "https://github.com/pubky/paykit-rs/blob/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be/CHANGELOG.md"
+              "href": "https://github.com/pubky/paykit-rs/blob/b890e0c4498ebdee4e321bcc33e0ee25c69c8292/CHANGELOG.md"
             }
           ]
         }
@@ -2237,15 +2237,15 @@
       "sourceLinks": [
         {
           "label": "Protocol overview",
-          "href": "https://github.com/pubky/paykit-rs/blob/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be/README.md"
+          "href": "https://github.com/pubky/paykit-rs/blob/b890e0c4498ebdee4e321bcc33e0ee25c69c8292/README.md"
         },
         {
           "label": "Stateful Rust integration",
-          "href": "https://github.com/pubky/paykit-rs/blob/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be/paykit-sdk/README.md"
+          "href": "https://github.com/pubky/paykit-rs/blob/b890e0c4498ebdee4e321bcc33e0ee25c69c8292/paykit-sdk/README.md"
         },
         {
           "label": "Official integration skill",
-          "href": "https://github.com/pubky/paykit-rs/blob/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be/skills/paykit/SKILL.md"
+          "href": "https://github.com/pubky/paykit-rs/blob/b890e0c4498ebdee4e321bcc33e0ee25c69c8292/skills/paykit/SKILL.md"
         }
       ]
     }
@@ -2254,43 +2254,43 @@
     {
       "id": "coming-soon-lib-package",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-lib/Cargo.toml",
       "startLine": 1,
       "endLine": 14,
-      "excerpt": "[package]\nname = \"paykit-lib\"\nversion = \"0.1.1-rc9\"\nauthors = [\"denys@synonym.to\"]\ndescription = \"Paykit library implementation\"\nlicense = \"MIT\"\nedition = \"2021\"\nrust-version = \"1.91.1\"\nrepository = \"https://github.com/pubky/paykit-rs\"\nhomepage = \"https://github.com/pubky/paykit-rs#readme\"\ndocumentation = \"https://docs.rs/paykit-lib\"\nreadme = \"README.md\"\nkeywords = [\"paykit\", \"payments\", \"routing\", \"pubky\"]\ncategories = [\"network-programming\", \"finance\"]",
-      "sourceHash": "4951b8547b654c9dd5f3b1eef17f9a81de8fc39dfa9b0e4a1b5ec644a0260fa4",
+      "excerpt": "[package]\nname = \"paykit-lib\"\nversion = \"0.1.1-rc10\"\nauthors = [\"denys@synonym.to\"]\ndescription = \"Paykit library implementation\"\nlicense = \"MIT\"\nedition = \"2021\"\nrust-version = \"1.91.1\"\nrepository = \"https://github.com/pubky/paykit-rs\"\nhomepage = \"https://github.com/pubky/paykit-rs#readme\"\ndocumentation = \"https://docs.rs/paykit-lib\"\nreadme = \"README.md\"\nkeywords = [\"paykit\", \"payments\", \"routing\", \"pubky\"]\ncategories = [\"network-programming\", \"finance\"]",
+      "sourceHash": "927345bcb01329009d2291c9c40a79526e683ab081657eda4ed0a02366fc4b21",
       "kind": "package",
       "claim": "The paykit-lib manifest declares this snapshot package version and Rust 1.91.1 minimum."
     },
     {
       "id": "coming-soon-sdk-package",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/Cargo.toml",
       "startLine": 1,
       "endLine": 14,
-      "excerpt": "[package]\nname = \"paykit-sdk\"\nversion = \"0.1.1-rc9\"\nauthors = [\"ben@synonym.to\", \"denys@synonym.to\"]\ndescription = \"Stateful Paykit SDK runtime\"\nlicense = \"MIT\"\nedition = \"2021\"\nrust-version = \"1.91.1\"\nrepository = \"https://github.com/pubky/paykit-rs\"\nhomepage = \"https://github.com/pubky/paykit-rs#readme\"\ndocumentation = \"https://docs.rs/paykit-sdk\"\nreadme = \"README.md\"\nkeywords = [\"paykit\", \"payments\", \"routing\", \"pubky\"]\ncategories = [\"network-programming\", \"finance\"]",
-      "sourceHash": "e171b0d2c928013564419c047d800f28434fb333101428d333d5e6f80c32550d",
+      "excerpt": "[package]\nname = \"paykit-sdk\"\nversion = \"0.1.1-rc10\"\nauthors = [\"ben@synonym.to\", \"denys@synonym.to\"]\ndescription = \"Stateful Paykit SDK runtime\"\nlicense = \"MIT\"\nedition = \"2021\"\nrust-version = \"1.91.1\"\nrepository = \"https://github.com/pubky/paykit-rs\"\nhomepage = \"https://github.com/pubky/paykit-rs#readme\"\ndocumentation = \"https://docs.rs/paykit-sdk\"\nreadme = \"README.md\"\nkeywords = [\"paykit\", \"payments\", \"routing\", \"pubky\"]\ncategories = [\"network-programming\", \"finance\"]",
+      "sourceHash": "6a0f4c8e1a87f49af90352dab9ae4691fd482d8d4556e982f6a644aa2cb0ffa4",
       "kind": "package",
       "claim": "The paykit-sdk manifest declares this snapshot package version and Rust 1.91.1 minimum."
     },
     {
       "id": "coming-soon-ffi-package",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-ffi/Cargo.toml",
       "startLine": 1,
       "endLine": 12,
-      "excerpt": "[package]\nname = \"paykit-ffi\"\nversion = \"0.1.1-rc9\"\nedition = \"2021\"\nrust-version = \"1.91.1\"\ndescription = \"UniFFI bindings for Paykit SDK targeting iOS and Android\"\nlicense = \"MIT\"\n\n[lib]\ncrate-type = [\"cdylib\", \"staticlib\", \"lib\"]\nname = \"paykit\"\npath = \"src/lib.rs\"",
-      "sourceHash": "30b06d309184a2284fc264bc7ffc04cd6b14707590d4feb057776fcf3e79278c",
+      "excerpt": "[package]\nname = \"paykit-ffi\"\nversion = \"0.1.1-rc10\"\nedition = \"2021\"\nrust-version = \"1.91.1\"\ndescription = \"UniFFI bindings for Paykit SDK targeting iOS and Android\"\nlicense = \"MIT\"\n\n[lib]\ncrate-type = [\"cdylib\", \"staticlib\", \"lib\"]\nname = \"paykit\"\npath = \"src/lib.rs\"",
+      "sourceHash": "c6eb24807fcb602be8f06d66d66d123dd9467c4951ac90dffff9c2ae938e80f5",
       "kind": "package",
       "claim": "paykit-ffi declares iOS/Android UniFFI SDK bindings; its package version does not establish registry publication."
     },
     {
       "id": "coming-soon-lib-scope",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-lib/README.md",
       "startLine": 1,
       "endLine": 5,
@@ -2302,7 +2302,7 @@
     {
       "id": "coming-soon-app-scope",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-lib/src/app.rs",
       "startLine": 7,
       "endLine": 26,
@@ -2314,7 +2314,7 @@
     {
       "id": "coming-soon-endpoint-id",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-lib/src/payment_endpoint.rs",
       "startLine": 40,
       "endLine": 95,
@@ -2326,7 +2326,7 @@
     {
       "id": "coming-soon-payload-list",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-lib/src/payment_endpoint.rs",
       "startLine": 110,
       "endLine": 159,
@@ -2338,7 +2338,7 @@
     {
       "id": "coming-soon-endpoint-write",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-lib/src/payment_endpoint.rs",
       "startLine": 174,
       "endLine": 185,
@@ -2350,7 +2350,7 @@
     {
       "id": "coming-soon-public-io",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-lib/src/pubky_routing.rs",
       "startLine": 136,
       "endLine": 163,
@@ -2362,7 +2362,7 @@
     {
       "id": "coming-soon-endpoint-read",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-lib/src/payment_endpoint.rs",
       "startLine": 284,
       "endLine": 298,
@@ -2374,7 +2374,7 @@
     {
       "id": "coming-soon-read-budget",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-lib/src/payment_endpoint.rs",
       "startLine": 300,
       "endLine": 336,
@@ -2386,7 +2386,7 @@
     {
       "id": "coming-soon-public-path-prefix",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-lib/src/pubky_routing.rs",
       "startLine": 33,
       "endLine": 38,
@@ -2398,7 +2398,7 @@
     {
       "id": "coming-soon-public-path",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-lib/src/pubky_routing.rs",
       "startLine": 529,
       "endLine": 540,
@@ -2410,7 +2410,7 @@
     {
       "id": "coming-soon-endpoint-test",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-lib/src/tests/payment_endpoint.rs",
       "startLine": 898,
       "endLine": 929,
@@ -2422,7 +2422,7 @@
     {
       "id": "coming-soon-amount",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-lib/src/payment_amount.rs",
       "startLine": 6,
       "endLine": 14,
@@ -2434,7 +2434,7 @@
     {
       "id": "coming-soon-amount-construction",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-lib/src/payment_amount.rs",
       "startLine": 30,
       "endLine": 58,
@@ -2446,7 +2446,7 @@
     {
       "id": "coming-soon-amount-test",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-lib/src/payment_amount.rs",
       "startLine": 66,
       "endLine": 77,
@@ -2458,7 +2458,7 @@
     {
       "id": "coming-soon-reference",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-lib/src/payment_reference.rs",
       "startLine": 10,
       "endLine": 33,
@@ -2470,7 +2470,7 @@
     {
       "id": "coming-soon-event-id",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-lib/src/event.rs",
       "startLine": 3,
       "endLine": 21,
@@ -2482,7 +2482,7 @@
     {
       "id": "coming-soon-request-id",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-lib/src/payment_request/types.rs",
       "startLine": 13,
       "endLine": 31,
@@ -2494,7 +2494,7 @@
     {
       "id": "coming-soon-terms",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-lib/src/payment_request/types.rs",
       "startLine": 1105,
       "endLine": 1127,
@@ -2506,7 +2506,7 @@
     {
       "id": "coming-soon-bound-endpoints",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-lib/src/payment_request/types.rs",
       "startLine": 1129,
       "endLine": 1146,
@@ -2518,7 +2518,7 @@
     {
       "id": "coming-soon-terms-build",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-lib/src/payment_request/types.rs",
       "startLine": 1172,
       "endLine": 1176,
@@ -2530,7 +2530,7 @@
     {
       "id": "coming-soon-request-construction",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-lib/src/payment_request/types.rs",
       "startLine": 246,
       "endLine": 270,
@@ -2542,7 +2542,7 @@
     {
       "id": "coming-soon-serialize",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-lib/src/payment_request/api.rs",
       "startLine": 83,
       "endLine": 98,
@@ -2554,7 +2554,7 @@
     {
       "id": "coming-soon-parse",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-lib/src/payment_request/api.rs",
       "startLine": 62,
       "endLine": 81,
@@ -2566,7 +2566,7 @@
     {
       "id": "coming-soon-parsed-access",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-lib/src/payment_request/types.rs",
       "startLine": 708,
       "endLine": 741,
@@ -2578,7 +2578,7 @@
     {
       "id": "coming-soon-request-send",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-lib/src/payment_request/api.rs",
       "startLine": 100,
       "endLine": 131,
@@ -2590,7 +2590,7 @@
     {
       "id": "coming-soon-private-message",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-lib/src/encrypted_link/private_application_message.rs",
       "startLine": 124,
       "endLine": 155,
@@ -2602,7 +2602,7 @@
     {
       "id": "coming-soon-roundtrip-test",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-lib/src/tests/payment_request.rs",
       "startLine": 248,
       "endLine": 258,
@@ -2614,7 +2614,7 @@
     {
       "id": "coming-soon-malformed-test",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-lib/src/tests/payment_request.rs",
       "startLine": 284,
       "endLine": 318,
@@ -2626,7 +2626,7 @@
     {
       "id": "coming-soon-sdk-new",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/runtime/mod.rs",
       "startLine": 254,
       "endLine": 256,
@@ -2638,19 +2638,19 @@
     {
       "id": "coming-soon-sdk-lib",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/Cargo.toml",
       "startLine": 28,
       "endLine": 28,
-      "excerpt": "paykit-lib = { path = \"../paykit-lib\", version = \"0.1.1-rc9\" }",
-      "sourceHash": "e171b0d2c928013564419c047d800f28434fb333101428d333d5e6f80c32550d",
+      "excerpt": "paykit-lib = { path = \"../paykit-lib\", version = \"0.1.1-rc10\" }",
+      "sourceHash": "6a0f4c8e1a87f49af90352dab9ae4691fd482d8d4556e982f6a644aa2cb0ffa4",
       "kind": "package",
       "claim": "The stateful SDK depends on paykit-lib."
     },
     {
       "id": "coming-soon-adapter-boundary",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/domain/adapters/mod.rs",
       "startLine": 45,
       "endLine": 51,
@@ -2662,7 +2662,7 @@
     {
       "id": "coming-soon-adapter-selection",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/domain/adapters/mod.rs",
       "startLine": 110,
       "endLine": 140,
@@ -2674,7 +2674,7 @@
     {
       "id": "coming-soon-session-provider",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/domain/adapters/mod.rs",
       "startLine": 9,
       "endLine": 20,
@@ -2690,7 +2690,7 @@
         "end": "pub trait StorageAdapter: Send + Sync {"
       },
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/storage/mod.rs",
       "startLine": 95,
       "endLine": 103,
@@ -2702,7 +2702,7 @@
     {
       "id": "coming-soon-shared-state",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/storage/pubky_shared.rs",
       "startLine": 97,
       "endLine": 114,
@@ -2714,7 +2714,7 @@
     {
       "id": "coming-soon-sdk-sync",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/runtime/public_endpoints.rs",
       "startLine": 27,
       "endLine": 48,
@@ -2726,7 +2726,7 @@
     {
       "id": "coming-soon-lifecycle",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/domain/payment_requests/mod.rs",
       "startLine": 64,
       "endLine": 89,
@@ -2738,7 +2738,7 @@
     {
       "id": "coming-soon-publish-app",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/runtime/app_registry.rs",
       "startLine": 310,
       "endLine": 388,
@@ -2750,7 +2750,7 @@
     {
       "id": "coming-soon-propose",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/runtime/payment_requests.rs",
       "startLine": 267,
       "endLine": 274,
@@ -2762,7 +2762,7 @@
     {
       "id": "coming-soon-idempotent-propose",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/runtime/payment_requests.rs",
       "startLine": 276,
       "endLine": 331,
@@ -2774,7 +2774,7 @@
     {
       "id": "coming-soon-private-resolution",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/runtime/payment_resolution.rs",
       "startLine": 297,
       "endLine": 347,
@@ -2786,7 +2786,7 @@
     {
       "id": "coming-soon-public-resolution",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/runtime/payment_resolution.rs",
       "startLine": 698,
       "endLine": 736,
@@ -2798,7 +2798,7 @@
     {
       "id": "coming-soon-noise-publish",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/runtime/noise_key_authorization.rs",
       "startLine": 11,
       "endLine": 27,
@@ -2810,7 +2810,7 @@
     {
       "id": "coming-soon-noise-pin",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/runtime/noise_key_authorization.rs",
       "startLine": 69,
       "endLine": 89,
@@ -2822,7 +2822,7 @@
     {
       "id": "coming-soon-noise-validate",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/runtime/noise_key_authorization.rs",
       "startLine": 139,
       "endLine": 170,
@@ -2834,7 +2834,7 @@
     {
       "id": "coming-soon-ffi",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-ffi/src/lib.rs",
       "startLine": 1,
       "endLine": 1,
@@ -2846,7 +2846,7 @@
     {
       "id": "coming-soon-scope-policy",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/README.md",
       "startLine": 18,
       "endLine": 27,
@@ -2858,7 +2858,7 @@
     {
       "id": "coming-soon-skill-link",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "skills/paykit/SKILL.md",
       "startLine": 1,
       "endLine": 17,
@@ -2870,7 +2870,7 @@
     {
       "id": "coming-soon-skill-privacy",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "skills/paykit/SKILL.md",
       "startLine": 80,
       "endLine": 84,
@@ -2882,7 +2882,7 @@
     {
       "id": "coming-soon-proof",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-lib/src/payment_request/types.rs",
       "startLine": 396,
       "endLine": 418,
@@ -2894,7 +2894,7 @@
     {
       "id": "coming-soon-read-helper",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/runtime/payment_request_read.rs",
       "startLine": 3,
       "endLine": 16,
@@ -2906,7 +2906,7 @@
     {
       "id": "coming-soon-read-helper-code",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/runtime/payment_request_read.rs",
       "startLine": 59,
       "endLine": 95,
@@ -2918,7 +2918,7 @@
     {
       "id": "coming-soon-read-helper-test",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/runtime/tests/identity.rs",
       "startLine": 205,
       "endLine": 247,
@@ -2930,7 +2930,7 @@
     {
       "id": "coming-soon-proposal-v02",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "specs/v0.2/README.md",
       "startLine": 3,
       "endLine": 9,
@@ -2942,7 +2942,7 @@
     {
       "id": "coming-soon-proposal-not-code",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "specs/v0.2/README.md",
       "startLine": 37,
       "endLine": 43,
@@ -2954,7 +2954,7 @@
     {
       "id": "coming-soon-storage-operation-contract",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/storage/mod.rs",
       "startLine": 95,
       "endLine": 144,
@@ -2966,7 +2966,7 @@
     {
       "id": "coming-soon-receiving-details-contract",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/domain/adapters/mod.rs",
       "startLine": 45,
       "endLine": 60,
@@ -2978,7 +2978,7 @@
     {
       "id": "coming-soon-session-key-ownership",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/storage/pubky_shared.rs",
       "startLine": 133,
       "endLine": 139,
@@ -2990,7 +2990,7 @@
     {
       "id": "coming-soon-read-helper-contract",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/runtime/payment_request_read.rs",
       "startLine": 40,
       "endLine": 58,
@@ -3002,7 +3002,7 @@
     {
       "id": "coming-soon-receipt-status",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/domain/receipts/records.rs",
       "startLine": 33,
       "endLine": 60,
@@ -3014,7 +3014,7 @@
     {
       "id": "coming-soon-receipt-status-code",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/domain/receipts/records.rs",
       "startLine": 298,
       "endLine": 340,
@@ -3026,7 +3026,7 @@
     {
       "id": "coming-soon-receipt-issued-read",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/runtime/receipts/issuance.rs",
       "startLine": 262,
       "endLine": 290,
@@ -3038,7 +3038,7 @@
     {
       "id": "coming-soon-receipt-issued-test",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/runtime/tests/receipts/issuance.rs",
       "startLine": 298,
       "endLine": 344,
@@ -3050,7 +3050,7 @@
     {
       "id": "coming-soon-receipt-ffi-status",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-ffi/src/receipts/mod.rs",
       "startLine": 66,
       "endLine": 84,
@@ -3062,7 +3062,7 @@
     {
       "id": "coming-soon-receipt-ffi-views",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-ffi/src/receipts/mod.rs",
       "startLine": 101,
       "endLine": 138,
@@ -3074,7 +3074,7 @@
     {
       "id": "coming-soon-receipt-list-code",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/runtime/receipts/issuance.rs",
       "startLine": 292,
       "endLine": 330,
@@ -3086,7 +3086,7 @@
     {
       "id": "coming-soon-receipt-delivery-test",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/runtime/tests/receipts/issuance.rs",
       "startLine": 827,
       "endLine": 881,
@@ -3098,7 +3098,7 @@
     {
       "id": "coming-soon-public-resolution-code",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/runtime/payment_resolution.rs",
       "startLine": 738,
       "endLine": 784,
@@ -3110,7 +3110,7 @@
     {
       "id": "coming-soon-rc9-ffi-network-contract",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-ffi/src/config.rs",
       "startLine": 45,
       "endLine": 60,
@@ -3122,7 +3122,7 @@
     {
       "id": "coming-soon-rc9-ffi-network-code",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-ffi/src/session.rs",
       "startLine": 1044,
       "endLine": 1070,
@@ -3134,7 +3134,7 @@
     {
       "id": "coming-soon-rc9-profile-paths",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/domain/contacts/profiles.rs",
       "startLine": 7,
       "endLine": 15,
@@ -3146,7 +3146,7 @@
     {
       "id": "coming-soon-rc9-profile-read",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/runtime/profiles.rs",
       "startLine": 258,
       "endLine": 291,
@@ -3158,7 +3158,7 @@
     {
       "id": "coming-soon-rc9-profile-write",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/runtime/pubky_app_profile.rs",
       "startLine": 62,
       "endLine": 116,
@@ -3170,7 +3170,7 @@
     {
       "id": "coming-soon-rc9-profile-scopes",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/domain/contacts/pubky_app.rs",
       "startLine": 11,
       "endLine": 69,
@@ -3182,7 +3182,7 @@
     {
       "id": "coming-soon-rc9-private-list-sync",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/runtime/private_lists.rs",
       "startLine": 422,
       "endLine": 451,
@@ -3194,7 +3194,7 @@
     {
       "id": "coming-soon-rc9-private-list-reuse",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/runtime/private_lists.rs",
       "startLine": 209,
       "endLine": 234,
@@ -3206,7 +3206,7 @@
     {
       "id": "coming-soon-rc9-private-list-clock",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/domain/endpoint_reservations/mod.rs",
       "startLine": 35,
       "endLine": 83,
@@ -3218,7 +3218,7 @@
     {
       "id": "coming-soon-rc9-private-list-unchanged",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/domain/endpoint_reservations/mod.rs",
       "startLine": 339,
       "endLine": 370,
@@ -3230,7 +3230,7 @@
     {
       "id": "coming-soon-rc9-private-list-ack",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/runtime/private_lists.rs",
       "startLine": 633,
       "endLine": 677,
@@ -3242,7 +3242,7 @@
     {
       "id": "coming-soon-rc9-private-list-tests",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/domain/endpoint_reservations/tests.rs",
       "startLine": 326,
       "endLine": 425,
@@ -3254,7 +3254,7 @@
     {
       "id": "coming-soon-local-acceptance-reducer",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/domain/payment_requests/derivation/reducer.rs",
       "startLine": 143,
       "endLine": 188,
@@ -3266,7 +3266,7 @@
     {
       "id": "coming-soon-local-proof-reducer",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/domain/payment_requests/derivation/reducer.rs",
       "startLine": 301,
       "endLine": 385,
@@ -3278,7 +3278,7 @@
     {
       "id": "coming-soon-local-acceptance-test",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/domain/payment_requests/tests/outbound_records/lifecycle.rs",
       "startLine": 3,
       "endLine": 54,
@@ -3290,7 +3290,7 @@
     {
       "id": "coming-soon-local-proof-test",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/domain/payment_requests/tests/outbound_records/lifecycle.rs",
       "startLine": 311,
       "endLine": 378,
@@ -3302,7 +3302,7 @@
     {
       "id": "coming-soon-glossary-request-states",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/domain/payment_requests/mod.rs",
       "startLine": 64,
       "endLine": 89,
@@ -3314,7 +3314,7 @@
     {
       "id": "coming-soon-glossary-acceptance-reducer",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/domain/payment_requests/derivation/reducer.rs",
       "startLine": 143,
       "endLine": 189,
@@ -3326,7 +3326,7 @@
     {
       "id": "coming-soon-glossary-acceptance-pending-test",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/domain/payment_requests/tests/outbound_records/lifecycle.rs",
       "startLine": 36,
       "endLine": 54,
@@ -3338,7 +3338,7 @@
     {
       "id": "coming-soon-glossary-app-id",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-lib/src/app.rs",
       "startLine": 7,
       "endLine": 20,
@@ -3350,7 +3350,7 @@
     {
       "id": "coming-soon-glossary-shared-identity",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/README.md",
       "startLine": 22,
       "endLine": 27,
@@ -3362,7 +3362,7 @@
     {
       "id": "coming-soon-glossary-link-transport",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "README.md",
       "startLine": 47,
       "endLine": 70,
@@ -3374,7 +3374,7 @@
     {
       "id": "coming-soon-glossary-link-authorization",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/README.md",
       "startLine": 35,
       "endLine": 52,
@@ -3386,7 +3386,7 @@
     {
       "id": "coming-soon-glossary-endpoint-payload",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-lib/src/payment_endpoint.rs",
       "startLine": 110,
       "endLine": 129,
@@ -3398,7 +3398,7 @@
     {
       "id": "coming-soon-glossary-financial-boundary",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/domain/adapters/mod.rs",
       "startLine": 45,
       "endLine": 51,
@@ -3410,7 +3410,7 @@
     {
       "id": "coming-soon-glossary-event-id",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-lib/src/event.rs",
       "startLine": 3,
       "endLine": 21,
@@ -3422,7 +3422,7 @@
     {
       "id": "coming-soon-glossary-idempotent-proposal",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/runtime/payment_requests.rs",
       "startLine": 276,
       "endLine": 331,
@@ -3434,7 +3434,7 @@
     {
       "id": "coming-soon-glossary-payment-adapter",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/domain/adapters/mod.rs",
       "startLine": 45,
       "endLine": 141,
@@ -3446,7 +3446,7 @@
     {
       "id": "coming-soon-glossary-receiving-details",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/domain/adapters/mod.rs",
       "startLine": 45,
       "endLine": 65,
@@ -3458,7 +3458,7 @@
     {
       "id": "coming-soon-glossary-payment-amount",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-lib/src/payment_amount.rs",
       "startLine": 6,
       "endLine": 14,
@@ -3470,7 +3470,7 @@
     {
       "id": "coming-soon-glossary-endpoint-pair",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "README.md",
       "startLine": 76,
       "endLine": 83,
@@ -3482,7 +3482,7 @@
     {
       "id": "coming-soon-glossary-endpoint-publication",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-lib/src/payment_endpoint.rs",
       "startLine": 174,
       "endLine": 185,
@@ -3494,7 +3494,7 @@
     {
       "id": "coming-soon-glossary-endpoint-type",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-lib/src/payment_endpoint.rs",
       "startLine": 7,
       "endLine": 38,
@@ -3506,7 +3506,7 @@
     {
       "id": "coming-soon-glossary-payment-list",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-lib/src/payment_endpoint.rs",
       "startLine": 154,
       "endLine": 159,
@@ -3518,7 +3518,7 @@
     {
       "id": "coming-soon-glossary-payment-list-read",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-lib/src/payment_endpoint.rs",
       "startLine": 284,
       "endLine": 298,
@@ -3530,7 +3530,7 @@
     {
       "id": "coming-soon-glossary-proof-fields",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-lib/src/payment_request/types.rs",
       "startLine": 396,
       "endLine": 418,
@@ -3542,7 +3542,7 @@
     {
       "id": "coming-soon-glossary-payment-reference",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-lib/src/payment_reference.rs",
       "startLine": 3,
       "endLine": 33,
@@ -3554,7 +3554,7 @@
     {
       "id": "coming-soon-glossary-reference-in-terms",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-lib/src/payment_request/types.rs",
       "startLine": 122,
       "endLine": 143,
@@ -3566,7 +3566,7 @@
     {
       "id": "coming-soon-glossary-request-roles",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-lib/src/payment_request/api.rs",
       "startLine": 100,
       "endLine": 131,
@@ -3578,7 +3578,7 @@
     {
       "id": "coming-soon-glossary-request-shape",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-lib/src/payment_request/types.rs",
       "startLine": 246,
       "endLine": 270,
@@ -3590,7 +3590,7 @@
     {
       "id": "coming-soon-glossary-request-id",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-lib/src/payment_request/types.rs",
       "startLine": 13,
       "endLine": 31,
@@ -3602,7 +3602,7 @@
     {
       "id": "coming-soon-glossary-request-terms",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-lib/src/payment_request/types.rs",
       "startLine": 1105,
       "endLine": 1127,
@@ -3614,7 +3614,7 @@
     {
       "id": "coming-soon-glossary-terms-validation",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-lib/src/payment_request/types.rs",
       "startLine": 1172,
       "endLine": 1176,
@@ -3626,7 +3626,7 @@
     {
       "id": "coming-soon-glossary-bound-endpoints",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-lib/src/payment_request/types.rs",
       "startLine": 1129,
       "endLine": 1146,
@@ -3638,7 +3638,7 @@
     {
       "id": "coming-soon-glossary-private-plaintext",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-lib/src/encrypted_link/private_application_message.rs",
       "startLine": 124,
       "endLine": 155,
@@ -3650,7 +3650,7 @@
     {
       "id": "coming-soon-glossary-plaintext-handling",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "skills/paykit/SKILL.md",
       "startLine": 80,
       "endLine": 84,
@@ -3662,7 +3662,7 @@
     {
       "id": "coming-soon-glossary-private-list",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-lib/src/private_payment_list.rs",
       "startLine": 13,
       "endLine": 52,
@@ -3674,7 +3674,7 @@
     {
       "id": "coming-soon-glossary-private-list-send",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-lib/src/private_payment_list.rs",
       "startLine": 200,
       "endLine": 217,
@@ -3686,7 +3686,7 @@
     {
       "id": "coming-soon-glossary-private-resolution",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/runtime/payment_resolution.rs",
       "startLine": 297,
       "endLine": 324,
@@ -3698,7 +3698,7 @@
     {
       "id": "coming-soon-glossary-proof-reducer",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/domain/payment_requests/derivation/reducer.rs",
       "startLine": 301,
       "endLine": 385,
@@ -3710,7 +3710,7 @@
     {
       "id": "coming-soon-glossary-proof-pending-test",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/domain/payment_requests/tests/outbound_records/lifecycle.rs",
       "startLine": 360,
       "endLine": 378,
@@ -3722,7 +3722,7 @@
     {
       "id": "coming-soon-glossary-session-provider",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/domain/adapters/mod.rs",
       "startLine": 9,
       "endLine": 20,
@@ -3734,7 +3734,7 @@
     {
       "id": "coming-soon-glossary-session-ownership",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/storage/pubky_shared.rs",
       "startLine": 133,
       "endLine": 139,
@@ -3746,7 +3746,7 @@
     {
       "id": "coming-soon-glossary-shared-state-storage",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/storage/pubky_shared.rs",
       "startLine": 97,
       "endLine": 114,
@@ -3758,7 +3758,7 @@
     {
       "id": "coming-soon-glossary-storage-adapter",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/storage/mod.rs",
       "startLine": 95,
       "endLine": 113,
@@ -3770,7 +3770,7 @@
     {
       "id": "coming-soon-glossary-issued-receipt",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/runtime/receipts/issuance.rs",
       "startLine": 262,
       "endLine": 290,
@@ -3782,7 +3782,7 @@
     {
       "id": "coming-soon-glossary-issued-receipt-test",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/runtime/tests/receipts/issuance.rs",
       "startLine": 298,
       "endLine": 344,
@@ -3794,7 +3794,7 @@
     {
       "id": "coming-soon-glossary-receipt-states",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/domain/receipts/records.rs",
       "startLine": 33,
       "endLine": 60,
@@ -3806,7 +3806,7 @@
     {
       "id": "coming-soon-glossary-receipt-view",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/domain/receipts/records.rs",
       "startLine": 298,
       "endLine": 340,
@@ -3818,7 +3818,7 @@
     {
       "id": "coming-soon-glossary-receipt-retry-test",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/runtime/tests/receipts/issuance.rs",
       "startLine": 827,
       "endLine": 881,
@@ -3830,7 +3830,7 @@
     {
       "id": "coming-soon-glossary-proposal-dedup-code",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/domain/payment_requests/proposals.rs",
       "startLine": 33,
       "endLine": 83,
@@ -3842,7 +3842,7 @@
     {
       "id": "coming-soon-glossary-receipt-access-meaning",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "README.md",
       "startLine": 99,
       "endLine": 100,
@@ -3854,7 +3854,7 @@
     {
       "id": "coming-soon-resources-overview",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "README.md",
       "startLine": 8,
       "endLine": 22,
@@ -3866,7 +3866,7 @@
     {
       "id": "coming-soon-resources-vocabulary",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "README.md",
       "startLine": 72,
       "endLine": 85,
@@ -3878,7 +3878,7 @@
     {
       "id": "coming-soon-resources-library-scope",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-lib/README.md",
       "startLine": 1,
       "endLine": 19,
@@ -3890,7 +3890,7 @@
     {
       "id": "coming-soon-resources-library-callers",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-lib/README.md",
       "startLine": 194,
       "endLine": 203,
@@ -3902,19 +3902,19 @@
     {
       "id": "coming-soon-resources-library-version",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-lib/Cargo.toml",
       "startLine": 1,
       "endLine": 8,
-      "excerpt": "[package]\nname = \"paykit-lib\"\nversion = \"0.1.1-rc9\"\nauthors = [\"denys@synonym.to\"]\ndescription = \"Paykit library implementation\"\nlicense = \"MIT\"\nedition = \"2021\"\nrust-version = \"1.91.1\"",
-      "sourceHash": "4951b8547b654c9dd5f3b1eef17f9a81de8fc39dfa9b0e4a1b5ec644a0260fa4",
+      "excerpt": "[package]\nname = \"paykit-lib\"\nversion = \"0.1.1-rc10\"\nauthors = [\"denys@synonym.to\"]\ndescription = \"Paykit library implementation\"\nlicense = \"MIT\"\nedition = \"2021\"\nrust-version = \"1.91.1\"",
+      "sourceHash": "927345bcb01329009d2291c9c40a79526e683ab081657eda4ed0a02366fc4b21",
       "kind": "package",
-      "claim": "The selected library manifest declares 0.1.1-rc9, distinct from the 0.1.0 quick-start dependency still shown in its README."
+      "claim": "The selected library manifest declares 0.1.1-rc10, distinct from the 0.1.0 quick-start dependency still shown in its README."
     },
     {
       "id": "coming-soon-resources-sdk-state",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/README.md",
       "startLine": 1,
       "endLine": 27,
@@ -3926,7 +3926,7 @@
     {
       "id": "coming-soon-resources-sdk-inputs",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/README.md",
       "startLine": 94,
       "endLine": 116,
@@ -3938,7 +3938,7 @@
     {
       "id": "coming-soon-resources-ffi-surface",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-ffi/README.md",
       "startLine": 1,
       "endLine": 15,
@@ -3950,7 +3950,7 @@
     {
       "id": "coming-soon-resources-ffi-workflows",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-ffi/README.md",
       "startLine": 854,
       "endLine": 868,
@@ -3962,7 +3962,7 @@
     {
       "id": "coming-soon-resources-ffi-building",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-ffi/README.md",
       "startLine": 1243,
       "endLine": 1283,
@@ -3974,7 +3974,7 @@
     {
       "id": "coming-soon-resources-skill-scope",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "skills/paykit/SKILL.md",
       "startLine": 1,
       "endLine": 17,
@@ -3986,7 +3986,7 @@
     {
       "id": "coming-soon-resources-skill-identity",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "skills/paykit/SKILL.md",
       "startLine": 34,
       "endLine": 42,
@@ -3998,7 +3998,7 @@
     {
       "id": "coming-soon-resources-shared-state",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/storage/pubky_shared.rs",
       "startLine": 97,
       "endLine": 114,
@@ -4010,19 +4010,19 @@
     {
       "id": "coming-soon-resources-changelog",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "CHANGELOG.md",
       "startLine": 1,
       "endLine": 14,
       "excerpt": "# Changelog\n\nAll notable changes to this project will be documented in this file.\n\nThe format roughly follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)\nand the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).\n\n## [Unreleased]\n\n### Added\n\n- Pubky app profile, follows and avatar reads and writes follow Pubky social v1 (`/pub/social/v1/`) once pubky.app migrated the identity, and `pubky_app_profile_session_capabilities` adds the social v1 scopes.\n- `issued_receipt` in Rust returns the decrypted Receipt of a local issuance record, Receipt Metadata included, so an App can read a Receipt another App on the identity issued, such as a wallet's Receipt for a request a merchant App proposed.\n- Issued receipts report Receipt Access delivery (`AccessSent`, `AccessFailed`) in Rust, Swift and Kotlin.",
-      "sourceHash": "d8849180b7642a8442c06fd9ef25082614df88203eb23e8dfe83508a6c36e09c",
+      "sourceHash": "4e35aae7e421ab071979acee0e5e0423ddd24aa800db330038bcddf890f748f5",
       "kind": "implemented",
       "claim": "The pinned changelog begins its current change notes under an Unreleased heading; the entry is snapshot documentation, not independent proof of release or deployment."
     },
     {
       "id": "coming-soon-identity-public-key",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "README.md",
       "startLine": 8,
       "endLine": 16,
@@ -4034,7 +4034,7 @@
     {
       "id": "coming-soon-identity-context",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "specs/paykit-sdk.md",
       "startLine": 16,
       "endLine": 29,
@@ -4046,7 +4046,7 @@
     {
       "id": "coming-soon-identity-session-keys",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "specs/paykit-sdk.md",
       "startLine": 453,
       "endLine": 463,
@@ -4058,7 +4058,7 @@
     {
       "id": "coming-soon-identity-key-implementation",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/runtime/noise_key_authorization.rs",
       "startLine": 92,
       "endLine": 105,
@@ -4070,7 +4070,7 @@
     {
       "id": "coming-soon-pos-start-encrypted-link",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/runtime/encrypted_links.rs",
       "startLine": 515,
       "endLine": 540,
@@ -4082,7 +4082,7 @@
     {
       "id": "coming-soon-pos-rust-link-setup-reference",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "specs/paykit-sdk.md",
       "startLine": 1272,
       "endLine": 1295,
@@ -4094,7 +4094,7 @@
     {
       "id": "coming-soon-pos-bindings-link-setup-reference",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-ffi/README.md",
       "startLine": 124,
       "endLine": 129,
@@ -4106,7 +4106,7 @@
     {
       "id": "coming-soon-deployment-gcs-object-storage",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/README.md",
       "startLine": 637,
       "endLine": 649,
@@ -4118,7 +4118,7 @@
     {
       "id": "coming-soon-wallet-public-storage-handle",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-ffi/src/session.rs",
       "startLine": 631,
       "endLine": 637,
@@ -4130,7 +4130,7 @@
     {
       "id": "coming-soon-wallet-public-list-routing",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-lib/src/pubky_routing.rs",
       "startLine": 260,
       "endLine": 278,
@@ -4142,7 +4142,7 @@
     {
       "id": "coming-soon-pos-handshake-report-state",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/domain/linked_peers/mod.rs",
       "startLine": 26,
       "endLine": 40,
@@ -4154,7 +4154,7 @@
     {
       "id": "coming-soon-pos-handshake-report-fields",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/domain/linked_peers/mod.rs",
       "startLine": 93,
       "endLine": 104,
@@ -4166,7 +4166,7 @@
     {
       "id": "coming-soon-pos-handshake-completed-checkpoint",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/domain/linked_peers/mod.rs",
       "startLine": 631,
       "endLine": 659,
@@ -4178,7 +4178,7 @@
     {
       "id": "coming-soon-pos-initiator-identity-and-noise-key",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/runtime/encrypted_links.rs",
       "startLine": 1578,
       "endLine": 1598,
@@ -4190,7 +4190,7 @@
     {
       "id": "coming-soon-wallet-registry-lookup",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-lib/src/app_registry.rs",
       "startLine": 485,
       "endLine": 503,
@@ -4202,7 +4202,7 @@
     {
       "id": "coming-soon-wallet-registry-app-ids",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-lib/src/app_registry.rs",
       "startLine": 169,
       "endLine": 182,
@@ -4214,7 +4214,7 @@
     {
       "id": "coming-soon-wallet-registry-first-public-read",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "README.md",
       "startLine": 116,
       "endLine": 124,
@@ -4226,7 +4226,7 @@
     {
       "id": "coming-soon-wallet-registry-default-references",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-lib/src/app_registry.rs",
       "startLine": 528,
       "endLine": 535,
@@ -4238,7 +4238,7 @@
     {
       "id": "coming-soon-wallet-registry-default-membership",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-lib/src/app_registry.rs",
       "startLine": 567,
       "endLine": 578,
@@ -4250,7 +4250,7 @@
     {
       "id": "coming-soon-wallet-public-list-empty-or-invalid",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-lib/src/payment_endpoint.rs",
       "startLine": 254,
       "endLine": 261,
@@ -4262,7 +4262,7 @@
     {
       "id": "coming-soon-pos-manual-handshake-poll-spec",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "specs/paykit-sdk.md",
       "startLine": 1280,
       "endLine": 1285,
@@ -4274,7 +4274,7 @@
     {
       "id": "coming-soon-pos-manual-handshake-advance-idle",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/runtime/encrypted_links.rs",
       "startLine": 533,
       "endLine": 543,
@@ -4286,7 +4286,7 @@
     {
       "id": "coming-soon-pos-manual-handshake-idle-pending",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/runtime/encrypted_links.rs",
       "startLine": 984,
       "endLine": 987,
@@ -4298,7 +4298,7 @@
     {
       "id": "coming-soon-pos-manual-handshake-pending-linking",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/runtime/encrypted_links.rs",
       "startLine": 2137,
       "endLine": 2144,
@@ -4310,7 +4310,7 @@
     {
       "id": "coming-soon-wallet-registry-default-preference",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-lib/src/app_registry.rs",
       "startLine": 184,
       "endLine": 195,
@@ -4322,7 +4322,7 @@
     {
       "id": "coming-soon-wallet-request-public-app-loading",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/runtime/payment_resolution.rs",
       "startLine": 1274,
       "endLine": 1300,
@@ -4334,7 +4334,7 @@
     {
       "id": "coming-soon-wallet-public-adapter-selection",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/runtime/payment_resolution.rs",
       "startLine": 1419,
       "endLine": 1435,
@@ -4346,7 +4346,7 @@
     {
       "id": "coming-soon-pos-manual-handshake-wait-policy",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/runtime/encrypted_links.rs",
       "startLine": 578,
       "endLine": 583,
@@ -4358,7 +4358,7 @@
     {
       "id": "coming-soon-pos-handshake-error-and-recovery-state",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/runtime/encrypted_links.rs",
       "startLine": 2333,
       "endLine": 2357,
@@ -4370,7 +4370,7 @@
     {
       "id": "coming-soon-pos-encrypted-link-recovery-reference",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "specs/paykit-sdk.md",
       "startLine": 1297,
       "endLine": 1303,
@@ -4382,7 +4382,7 @@
     {
       "id": "coming-soon-wallet-bound-request-private-resolver",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/runtime/payment_resolution.rs",
       "startLine": 326,
       "endLine": 338,
@@ -4394,7 +4394,7 @@
     {
       "id": "coming-soon-endpoint-sync-desired-and-report",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/runtime/public_endpoints.rs",
       "startLine": 50,
       "endLine": 65,
@@ -4406,7 +4406,7 @@
     {
       "id": "coming-soon-endpoint-sync-removal-scope",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/runtime/public_endpoints.rs",
       "startLine": 142,
       "endLine": 226,
@@ -4418,7 +4418,7 @@
     {
       "id": "coming-soon-endpoint-sync-report-absence",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/runtime/public_endpoints.rs",
       "startLine": 288,
       "endLine": 310,
@@ -4430,7 +4430,7 @@
     {
       "id": "coming-soon-endpoint-sync-report-removal-ok",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/runtime/public_endpoints.rs",
       "startLine": 312,
       "endLine": 355,
@@ -4442,7 +4442,7 @@
     {
       "id": "coming-soon-endpoint-sync-report-removal-error",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/runtime/public_endpoints.rs",
       "startLine": 356,
       "endLine": 386,
@@ -4454,7 +4454,7 @@
     {
       "id": "coming-soon-endpoint-sync-report-return",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/runtime/public_endpoints.rs",
       "startLine": 468,
       "endLine": 478,
@@ -4466,7 +4466,7 @@
     {
       "id": "coming-soon-sdk-publish-and-sync-setup",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/README.md",
       "startLine": 241,
       "endLine": 251,
@@ -4478,7 +4478,7 @@
     {
       "id": "coming-soon-backup-restore-eligibility",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/README.md",
       "startLine": 751,
       "endLine": 767,
@@ -4490,7 +4490,7 @@
     {
       "id": "coming-soon-backup-restore-link-trust",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/README.md",
       "startLine": 771,
       "endLine": 794,
@@ -4502,7 +4502,7 @@
     {
       "id": "coming-soon-backup-shared-recovery-guard",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/storage/pubky_shared.rs",
       "startLine": 937,
       "endLine": 964,
@@ -4514,7 +4514,7 @@
     {
       "id": "coming-soon-shared-state-backend-repair",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/README.md",
       "startLine": 637,
       "endLine": 653,
@@ -4526,7 +4526,7 @@
     {
       "id": "coming-soon-private-freshness-scope",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "specs/paykit-sdk.md",
       "startLine": 1622,
       "endLine": 1640,
@@ -4538,7 +4538,7 @@
     {
       "id": "coming-soon-private-resolution-live-refresh",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/runtime/payment_resolution.rs",
       "startLine": 615,
       "endLine": 658,
@@ -4550,7 +4550,7 @@
     {
       "id": "coming-soon-private-resolution-direct-receive",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/runtime/payment_resolution.rs",
       "startLine": 1218,
       "endLine": 1253,
@@ -4562,7 +4562,7 @@
     {
       "id": "coming-soon-private-resolver-cached-or-live",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/runtime/payment_resolution.rs",
       "startLine": 356,
       "endLine": 395,
@@ -4574,7 +4574,7 @@
     {
       "id": "coming-soon-private-resolution-wait-result",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/runtime/payment_resolution.rs",
       "startLine": 667,
       "endLine": 694,
@@ -4586,7 +4586,7 @@
     {
       "id": "coming-soon-private-intake-mode-contract",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "specs/paykit-sdk.md",
       "startLine": 1369,
       "endLine": 1383,
@@ -4598,7 +4598,7 @@
     {
       "id": "coming-soon-private-intake-ownership",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "specs/paykit-sdk.md",
       "startLine": 1435,
       "endLine": 1448,
@@ -4610,7 +4610,7 @@
     {
       "id": "coming-soon-private-intake-ownership-readme",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/README.md",
       "startLine": 215,
       "endLine": 239,
@@ -4622,7 +4622,7 @@
     {
       "id": "coming-soon-payment-resolution-status-contract",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "specs/paykit-sdk.md",
       "startLine": 1652,
       "endLine": 1666,
@@ -4634,7 +4634,7 @@
     {
       "id": "coming-soon-private-request-rejection",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-lib/src/payment_request/api.rs",
       "startLine": 133,
       "endLine": 147,
@@ -4646,7 +4646,7 @@
     {
       "id": "coming-soon-private-authorization-setup",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/README.md",
       "startLine": 35,
       "endLine": 52,
@@ -4658,7 +4658,7 @@
     {
       "id": "coming-soon-request-proposal-local-result",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/runtime/payment_requests.rs",
       "startLine": 251,
       "endLine": 258,
@@ -4670,7 +4670,7 @@
     {
       "id": "coming-soon-private-request-list-candidates",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/runtime/payment_resolution.rs",
       "startLine": 600,
       "endLine": 624,
@@ -4682,7 +4682,7 @@
     {
       "id": "coming-soon-private-list-freshness-implementation",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/runtime/payment_resolution/candidates.rs",
       "startLine": 3,
       "endLine": 49,
@@ -4694,7 +4694,7 @@
     {
       "id": "coming-soon-private-request-candidate-filter",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/runtime/payment_resolution/candidates.rs",
       "startLine": 64,
       "endLine": 89,
@@ -4706,7 +4706,7 @@
     {
       "id": "coming-soon-private-resolution-wait-fields",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/runtime/payment_resolution/candidates.rs",
       "startLine": 232,
       "endLine": 242,
@@ -4718,7 +4718,7 @@
     {
       "id": "coming-soon-backup-restore-session-contract",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/runtime/backup.rs",
       "startLine": 19,
       "endLine": 57,
@@ -4730,7 +4730,7 @@
     {
       "id": "coming-soon-backup-restore-session-gates",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/runtime/backup.rs",
       "startLine": 172,
       "endLine": 205,
@@ -4742,7 +4742,7 @@
     {
       "id": "coming-soon-rc9-private-list-replacement-queue",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/domain/endpoint_reservations/mod.rs",
       "startLine": 339,
       "endLine": 385,
@@ -4754,7 +4754,7 @@
     {
       "id": "coming-soon-rc9-private-list-outbound-outcomes",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/runtime/private_lists.rs",
       "startLine": 515,
       "endLine": 621,
@@ -4766,7 +4766,7 @@
     {
       "id": "coming-soon-wallet-endpoint-payload-diagnostics",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "skills/paykit/SKILL.md",
       "startLine": 84,
       "endLine": 84,
@@ -4778,7 +4778,7 @@
     {
       "id": "coming-soon-wallet-private-list-consumption",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "skills/paykit/SKILL.md",
       "startLine": 65,
       "endLine": 73,
@@ -4790,7 +4790,7 @@
     {
       "id": "coming-soon-wallet-private-bound-resolution-branch",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/runtime/payment_resolution.rs",
       "startLine": 556,
       "endLine": 598,
@@ -4802,7 +4802,7 @@
     {
       "id": "coming-soon-backup-shared-recovery-retry-contract",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "specs/paykit-sdk.md",
       "startLine": 1911,
       "endLine": 1933,
@@ -4814,7 +4814,7 @@
     {
       "id": "coming-soon-backup-shared-recovery-commit-order",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/runtime/backup.rs",
       "startLine": 100,
       "endLine": 169,
@@ -4826,7 +4826,7 @@
     {
       "id": "coming-soon-backup-shared-recovery-preserve-replacement",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/storage/pubky_shared.rs",
       "startLine": 474,
       "endLine": 511,
@@ -4838,7 +4838,7 @@
     {
       "id": "coming-soon-redacted-error-context",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "specs/paykit-sdk.md",
       "startLine": 2026,
       "endLine": 2027,
@@ -4850,7 +4850,7 @@
     {
       "id": "coming-soon-receipt-access-invalid-prepared-send",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/runtime/outbound_private.rs",
       "startLine": 1053,
       "endLine": 1067,
@@ -4862,7 +4862,7 @@
     {
       "id": "coming-soon-receipt-access-same-peer-link-recovery",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/runtime/encrypted_links.rs",
       "startLine": 669,
       "endLine": 688,
@@ -4874,7 +4874,7 @@
     {
       "id": "coming-soon-receipt-access-requeue-existing",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/domain/linked_peers/mod.rs",
       "startLine": 630,
       "endLine": 694,
@@ -4886,7 +4886,7 @@
     {
       "id": "coming-soon-receipt-access-normal-outbound-queue",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/runtime/outbound_private.rs",
       "startLine": 199,
       "endLine": 209,
@@ -4898,7 +4898,7 @@
     {
       "id": "coming-soon-receipt-access-read-same-issuance",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/runtime/receipts/issuance.rs",
       "startLine": 215,
       "endLine": 251,
@@ -4910,7 +4910,7 @@
     {
       "id": "coming-soon-followup-list-consumption-all-and-bound-guard",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "specs/paykit-sdk.md",
       "startLine": 1634,
       "endLine": 1658,
@@ -4922,7 +4922,7 @@
     {
       "id": "coming-soon-followup-recovery-retry-key-sources",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/runtime/backup.rs",
       "startLine": 85,
       "endLine": 122,
@@ -4934,7 +4934,7 @@
     {
       "id": "coming-soon-followup-recovery-storage-original-key",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/storage/pubky_shared.rs",
       "startLine": 437,
       "endLine": 470,
@@ -4946,7 +4946,7 @@
     {
       "id": "coming-soon-followup-authorized-read-outbound-by-peer",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/storage/mod.rs",
       "startLine": 686,
       "endLine": 690,
@@ -4958,7 +4958,7 @@
     {
       "id": "coming-soon-followup-advance-stored-handshake-on-poll",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "specs/paykit-sdk.md",
       "startLine": 1272,
       "endLine": 1292,
@@ -4970,7 +4970,7 @@
     {
       "id": "coming-soon-issue-routing",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": ".github/ISSUE_TEMPLATE/config.yml",
       "startLine": 1,
       "endLine": 5,
@@ -4982,7 +4982,7 @@
     {
       "id": "coming-soon-lib-app-export",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-lib/src/lib.rs",
       "startLine": 35,
       "endLine": 36,
@@ -4994,7 +4994,7 @@
     {
       "id": "coming-soon-lib-private-export",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-lib/src/lib.rs",
       "startLine": 50,
       "endLine": 60,
@@ -5006,7 +5006,7 @@
     {
       "id": "coming-soon-lib-event-export",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-lib/src/lib.rs",
       "startLine": 69,
       "endLine": 71,
@@ -5018,7 +5018,7 @@
     {
       "id": "coming-soon-lib-demo-exports",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-lib/src/lib.rs",
       "startLine": 80,
       "endLine": 101,
@@ -5030,7 +5030,7 @@
     {
       "id": "coming-soon-shared-access-check",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/storage/pubky_shared.rs",
       "startLine": 188,
       "endLine": 209,
@@ -5042,7 +5042,7 @@
     {
       "id": "coming-soon-shared-access-operation",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/storage/pubky_shared.rs",
       "startLine": 380,
       "endLine": 400,
@@ -5054,7 +5054,7 @@
     {
       "id": "coming-soon-public-only-registry",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-lib/src/app_registry.rs",
       "startLine": 99,
       "endLine": 109,
@@ -5066,7 +5066,7 @@
     {
       "id": "coming-soon-publication-registry-check",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/runtime/app_registry.rs",
       "startLine": 704,
       "endLine": 727,
@@ -5078,7 +5078,7 @@
     {
       "id": "coming-soon-publication-key-present",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/runtime/app_registry.rs",
       "startLine": 853,
       "endLine": 871,
@@ -5090,7 +5090,7 @@
     {
       "id": "coming-soon-local-authorization-check",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/runtime/noise_key_authorization.rs",
       "startLine": 47,
       "endLine": 56,
@@ -5102,7 +5102,7 @@
     {
       "id": "coming-soon-local-authorization-missing",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/runtime/noise_key_authorization.rs",
       "startLine": 123,
       "endLine": 136,
@@ -5114,7 +5114,7 @@
     {
       "id": "coming-soon-registry-capability-fields",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-lib/src/app_registry.rs",
       "startLine": 27,
       "endLine": 41,
@@ -5126,7 +5126,7 @@
     {
       "id": "coming-soon-registry-publish-and-activate",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/runtime/app_registry.rs",
       "startLine": 445,
       "endLine": 469,
@@ -5138,7 +5138,7 @@
     {
       "id": "coming-soon-active-app-gate",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/storage/mod.rs",
       "startLine": 844,
       "endLine": 855,
@@ -5150,7 +5150,7 @@
     {
       "id": "coming-soon-request-app-gate",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/storage/mod.rs",
       "startLine": 867,
       "endLine": 898,
@@ -5162,7 +5162,7 @@
     {
       "id": "coming-soon-proposal-transaction-checks",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/domain/payment_requests/proposals.rs",
       "startLine": 11,
       "endLine": 31,
@@ -5174,7 +5174,7 @@
     {
       "id": "coming-soon-proposal-private-ready",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/runtime/payment_requests.rs",
       "startLine": 222,
       "endLine": 248,
@@ -5186,7 +5186,7 @@
     {
       "id": "coming-soon-proposal-small-first",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/runtime/payment_requests.rs",
       "startLine": 299,
       "endLine": 325,
@@ -5198,7 +5198,7 @@
     {
       "id": "coming-soon-proposal-record-ids",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/domain/payment_requests/mod.rs",
       "startLine": 411,
       "endLine": 431,
@@ -5210,7 +5210,7 @@
     {
       "id": "coming-soon-proposal-send-result",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/runtime/outbound_private.rs",
       "startLine": 1130,
       "endLine": 1146,
@@ -5222,7 +5222,7 @@
     {
       "id": "coming-soon-claim-for-preparation",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/runtime/payment_requests.rs",
       "startLine": 333,
       "endLine": 368,
@@ -5234,7 +5234,7 @@
     {
       "id": "coming-soon-claim-guard-enforcement",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/runtime/payment_requests.rs",
       "startLine": 374,
       "endLine": 425,
@@ -5246,7 +5246,7 @@
     {
       "id": "coming-soon-claim-app-capabilities",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/domain/payment_requests/mod.rs",
       "startLine": 856,
       "endLine": 892,
@@ -5258,7 +5258,7 @@
     {
       "id": "coming-soon-claim-one-owner",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/domain/payment_requests/mod.rs",
       "startLine": 891,
       "endLine": 916,
@@ -5270,7 +5270,7 @@
     {
       "id": "coming-soon-claim-display-check",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/README.md",
       "startLine": 350,
       "endLine": 362,
@@ -5282,7 +5282,7 @@
     {
       "id": "coming-soon-accept-displayed-proposal",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/runtime/payment_requests.rs",
       "startLine": 452,
       "endLine": 473,
@@ -5294,7 +5294,7 @@
     {
       "id": "coming-soon-accept-transaction",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/domain/payment_requests/mod.rs",
       "startLine": 1010,
       "endLine": 1045,
@@ -5306,7 +5306,7 @@
     {
       "id": "coming-soon-accounting-handoff",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/README.md",
       "startLine": 536,
       "endLine": 546,
@@ -5318,7 +5318,7 @@
     {
       "id": "coming-soon-resolver-origin-check",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/runtime/payment_resolution.rs",
       "startLine": 71,
       "endLine": 106,
@@ -5330,7 +5330,7 @@
     {
       "id": "coming-soon-resolver-auth-view",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/runtime/app_registry.rs",
       "startLine": 74,
       "endLine": 106,
@@ -5342,7 +5342,7 @@
     {
       "id": "coming-soon-resolver-uses-origin-set",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/runtime/payment_resolution.rs",
       "startLine": 514,
       "endLine": 531,
@@ -5354,7 +5354,7 @@
     {
       "id": "coming-soon-bound-private-result",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/runtime/payment_resolution/candidates.rs",
       "startLine": 215,
       "endLine": 229,
@@ -5366,7 +5366,7 @@
     {
       "id": "coming-soon-direct-intake-check",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/runtime/private_stream.rs",
       "startLine": 866,
       "endLine": 888,
@@ -5378,7 +5378,7 @@
     {
       "id": "coming-soon-direct-intake-peers",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/runtime/private_stream.rs",
       "startLine": 1573,
       "endLine": 1595,
@@ -5390,7 +5390,7 @@
     {
       "id": "coming-soon-sync-desired-write",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/runtime/public_endpoints.rs",
       "startLine": 388,
       "endLine": 422,
@@ -5402,7 +5402,7 @@
     {
       "id": "coming-soon-sync-return",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/runtime/public_endpoints.rs",
       "startLine": 85,
       "endLine": 99,
@@ -5414,7 +5414,7 @@
     {
       "id": "coming-soon-client-public-handle",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-ffi/src/session.rs",
       "startLine": 364,
       "endLine": 369,
@@ -5426,7 +5426,7 @@
     {
       "id": "coming-soon-demo-app-id-validation",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-lib/src/app.rs",
       "startLine": 55,
       "endLine": 79,
@@ -5438,7 +5438,7 @@
     {
       "id": "coming-soon-proposal-report-requeue",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/runtime/outbound_private.rs",
       "startLine": 497,
       "endLine": 510,
@@ -5450,7 +5450,7 @@
     {
       "id": "coming-soon-proposal-send-empty",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/runtime/outbound_private.rs",
       "startLine": 236,
       "endLine": 276,
@@ -5462,7 +5462,7 @@
     {
       "id": "coming-soon-sync-matching-revision",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/runtime/public_endpoints.rs",
       "startLine": 481,
       "endLine": 519,
@@ -5474,7 +5474,7 @@
     {
       "id": "coming-soon-private-ready-blocked-policy",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/domain/linked_peers/mod.rs",
       "startLine": 47,
       "endLine": 72,
@@ -5486,7 +5486,7 @@
     {
       "id": "coming-soon-private-cached-blocked-policy",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/runtime/payment_resolution.rs",
       "startLine": 109,
       "endLine": 121,
@@ -5498,7 +5498,7 @@
     {
       "id": "coming-soon-private-cached-peer-readiness",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/runtime/payment_resolution.rs",
       "startLine": 1174,
       "endLine": 1188,
@@ -5510,7 +5510,7 @@
     {
       "id": "coming-soon-delegation-order-and-grants",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "specs/paykit-sdk.md",
       "startLine": 31,
       "endLine": 46,
@@ -5522,7 +5522,7 @@
     {
       "id": "coming-soon-normal-restore-app-reactivation",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "specs/paykit-sdk.md",
       "startLine": 1860,
       "endLine": 1880,
@@ -5534,7 +5534,7 @@
     {
       "id": "coming-soon-normal-restore-report-peers",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/README.md",
       "startLine": 783,
       "endLine": 794,
@@ -5546,7 +5546,7 @@
     {
       "id": "coming-soon-normal-restore-queued-exception",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "specs/paykit-sdk.md",
       "startLine": 1894,
       "endLine": 1909,
@@ -5558,7 +5558,7 @@
     {
       "id": "coming-soon-normal-restore-binding-contract",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-ffi/README.md",
       "startLine": 1174,
       "endLine": 1195,
@@ -5570,7 +5570,7 @@
     {
       "id": "coming-soon-recovery-live-session-probe",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/runtime/encrypted_links.rs",
       "startLine": 864,
       "endLine": 884,
@@ -5582,7 +5582,7 @@
     {
       "id": "coming-soon-recovery-authorized-write",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/runtime/encrypted_links.rs",
       "startLine": 739,
       "endLine": 778,
@@ -5594,7 +5594,7 @@
     {
       "id": "coming-soon-link-session-authorized-keys",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/runtime/encrypted_links.rs",
       "startLine": 1912,
       "endLine": 1924,
@@ -5606,7 +5606,7 @@
     {
       "id": "coming-soon-recovery-queue-writable",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/runtime/outbound_private.rs",
       "startLine": 236,
       "endLine": 276,
@@ -5618,7 +5618,7 @@
     {
       "id": "coming-soon-manual-link-peer-participation",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "README.md",
       "startLine": 130,
       "endLine": 142,
@@ -5630,7 +5630,7 @@
     {
       "id": "coming-soon-manual-link-peer-authorization",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/runtime/encrypted_links.rs",
       "startLine": 1926,
       "endLine": 1949,
@@ -5642,7 +5642,7 @@
     {
       "id": "coming-soon-backup-export-encrypt-before-transfer",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/README.md",
       "startLine": 744,
       "endLine": 749,
@@ -5654,7 +5654,7 @@
     {
       "id": "coming-soon-backup-export-plain-runtime",
       "version": "coming-soon",
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
       "path": "paykit-sdk/src/runtime/backup.rs",
       "startLine": 10,
       "endLine": 17,

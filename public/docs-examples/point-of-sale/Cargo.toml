@@ -8,4 +8,4 @@ rust-version = "1.91.1"
 resolver = "3"
 
 [dependencies]
-paykit-lib = { git = "https://github.com/pubky/paykit-rs", rev = "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be" }
+paykit-lib = { git = "https://github.com/pubky/paykit-rs", rev = "b890e0c4498ebdee4e321bcc33e0ee25c69c8292" }

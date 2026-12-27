@@ -2,14 +2,14 @@
   "fingerprint": "832fc674a42f0046fcf3183531946976eb1567eacd0b3e8095fb9cb0c55526b6",
   "sources": {
     "coming-soon": {
-      "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
-      "tag": "v0.1.1-rc9",
-      "ref": "v0.1.1-rc9",
+      "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
+      "tag": "v0.1.1-rc10",
+      "ref": "v0.1.1-rc10",
       "kind": "tag"
     }
   },
   "contentHashes": {
-    "coming-soon": "aec5c6bea449b6d46d2905f267727f4adb5c5bb52af04fcabb75bbfb8a85f107"
+    "coming-soon": "4f50625f3a09c780029e071a830a697bb5ce98f38a95c9d61a422f59f608dbed"
   },
   "pageRefresh": {
     "version": "coming-soon",
@@ -18,7 +18,7 @@
   },
   "versionRefresh": {
     "version": "coming-soon",
-    "sourceCommit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+    "sourceCommit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
     "pages": [
       "overview",
       "components",

@@ -2,17 +2,17 @@
   "schemaVersion": 1,
   "repository": "pubky/paykit-rs",
   "coming-soon": {
-    "label": "v0.1.1-rc9",
-    "ref": "v0.1.1-rc9",
-    "tag": "v0.1.1-rc9",
+    "label": "v0.1.1-rc10",
+    "ref": "v0.1.1-rc10",
+    "tag": "v0.1.1-rc10",
     "kind": "tag",
-    "qualifiedRef": "refs/tags/v0.1.1-rc9",
-    "object": "9b4a4c05b03b924dd592963da64c55b3b118c0d3",
-    "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
-    "sourceUrl": "https://github.com/pubky/paykit-rs/tree/0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
+    "qualifiedRef": "refs/tags/v0.1.1-rc10",
+    "object": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
+    "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
+    "sourceUrl": "https://github.com/pubky/paykit-rs/tree/b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
     "packages": {
       "paykit-lib": {
-        "version": "0.1.1-rc9",
+        "version": "0.1.1-rc10",
         "rustVersion": "1.91.1",
         "dependencies": {
           "anyhow": "1.0.103",
@@ -65,7 +65,7 @@
         "published": false
       },
       "paykit-sdk": {
-        "version": "0.1.1-rc9",
+        "version": "0.1.1-rc10",
         "rustVersion": "1.91.1",
         "dependencies": {
           "anyhow": "1.0.103",
@@ -105,7 +105,7 @@
           "hex": "0.4",
           "paykit-lib": {
             "path": "../paykit-lib",
-            "version": "0.1.1-rc9"
+            "version": "0.1.1-rc10"
           },
           "percent-encoding": "2.3",
           "postcard": {
@@ -146,7 +146,7 @@
         "published": false
       },
       "paykit-ffi": {
-        "version": "0.1.1-rc9",
+        "version": "0.1.1-rc10",
         "rustVersion": "1.91.1",
         "dependencies": {
           "paykit-lib": {
@@ -211,21 +211,21 @@
       }
     },
     "release": {
-      "id": 447979812,
-      "tag_name": "v0.1.1-rc9",
-      "published_at": "2026-11-17T02:20:50Z",
+      "id": 486084206,
+      "tag_name": "v0.1.1-rc10",
+      "published_at": "2026-12-17T09:02:46Z",
       "prerelease": true,
-      "html_url": "https://github.com/pubky/paykit-rs/releases/tag/v0.1.1-rc9"
+      "html_url": "https://github.com/pubky/paykit-rs/releases/tag/v0.1.1-rc10"
     }
   },
   "defaultVersion": "coming-soon",
   "selectedSource": {
     "repository": "pubky/paykit-rs",
     "kind": "tag",
-    "ref": "v0.1.1-rc9",
-    "commit": "0b9c63d25dbd0cd5e7cf6ec577bc170732d350be",
-    "object": "9b4a4c05b03b924dd592963da64c55b3b118c0d3",
-    "qualifiedRef": "refs/tags/v0.1.1-rc9",
+    "ref": "v0.1.1-rc10",
+    "commit": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
+    "object": "b890e0c4498ebdee4e321bcc33e0ee25c69c8292",
+    "qualifiedRef": "refs/tags/v0.1.1-rc10",
     "sourcePolicy": {
       "repository": "pubky/paykit-rs",
       "selection": "stable-with-0.1.1-rc"
